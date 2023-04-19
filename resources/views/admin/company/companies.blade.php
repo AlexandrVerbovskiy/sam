@@ -1,0 +1,119 @@
+@extends("admin.main")
+@section('title')
+    Companies
+    <a href="{{route("form_add_company")}}" class="btn btn-success rounded-pill float-right"
+       type="button">{{__("Add Company")}}</a>
+@endsection
+@section('content')
+    <table class="table text-center">
+        <tr>
+            <th>
+                {{__("Name")}}
+            </th>
+            <th>
+                {{__("Vat number")}}
+            </th>
+            <th>
+                {{__("Address")}}
+            </th>
+            <th>
+                {{__("City")}}
+            </th>
+            <th>
+                {{__("Zipcode")}}
+            </th>
+            <th>
+                {{__("Company Admin")}}
+            </th>
+            <th>
+                {{__("Active")}}
+            </th>
+            <th></th>
+        </tr>
+        @foreach($companies as $company)
+            <div id="confirm-delete-modal-{{$company->id}}" class="modal fade" tabindex="-1" role="dialog"
+                 aria-labelledby="confirm-delete-modal-label" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="confirm-delete-modal-label">Confirm disable</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to DISABLE company {{$company->name}}?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <form action="{{ route("disable_company", ['id' => $company->id]) }}" method="POST">
+                                @csrf
+                                @method('GET')
+                                <button type="submit" class="btn btn-danger">Disable</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="confirm-enable-modal-{{$company->id}}" class="modal fade" tabindex="-1" role="dialog"
+                 aria-labelledby="confirm-enable-modal-label" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="confirm-enable-modal-label">Confirm enable</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to ENABLE company {{$company->name}}?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <form action="{{ route("enable_company", ['id' => $company->id]) }}" method="POST">
+                                @csrf
+                                @method('GET')
+                                <button type="submit" class="btn btn-success">Enable</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <tr>
+                <td class="align-middle">
+                    {{$company->name}}
+                </td>
+                <td class="align-middle">
+                    {{$company->vat}}
+                </td>
+                <td class="align-middle">
+                    {{$company->address}}
+                </td>
+                <td class="align-middle">
+                    {{$company->city}}
+                </td>
+                <td class="align-middle">
+                    {{$company->zipcode}}
+                </td>
+                <td class="align-middle">
+                    @php  $us = new App\Models\User(); echo $us->getUser($company->company_admin)->email @endphp
+                </td>
+                <td class="align-middle">
+                    {{$company->active ? "+" : "-"}}
+                </td>
+                <td class="align-middle">
+                    @if($company->active)
+                        <a href="{{route("form_edit_company", ['id' => $company->id])}}"
+                           class="btn btn-warning rounded-pill mx-2" type="button">{{__("Edit")}}</a>
+                        <button data-toggle="modal"
+                                data-target="#confirm-delete-modal-{{$company->id}}"
+                                class="btn btn-danger rounded-pill" type="button">{{__("Disable")}}</button>
+                    @else
+                        <button data-toggle="modal"
+                           data-target="#confirm-enable-modal-{{$company->id}}"
+                           class="btn btn-success rounded-pill" type="button">{{__("Enable")}}</button>
+                    @endif
+                </td>
+            </tr>
+        @endforeach
+    </table>
+    <div class="container d-flex justify-content-center">
+        {{ $companies->links() }}
+    </div>
+@endsection

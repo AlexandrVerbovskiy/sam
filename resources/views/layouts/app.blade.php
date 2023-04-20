@@ -21,6 +21,7 @@
     {{--    @vite(['resources/sass/app.scss', 'resources/js/app.js'])--}}
     <link href="{{asset('css/app.css')}}" rel="stylesheet">
     <link href="{{asset('css/mobile.css')}}" rel="stylesheet">
+    <link href="{{asset('css/users.css')}}" rel="stylesheet">
 </head>
 
 <body>

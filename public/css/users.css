@@ -27,7 +27,7 @@
     max-width: 998px;
     position: relative;
     margin: 0 auto;
-    z-index: 10000;
+    z-index: 1000;
     height: 580px;
     overflow-y: scroll;
     overflow-x: hidden;
@@ -145,7 +145,7 @@
 .add-user-form-block {
     background: #2e2e2e9e;
     border-radius: 14px;
-    padding: 30px 50px !important;
+    padding: 30px 50px;
     position: relative;
     z-index: 10000;
 }
@@ -211,4 +211,38 @@ select::-webkit-scrollbar-thumb
 {
     background-color: #2e2e2e;
     border-radius: 40px;
+}
+
+.user-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.userInfo {
+    position: relative;
+    z-index: 200;
+    margin-top: 25px;
+}
+
+.companyInfo {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.companyInfo h2 {
+    text-align: center;
+    position: relative;
+    z-index: 120;
+    margin-top: 35px;
+}
+
+.card-user-cabinet {
+    transform: scale(1) !important;
+    animation: none !important;
+    animation-delay: 0s !important;
 }

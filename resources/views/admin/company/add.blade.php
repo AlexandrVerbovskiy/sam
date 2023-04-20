@@ -4,7 +4,7 @@
 @endsection
 @section('content')
     <div class="container add-user-form-block">
-        <form method="post" enctype="multipart/form-data" action="{{route("add_company")}}">
+        <form method="post" enctype="multipart/form-data" style="width: 90%; margin: auto;" action="{{route("add_company")}}">
             @csrf
             <div class="mb-3">
                 <label for="name" class="form-label">{{__("Name")}}</label>
@@ -43,7 +43,7 @@
             @enderror
             <div class="mb-3">
                 <label for="company_admin" class="form-label">{{__("Company Admin ")}}
-                    <select class="form-select" aria-label="Default select example" name="company_admin"
+                    <select class="form-select" style="margin-top: 9px;" aria-label="Default select example" name="company_admin"
                             onfocus='this.size=5;' onblur='this.size=5;' onfocusout='this.size=null;'
                             onchange='this.size=5; this.blur();'>
                         <option style="padding: 4px 10px; font-size: 16px" selected>Open this select menu</option>

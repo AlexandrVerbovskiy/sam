@@ -53,7 +53,7 @@ class User extends Authenticatable
 
     public function getAllUsers()
     {
-        return $this->where("role", "user")->paginate(10);
+        return $this->where("role", "user")->paginate(9);
     }
 
     public function addUser($fields)

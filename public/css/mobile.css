@@ -5,7 +5,7 @@
     }
 
     .add-user-form-block {
-        width: 800px !important;
+        width: 700px !important;
     }
 }
 
@@ -90,6 +90,12 @@
     }
 }
 
+@media screen and (max-width: 992px) {
+    .user-table-cabinet a {
+        margin-bottom: 10px;
+    }
+}
+
 @media screen and (max-width: 768px) {
 
     #google-connect {
@@ -131,6 +137,14 @@
     .user-small-text {
         width: 100%;
         text-align: center !important;
+    }
+
+    .container-table-cabinet {
+        max-width: 90% !important;
+    }
+
+    .add-user-form-block {
+        width: 90% !important;
     }
 }
 
@@ -295,6 +309,7 @@
 
     .add-user-form-block {
         width: 90vw !important;
+        padding: 20px !important;
     }
 
     .content,
@@ -305,6 +320,12 @@
         width: 100vw !important;
     }
 
+}
+@media screen and (max-width: 500px) {
+    .add-user {
+        padding: 0 !important;
+        top: 80px !important;
+    }
 }
 
 @media screen and (max-width: 400px) {
@@ -318,11 +339,6 @@
 
     .reg-block {
         margin-top: 140px;
-    }
-
-    .add-user {
-        padding: 0 !important;
-        top: 80px !important;
     }
 }
 

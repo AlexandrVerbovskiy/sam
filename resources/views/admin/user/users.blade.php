@@ -135,8 +135,8 @@
         @endforeach
 {{--    </table>--}}
     </div>
-    <div class="container d-flex justify-content-center">
-        {{ $users->links() }}
+    <div class="container d-flex justify-content-center pagination-table">
+        {{ $users->links("pagination::bootstrap-4") }}
     </div>
 
 @endsection

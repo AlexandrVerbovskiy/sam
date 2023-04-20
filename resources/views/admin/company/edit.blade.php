@@ -4,7 +4,7 @@
 @endsection
 @section('content')
     <div class="container add-user-form-block">
-        <form method="post" enctype="multipart/form-data" action="{{route("edit_company", ["id" => $company->id])}}">
+        <form method="post" enctype="multipart/form-data" style="width: 90%; margin: auto;" action="{{route("edit_company", ["id" => $company->id])}}">
             @csrf
             <div class="mb-3">
                 <label for="name" class="form-label">{{__("Name")}}</label>

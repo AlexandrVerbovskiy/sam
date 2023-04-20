@@ -1,8 +1,11 @@
-@extends('layouts.app')
+@extends('layouts.header')
 
 @section('content')
-    <div class="container mx-5" style="color: lightgrey">
-        <form method="post" enctype="multipart/form-data" action="{{route("edit_company_cabinet", ["id" => $company->id, "userId" => $userId])}}">
+    <div class="container user-wrapper add-user-form-block" style="color: lightgrey; margin: auto; margin-top: 3%">
+        <h3 style="color: #fff; font-size: 30px;
+    line-height: 2;
+    letter-spacing: 0.09em;">Edit Company</h3>
+        <form method="post" style="width: 100%;" enctype="multipart/form-data" action="{{route("edit_company_cabinet", ["id" => $company->id, "userId" => $userId])}}">
             @csrf
             <div class="mb-3">
                 <label for="name" class="form-label">{{__("Name")}}</label>
@@ -63,7 +66,7 @@
             {{--            @error("company_users")--}}
             {{--            <p class="text-red">{{$message}}</p>--}}
             {{--            @enderror--}}
-            <button type="submit" class="btn btn-success">{{__("Update")}}</button>
+            <button type="submit" class="btn btn-success user-add-form-btn">{{__("Update")}}</button>
         </form>
     </div>
 @endsection

@@ -1,9 +1,9 @@
 @extends("admin.main")
 @section('title')
-    Add Companies
+       Add Companies
 @endsection
 @section('content')
-    <div class="container">
+    <div class="container add-user-form-block">
         <form method="POST" action="{{ route('add_user') }}">
             @csrf
 
@@ -35,7 +35,7 @@
             @error("password_confirmation")
             <p class="text-red">{{$message}}</p>
             @enderror
-            <button type="submit" class="btn btn-success">{{__("Add")}}</button>
+            <button type="submit" class="btn btn-success user-add-form-btn">{{__("Add")}}</button>
 
         </form>
     </div>

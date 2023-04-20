@@ -1,11 +1,18 @@
 @extends("admin.main")
 @section('title')
     Companies
-    <a href="{{route("form_add_company")}}" class="btn btn-success rounded-pill float-right"
-       type="button">{{__("Add Company")}}</a>
+{{--    <a href="{{route("form_add_company")}}" class="btn btn-success rounded-pill float-right"--}}
+{{--       type="button">{{__("Add Company")}}</a>--}}
+    <a href="{{route("form_add_company")}}" class="btn add-user"
+       type="button">
+        <div class="btn-plus-img-wrapper">
+            <div class="btn-plus-img"></div>
+        </div>
+        <span class="add-user-text-link">Add Company</span>
+    </a>
 @endsection
 @section('content')
-    <table class="table text-center">
+    <table class="table text-center" id="dt">
         <tr>
             <th>
                 {{__("Name")}}
@@ -97,7 +104,7 @@
                 <td class="align-middle">
                     {{$company->active ? "+" : "-"}}
                 </td>
-                <td class="align-middle">
+                <td class="align-middle companies-btn-table">
                     @if($company->active)
                         <a href="{{route("form_edit_company", ['id' => $company->id])}}"
                            class="btn btn-warning rounded-pill mx-2" type="button">{{__("Edit")}}</a>
@@ -114,6 +121,6 @@
         @endforeach
     </table>
     <div class="container d-flex justify-content-center">
-        {{ $companies->links() }}
+        {{ $companies->links("pagination::bootstrap-4") }}
     </div>
 @endsection

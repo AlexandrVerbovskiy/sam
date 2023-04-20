@@ -3,7 +3,7 @@
     Edit Company {{$company->name}}
 @endsection
 @section('content')
-    <div class="container">
+    <div class="container add-user-form-block">
         <form method="post" enctype="multipart/form-data" action="{{route("edit_company", ["id" => $company->id])}}">
             @csrf
             <div class="mb-3">
@@ -65,7 +65,7 @@
 {{--            @error("company_users")--}}
 {{--            <p class="text-red">{{$message}}</p>--}}
 {{--            @enderror--}}
-            <button type="submit" class="btn btn-success">{{__("Update")}}</button>
+            <button type="submit" class="btn btn-success user-add-form-btn">{{__("Update")}}</button>
         </form>
     </div>
 @endsection

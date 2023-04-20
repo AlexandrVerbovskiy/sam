@@ -1,6 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.header')
 
 @section('content')
+    <div class="user-wrapper add-user-form-block" style="margin: auto; margin-top: 10%;">
     <h3 style="color: lightgrey">Edit {{$userEdit->name}}</h3>
     <div class="container mx-5" style="color: lightgrey">
         <form method="post" enctype="multipart/form-data" action="{{route("edit_user_cabinet", ["id" => $userEdit->id])}}">
@@ -21,7 +22,8 @@
             @error("email")
             <p class="text-red">{{$message}}</p>
             @enderror
-            <button type="submit" class="btn btn-success">{{__("Update")}}</button>
+            <button type="submit" class="btn btn-success user-add-form-btn">{{__("Update")}}</button>
         </form>
+    </div>
     </div>
 @endsection

@@ -1,3 +1,14 @@
+@media screen and (max-width: 2400px) {
+    .add-user {
+        background: #2E2E2E !important;
+        border-radius: 14px !important;
+    }
+
+    .add-user-form-block {
+        width: 700px !important;
+    }
+}
+
 @media screen and (max-width: 1439px) {
     .small_text {
         width: 515px;
@@ -73,6 +84,18 @@
     }
 }
 
+@media screen and (max-width: 855px) {
+    .companies-btn-table a {
+        margin-bottom: 10px !important;
+    }
+}
+
+@media screen and (max-width: 992px) {
+    .user-table-cabinet a {
+        margin-bottom: 10px;
+    }
+}
+
 @media screen and (max-width: 768px) {
 
     #google-connect {
@@ -104,9 +127,26 @@
         width: 80%;
         margin-left: 0%;
     }
+
+    .add-user {
+        background-color: transparent !important;
+        top: -10px !important;
+        right: 0 !important;
+    }
+
+    .user-small-text {
+        width: 100%;
+        text-align: center !important;
+    }
+
+    .container-table-cabinet {
+        max-width: 90% !important;
+    }
+
+    .add-user-form-block {
+        width: 90% !important;
+    }
 }
-
-
 
 
 @media screen and (max-width: 600px) {
@@ -259,6 +299,33 @@
         margin-left: 15px !important;
     }
 
+    .add-user-text-link {
+        display: none !important;
+    }
+
+    .user-big-text {
+        font-size: 33px;
+    }
+
+    .add-user-form-block {
+        width: 90vw !important;
+        padding: 20px !important;
+    }
+
+    .content,
+    .content-wrapper,
+    .main-header,
+    .preloader,
+    .wrapper {
+        width: 100vw !important;
+    }
+
+}
+@media screen and (max-width: 500px) {
+    .add-user {
+        padding: 0 !important;
+        top: 80px !important;
+    }
 }
 
 @media screen and (max-width: 400px) {

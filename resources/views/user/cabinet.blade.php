@@ -1,20 +1,42 @@
-@extends('layouts.app')
-
+@extends('layouts.header')
 @section('content')
-    <div style="color: white">
+    <div style="color: white" class="user-wrapper">
         <div class="userInfo">
-            <h2>User Info</h2>
-            <div class="container mx-5">
-                <h3>Name: {{$user->name}}</h3>
-                <h3>Email: {{$user->email}}</h3>
-                <a href="{{route("edit_user_cabinet", ["id" => $user->id])}}" class="btn btn-warning">Edit</a>
+{{--            <h5>User Info</h5>--}}
+            <div class="card-user card-user-cabinet">
+                <div class="card-user-header">
+                    <div class="card-user-status">
+                        @if($user->status == "active")
+                            <span style="color: #00bc8c; border: 1px solid #00bc8c;
+                                  border-radius: 10px; ">active</span>
+                        @else
+                            <span style="color: #e74c3c; border: 1px solid #e74c3c; border-radius: 10px;">{{$user->status}}</span>
+                        @endif
+                    </div>
+                    <div class="card-user-ava">
+                    </div>
+                    <h3 class="card-user-name">{{$user->name}}</h3>
+                    <p class="card-user-name">{{$user->email}}</p>
+                </div>
+                <div class="card-user-info">
+                    <div>
+                    </div>
+                </div>
+                <div class="card-user-btn-wrapper">
+                        <a href="{{route("edit_user_cabinet", ["id" => $user->id])}}" class="btn btn-warning">Edit</a>
+                </div>
             </div>
+{{--            <div class="container mx-5">--}}
+{{--                <h3>Name: {{$user->name}}</h3>--}}
+{{--                <h3>Email: {{$user->email}}</h3>--}}
+{{--                <a href="{{route("edit_user_cabinet", ["id" => $user->id])}}" class="btn btn-warning">Edit</a>--}}
+{{--            </div>--}}
         </div>
         <div class="companyInfo">
-            <h2>User companies</h2>
-            <div class="container mx-5">
+            <h2>Your companies</h2>
+            <div class="container container-table-cabinet">
                 <table class="table text-center" style="color: white">
-                    <tr>
+                    <thead>
                         <th>
                             {{__("Name")}}
                         </th>
@@ -37,7 +59,8 @@
                             {{__("Active")}}
                         </th>
                         <th></th>
-                    </tr>
+                    </thead>
+                    <tbody>
                     @foreach($companies as $company)
                         <div class="modal fade" id="leave_{{$company->id}}" tabindex="-1"
                              aria-labelledby="exampleModalLabel_leave_{{$company->id}}" aria-hidden="true"
@@ -124,28 +147,28 @@
                         </div>
 
                         <tr>
-                            <td class="align-middle">
+                            <td  data-label="Name" class="text-center">
                                 {{$company->name}}
                             </td>
-                            <td class="align-middle">
+                            <td data-label="Vat number" class="text-center">
                                 {{$company->vat}}
                             </td>
-                            <td class="align-middle">
+                            <td data-label="Address" class="text-center">
                                 {{$company->address}}
                             </td>
-                            <td class="align-middle">
+                            <td data-label="City" class="text-center">
                                 {{$company->city}}
                             </td>
-                            <td class="align-middle">
+                            <td data-label="Zipcode" class="text-center">
                                 {{$company->zipcode}}
                             </td>
-                            <td class="align-middle">
+                            <td data-label="Company Admin" class="text-center">
                                 @php  $us = new App\Models\User(); echo $us->getUser($company->company_admin)->email @endphp
                             </td>
-                            <td class="align-middle">
+                            <td data-label="Status" class="text-center">
                                 {{$company->active ? "+" : "-"}}
                             </td>
-                            <td class="align-middle">
+                            <td class="text-center companies-btn-table user-table-cabinet">
                                 @if($user->id == $company->company_admin)
                                     @if($company->active)
                                         <a href="{{route("view_company", ['companyId' => $company->id, "userId" => $user->id])}}"
@@ -166,7 +189,9 @@
                                 @endif
                             </td>
                         </tr>
+
                     @endforeach
+                        </tbody>
                 </table>
             </div>
         </div>

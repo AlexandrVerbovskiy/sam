@@ -5,6 +5,12 @@
         <h3 style="color: #fff; font-size: 30px;
     line-height: 2;
     letter-spacing: 0.09em;">Company {{$company->name}}</h3>
+        <div style="display: flex; gap: 30px">
+            <a class="btn btn-view" style="z-index: 999"
+               href="{{route("view_requests", ["companyId" => $company->id, "userId" => auth()->user()->id])}}">{{__("Requests Users")}}</a>
+            <a class="btn btn-view" style="z-index: 999"
+               href="{{route("view_requests_blocks", ["companyId" => $company->id, "userId" => auth()->user()->id])}}">{{__("Requests Blocks")}}</a>
+        </div>
         <table style="color: lightgrey" class="table text-center">
             <thead>
             <tr>
@@ -31,21 +37,22 @@
                             <div class="modal-content">
                                 <div class="modal-header">
                                     <h5 class="modal-title fs-5" id="exampleModalLabel_leave_{{$company->id}}">
-                                        Confirm kick</h5>
+                                        Confirm to leave from company</h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal"
                                             aria-label="Close">
                                     </button>
                                 </div>
                                 <div class="modal-body">
-                                    Are you sure you want to KICK from company {{$company->name}} {{$user->name}}?
+                                    Are you sure you want to LEAVE from company {{$company->name}} {{$user->name}}?
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel
+                                    <button type="button" class="btn btn-cancel" data-bs-dismiss="modal"
+                                            aria-label="Close">Reject
                                     </button>
                                     <form action="{{ route("kick_user", ['userId' => $userId, 'companyId' => $company->id, "user" => $user->id]) }}">
                                         @csrf
                                         @method('GET')
-                                        <button type="submit" class="btn btn-danger">Kick</button>
+                                        <button type="submit" class="btn btn-disable">Leave company</button>
                                     </form>
                                 </div>
                             </div>
@@ -64,7 +71,9 @@
                         </td>
                         <td class="align-middle companies-btn-table">
                             <button data-bs-toggle="modal" data-bs-target="#leave_{{$company->id}}"
-                                    class="btn btn-danger rounded-pill" type="button">{{__("Kick")}}</button>
+                                    style="width: max-content"
+                                    class="btn btn-disable" type="button">Leave company
+                            </button>
                         </td>
                     </tr>
                 @endif

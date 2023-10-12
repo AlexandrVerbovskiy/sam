@@ -1,6 +1,6 @@
 @extends("admin.main")
 @section('title')
-    Edit Company {{$userEdit->name}}
+    Edit User {{$userEdit->name}}
 @endsection
 @section('content')
     <div class="container add-user-form-block">
@@ -20,7 +20,7 @@
             @error("email")
             <p class="text-red">{{$message}}</p>
             @enderror
-            <button type="submit" class="btn btn-success user-add-form-btn">{{__("Update")}}</button>
+            <button type="submit" class="btn btn-view user-add-form-btn">{{__("Update")}}</button>
         </form>
     </div>
 @endsection

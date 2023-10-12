@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
+use App\Models\Block;
+use App\Models\BlocksRequest;
 
 class Company extends Model
 {
@@ -28,9 +30,20 @@ class Company extends Model
         $this->user = new User();
     }
 
+    public function blocks()
+    {
+        return $this->hasMany(Block::class)->join("users", "users.id", "=", "blocks.user_id")->orderBy("blocks.created_at", "desc");
+    }
+
+
     public function getAllCompanies()
     {
         return $this->paginate(10);
+    }
+
+    public function getAllActiveCompanies()
+    {
+        return $this->where("active", true)->paginate(10);
     }
 
     public function addCompany($fields)
@@ -92,5 +105,43 @@ class Company extends Model
         $f = $this->whereJsonContains("company_users", $id);
         $s = $this->where("company_admin", $id);
         return $f->union($s)->get();
+    }
+
+    public function addUserToCompany($userId, $companyId)
+    {
+        $company = $this->where("id", $companyId)->first();
+        if (!$company->company_users){
+            $company->update([
+                "company_users" => "[\"" . $userId . "\"]"
+            ]);
+        }else{
+            $arr = $company->company_users;
+            $arr = str_replace(["[", "]", "\""], "", $arr);
+            $arr = explode(",", $arr);
+            array_push($arr, $userId);
+            $res = "[\"" . implode("\",\"", $arr) . "\"]";
+            $company->update([
+                "company_users" => $res
+            ]);
+            $company->save();
+        }
+    }
+
+    public function getAllActiveCompaniesWithBlock()
+    {
+        return $this->where("active", true)->with('blocks')->paginate(10);
+    }
+
+    public function getMyActiveCompaniesWithBlock($id)
+    {
+        $f = $this->whereJsonContains("company_users", strval($id));
+        $s = $this->where("company_admin", $id);
+        $companies = $f->union($s)->where("active", true)->with('blocks')->paginate(10);
+        return $companies;
+    }
+
+    public function getCompanyRequestsBlock($id)
+    {
+        return BlocksRequest::where("status", "in_progress")->where("company_id", $id)->latest()->get();
     }
 }

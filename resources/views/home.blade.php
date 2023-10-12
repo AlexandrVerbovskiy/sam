@@ -43,6 +43,12 @@
                                              background: #2E2E2E;
                                              border: 1px solid #fff;"
                                     >
+                                        <a class="dropdown-item" href="/cabinet/{{ Auth::user()->id }}">
+                                            Cabinet
+                                        </a>
+                                        <a class="dropdown-item" href="/companies">
+                                            Companies
+                                        </a>
                                         <a class="dropdown-item" href="{{ route('logout') }}"
                                            onclick="event.preventDefault();
                                                      document.getElementById('logout-form').submit();">

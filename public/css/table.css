@@ -6,6 +6,9 @@
     position: relative !important;
     z-index: 120 !important;
     margin-top: 45px;
+    border-collapse: collapse;
+    border-radius: 10px;
+    overflow: hidden;
 }
 
 .table tr:nth-child(odd){
@@ -32,6 +35,138 @@
     margin-top: 25px;
 }
 
+/*BUTTONS*/
+.btn-view,
+.btn-edit,
+.btn-disable,
+.btn-cancel {
+    text-decoration: none;
+    color: #fff !important;
+    cursor: pointer !important;
+    border-radius: 10px !important;
+    transition: all 0.3s ease;
+}
+
+.btn-view {
+    background-color: #19875475 !important;
+    border: 1px solid #19875475 !important;
+}
+
+.btn-view:hover {
+    color: #198754 !important;
+    border: 1px solid #198754 !important;
+    background-color: transparent !important;
+}
+
+.btn-view:focus {
+    background-color: #198754 !important;
+    border: 1px solid #198754 !important;
+    color: #fff !important;
+}
+
+.btn-edit {
+    border: 1px solid #ffc1078a !important;
+    background-color: #ffc1078a !important;
+    color: #fff !important;
+}
+
+.btn-edit:hover {
+    color: #ffc107 !important;
+    background-color: transparent !important;
+    border: 1px solid #ffc107 !important;
+}
+
+/*.btn-edit:focus*/
+/*!*.btn-edit:active {*!*/
+/*{*/
+/*    background-color: #0d6efd !important;*/
+/*    color: #fff !important;*/
+/*}*/
+
+.btn-edit:active, .btn-edit:active {
+    background-color: #a28220 !important;
+    color: #ffffff !important;
+}
+
+.btn-copy {
+    border: 1px solid #0d6efd7a !important;
+    background-color: #0d6efd7a !important;
+    color: #fff !important;
+}
+
+.btn-copy:hover {
+    color: #0d6efd !important;
+    background-color: transparent !important;
+    border: 1px solid #0d6efd !important;
+}
+
+.btn-copy:focus,
+.btn-copy:active {
+    background-color: #0d6efd !important;
+    color: #fff !important;
+}
+
+.btn-view:focus,
+.btn-accept:focus,
+.btn-disable:focus,
+.btn-copy:focus,
+.btn-cancel {
+    transform: scale(0.95) !important;
+}
+
+.btn-disable {
+    background-color: #dc35457a !important;
+    border: 1px solid #dc35457a !important;
+    color: #fff !important;
+}
+
+.btn-disable:hover {
+    background-color: transparent !important;
+    border: 1px solid #dc3545 !important;
+    color: #dc3545 !important;
+}
+
+.btn-disable:focus,
+.btn-disable:active {
+    background-color: #dc3545 !important;
+    border: 1px solid #dc3545 !important;
+    color: #fff !important;
+}
+
+.btn-cancel {
+    background-color: #6c757d75 !important;
+    border: 1px solid #6c757d75 !important;
+    color: #fff !important;
+}
+
+.btn-cancel:hover {
+    background-color: transparent !important;
+    border: 1px solid #6c757d !important;
+    color: #6c757d !important;
+}
+
+.btn-cancel:active,
+.btn-cancel:focus {
+    color: #fff !important;
+    border: 1px solid #6c757d !important;
+    background-color: #6c757d !important;
+}
+
+
+
+.btn-accept {
+    background-color: #67FF64;
+    border-color: #67FF64;
+    color: #fff;
+    transition: all 0.3s ease;
+}
+
+.btn-accept:hover {
+    background-color: #4ef64a;
+    border-color: #4ef64a;
+    color: #fff;
+}
+
 
 @media screen and (max-width: 768px) {
     .table thead {
@@ -53,6 +188,10 @@
         text-align: right !important;
         position: relative;
     }
+
+    .table-dashboard td {
+        padding-left: 0% !important;
+    }
     .table td::before {
         content: attr(data-label);
         position: absolute;
@@ -62,5 +201,131 @@
         font-size: 15px;
         font-weight: bold;
         text-align: left;
+    }
+}
+
+
+/*Table in bulder*/
+/* Table Styles */
+
+.build-table-wrapper{
+    /*margin: 10px 70px 70px;*/
+    width: 100%;
+    box-shadow: 0px 35px 50px rgba( 0, 0, 0, 0.2 );
+    overflow-y: scroll;
+}
+
+.build-table {
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: normal;
+    border: none;
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 100%;
+    white-space: nowrap;
+    background-color: white;
+}
+
+.build-table th {
+    text-align: center;
+    padding: 8px;
+    /*padding-top: 5px;*/
+    /*padding-bottom: 5px;*/
+}
+
+.build-table tbody th {
+    border-right: 1px solid #f8f8f8;
+    font-size: 12px;
+    color: #000;
+}
+
+.build-table thead th {
+    color: #fff;
+}
+
+.build-table thead th svg {
+    width: 25px;
+    height: 15px;
+}
+
+
+.build-table thead th:nth-child(odd) {
+    /*color: #000;*/
+    background-color: #324960;
+}
+.build-table thead th:nth-child(even) {
+    /*color: #000;*/
+    background-color: #4FC3A1;
+}
+
+.build-table tr:nth-child(even) {
+    background: #F8F8F8;
+}
+
+/* Responsive */
+
+@media (max-width: 767px) {
+    .build-table {
+        display: block;
+        width: 100%;
+    }
+    /*.build-table-wrapper:before{*/
+    /*    content: "Scroll horizontally >";*/
+    /*    display: block;*/
+    /*    text-align: right;*/
+    /*    font-size: 11px;*/
+    /*    color: white;*/
+    /*    padding: 0 0 10px;*/
+    /*}*/
+    .build-table thead, .build-table tbody, .build-table thead th {
+        display: block;
+    }
+    .build-table thead th:last-child{
+        border-bottom: none;
+    }
+    .build-table thead {
+        float: left;
+    }
+    .build-table tbody {
+        width: auto;
+        position: relative;
+        overflow-x: auto;
+    }
+    .build-table tbody th, .build-table thead th {
+        padding: 20px .625em .625em .625em;
+        height: 60px;
+        vertical-align: middle;
+        box-sizing: border-box;
+        overflow-x: hidden;
+        overflow-y: auto;
+        /*width: 120px;*/
+        /*width: auto;*/
+        font-size: 13px;
+        text-overflow: ellipsis;
+    }
+    .build-table thead th {
+        text-align: left;
+        border-bottom: 1px solid #f7f7f9;
+    }
+    .build-table tbody tr {
+        display: table-cell;
+    }
+    .build-table tbody tr:nth-child(odd) {
+        background: none;
+    }
+    .build-table tr:nth-child(even) {
+        background: transparent;
+    }
+    .build-table tbody tr th:nth-child(odd) {
+        background: #F8F8F8;
+        border-right: 1px solid #E6E4E4;
+    }
+    .build-table tbody tr th:nth-child(even) {
+        border-right: 1px solid #E6E4E4;
+    }
+    .build-table tbody th {
+        display: block;
+        text-align: center;
     }
 }

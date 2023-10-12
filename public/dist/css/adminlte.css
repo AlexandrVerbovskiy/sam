@@ -6395,6 +6395,7 @@ a.close.disabled, a.disabled.mailbox-attachment-close {
 
 .modal-backdrop.show {
     opacity: 0.5;
+    z-index: 400;
 }
 
 .modal-header {
@@ -32254,6 +32255,7 @@ html.maximized-card {
 
 .dark-mode .modal-content {
     background-color: #343a40;
+    top: 40px;
 }
 
 .dark-mode .modal-content.bg-warning .modal-header,

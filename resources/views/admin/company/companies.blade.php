@@ -53,11 +53,11 @@
                             Are you sure you want to DISABLE company {{$company->name}}?
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-cancel" data-dismiss="modal">Reject</button>
                             <form action="{{ route("disable_company", ['id' => $company->id]) }}" method="POST">
                                 @csrf
                                 @method('GET')
-                                <button type="submit" class="btn btn-danger">Disable</button>
+                                <button type="submit" class="btn btn-disable">Disable</button>
                             </form>
                         </div>
                     </div>
@@ -75,11 +75,11 @@
                             Are you sure you want to ENABLE company {{$company->name}}?
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-cancel" data-dismiss="modal">Reject</button>
                             <form action="{{ route("enable_company", ['id' => $company->id]) }}" method="POST">
                                 @csrf
                                 @method('GET')
-                                <button type="submit" class="btn btn-success">Enable</button>
+                                <button type="submit" class="btn btn-view">Enable</button>
                             </form>
                         </div>
                     </div>
@@ -110,14 +110,14 @@
                 <td class="align-middle companies-btn-table">
                     @if($company->active)
                         <a href="{{route("form_edit_company", ['id' => $company->id])}}"
-                           class="btn btn-warning rounded-pill mx-2" type="button">{{__("Edit")}}</a>
+                           class="btn btn-edit mx-2" type="button">{{__("Edit")}}</a>
                         <button data-toggle="modal"
                                 data-target="#confirm-delete-modal-{{$company->id}}"
-                                class="btn btn-danger rounded-pill" type="button">{{__("Disable")}}</button>
+                                class="btn btn-disable" type="button">{{__("Disable")}}</button>
                     @else
                         <button data-toggle="modal"
                            data-target="#confirm-enable-modal-{{$company->id}}"
-                           class="btn btn-success rounded-pill" type="button">{{__("Enable")}}</button>
+                           class="btn btn-view" type="button">{{__("Enable")}}</button>
                     @endif
                 </td>
             </tr>

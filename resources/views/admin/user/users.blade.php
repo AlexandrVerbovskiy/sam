@@ -2,7 +2,7 @@
 @section('title')
     <div class="user-title-wrapper">
         <div class="big_text user-big-text">Welcome to Demec.io</div>
-        <div class="small_text user-small-text">Yuo can create users here</div>
+        <div class="small_text user-small-text">You can create users here</div>
     </div>
     <a href="{{route("form_add_user")}}" class="btn add-user"
        type="button">
@@ -32,9 +32,9 @@
 {{--        </tr>--}}
         @foreach($users as $user)
             <div id="confirm-delete-modal-{{$user->id}}" class="modal fade" tabindex="-1" role="dialog"
-                 aria-labelledby="confirm-delete-modal-label" aria-hidden="true">
+                 aria-labelledby="confirm-delete-modal-label" aria-hidden="true" style="position:absolute;">
                 <div class="modal-dialog">
-                    <div class="modal-content">
+                    <div class="modal-content" style="position:relative;">
                         <div class="modal-header">
                             <h5 class="modal-title" id="confirm-delete-modal-label">Confirm block</h5>
                             <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
@@ -43,11 +43,11 @@
                             Are you sure you want to BLOCK user {{$user->name}}?
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-cancel" data-dismiss="modal">Reject</button>
                             <form action="{{ route("disable_user", ['id' => $user->id]) }}" method="POST">
                                 @csrf
                                 @method('GET')
-                                <button type="submit" class="btn btn-danger">Block</button>
+                                <button type="submit" class="btn btn-disable">Block</button>
                             </form>
                         </div>
                     </div>
@@ -66,7 +66,8 @@
                     <div class="card-user-ava">
                     </div>
                     <h3 class="card-user-name">{{$user->name}}</h3>
-                    <p class="card-user-name">{{$user->email}}</p>
+                    <p class="card-user-name" style="overflow-wrap: break-word !important; text-align: center; width: 100%;padding: 0px 10px;">
+                        {{$user->email}}</p>
                 </div>
                 <div class="card-user-info">
                     <div>
@@ -75,14 +76,14 @@
                 <div class="card-user-btn-wrapper">
                     @if($user->status == "active")
                         <a href="{{route("form_edit_user", ['id' => $user->id])}}"
-                           class="btn btn-warning rounded-pill mx-2" type="button">{{__("Edit")}}</a>
+                           class="btn btn-edit mx-2" type="button">Edit</a>
                         <button data-toggle="modal"
                                 data-target="#confirm-delete-modal-{{$user->id}}"
-                                class="btn btn-danger rounded-pill" type="button">{{__("Block")}}</button>
+                                class="btn btn-disable" type="button">Block</button>
                     @else
                         <button data-toggle="modal"
                                 data-target="#confirm-enable-modal-{{$user->id}}"
-                                class="btn btn-success rounded-pill" type="button">{{__("Unblock")}}</button>
+                                class="btn btn-view" type="button">Unblock</button>
                     @endif
                 </div>
             </div>
@@ -98,11 +99,11 @@
                             Are you sure you want to UNBLOCK user {{$user->name}}?
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-cancel" data-dismiss="modal">Reject</button>
                             <form action="{{ route("enable_user", ['id' => $user->id]) }}" method="POST">
                                 @csrf
                                 @method('GET')
-                                <button type="submit" class="btn btn-success">Unblock</button>
+                                <button type="submit" class="btn btn-view">Unblock</button>
                             </form>
                         </div>
                     </div>
@@ -121,14 +122,14 @@
 {{--                <td class="align-middle">--}}
 {{--                    @if($user->status == "active")--}}
 {{--                        <a href="{{route("form_edit_user", ['id' => $user->id])}}"--}}
-{{--                           class="btn btn-warning rounded-pill mx-2" type="button">{{__("Edit")}}</a>--}}
+{{--                           class="btn btn-warning mx-2" type="button">{{__("Edit")}}</a>--}}
 {{--                        <button data-toggle="modal"--}}
 {{--                                data-target="#confirm-delete-modal-{{$user->id}}"--}}
-{{--                                class="btn btn-danger rounded-pill" type="button">{{__("Block")}}</button>--}}
+{{--                                class="btn btn-danger" type="button">{{__("Block")}}</button>--}}
 {{--                    @else--}}
 {{--                        <button data-toggle="modal"--}}
 {{--                           data-target="#confirm-enable-modal-{{$user->id}}"--}}
-{{--                           class="btn btn-success rounded-pill" type="button">{{__("Unblock")}}</button>--}}
+{{--                           class="btn btn-success" type="button">{{__("Unblock")}}</button>--}}
 {{--                    @endif--}}
 {{--                </td>--}}
 {{--            </tr>--}}

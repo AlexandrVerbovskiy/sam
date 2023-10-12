@@ -1,6 +1,6 @@
 @extends("admin.main")
 @section('title')
-    Add Companies
+    Create User
 @endsection
 @section('content')
     <div class="container add-user-form-block">
@@ -41,7 +41,7 @@
             @error("password_confirmation")
             <p class="text-red">{{$message}}</p>
             @enderror
-            <button type="submit" class="btn btn-success user-add-form-btn">{{__("Add")}}</button>
+            <button type="submit" class="btn btn-view user-add-form-btn">{{__("Add")}}</button>
 
         </form>
     </div>

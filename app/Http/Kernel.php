@@ -57,6 +57,7 @@ class Kernel extends HttpKernel
         'admin' => \App\Http\Middleware\Admin::class,
         'me' => \App\Http\Middleware\Me::class,
         'company_admin' => \App\Http\Middleware\CompanyAdmin::class,
+        'has_company' => \App\Http\Middleware\HasCompany::class,
         'blocked' => \App\Http\Middleware\CheckIfUserIsBlocked::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'auth.session' => \Illuminate\Session\Middleware\AuthenticateSession::class,

@@ -1,0 +1,324 @@
+.dataset-wrapper {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    align-items: baseline;
+    padding: 3px;
+}
+
+.dataset-block,
+.extra-data-block {
+    width: 100%;
+    border: 1px solid #ffffff59;
+    padding: 4px;
+    border-radius: 5px;
+}
+
+.extra-data-block {
+    background-color: #21212138;
+}
+
+.select-block-chart {
+    flex-direction: column;
+    gap: 7px;
+    max-height: 500px;
+    overflow-y: scroll;
+    overflow-x: hidden;
+}
+
+.dataset-coordinate-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 5px 5px 5px;
+    flex-direction: column;
+}
+
+.y-axis-block {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.chart-color {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chart-color-block {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 4px;
+    padding: 3px 10px;
+}
+
+.dataset-btn-block {
+    display: flex;
+    justify-content: space-between;
+    margin-left: 5px;
+    margin-right: -5px;
+}
+
+
+.chart-container {
+    position: relative;
+    height: auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.chart-container canvas {
+    background-color: #fff;
+    /*min-width: 390px !important;*/
+    /*min-height: 200px !important;*/
+    /*max-height: max-content !important;*/
+    /*max-width: max-content;*/
+    padding: 5px;
+    width: 100% !important;
+    height: auto !important;
+}
+
+/*Resizeable*/
+.isResizable {
+    background-color: #ffffff;
+    padding: 5px;
+    border: 1px solid #d8d8d8;
+    overflow: hidden;
+    /* Not usable in IE */
+    /* resize: both; */
+    width: 400px;
+    height: max-content;
+    /*min-width: 300px;*/
+    /*min-height: 200px;*/
+    max-width: 100%;
+    max-height: 100%;
+    z-index: 1;
+    position: relative;
+}
+
+.chart-table {
+    color: #7b7b7b;
+    font-size: 10px;
+    border: 1px solid #7b7b7b;
+    margin: auto;
+    margin-top: 5px;
+    text-align: center;
+    width: 100%;
+}
+
+.chart-table tbody th,
+.chart-table tbody td {
+    border-right: 1px solid #7b7b7b;
+    border-bottom: 1px solid #7b7b7b;
+    padding: 2px;
+}
+
+
+/*CSV file input style*/
+
+.file-upload {
+    position: relative;
+    width: 80%;
+    height: 38px;
+    background: #34383c;
+    border: 1px solid #fff;
+    line-height: 1;
+    border-radius: 5px;
+    padding: 5px 4px;
+    color: #fff;
+    text-align: center;
+    margin: auto;
+    transition: all 0.3s ease;
+}
+.file-upload:hover {
+    border-color: #4461f2;
+    color: #4461f2;
+}
+.file-upload input[type="file"]{
+    display: none;
+}
+.file-upload label {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+.file-upload span {
+    line-height: 36px;
+}
+
+.output {
+    color: #fff;
+    color: #fff;
+    overflow: scroll;
+    /*min-width: max-content;*/
+    min-height: max-content;
+    max-width: 100%;
+    max-height: 250px;
+    margin: auto;
+}
+
+.output table {
+    margin-top: 15px;
+}
+
+.output table tr td {
+    border: 1px solid #fff;
+    padding: 3px;
+}
+
+#loadDataFromTable {
+    display: none;
+    color: #fff;
+    padding: 7px 30px;
+    background: #404349;
+    border: 1px solid #404349;
+    border-radius: 5px;
+    margin: auto;
+    cursor: pointer;
+}
+
+.error-csv {
+    color: red;
+}
+
+.file-upload-note {
+    color: #829be8;
+}
+
+
+
+/*Checkbox*/
+.settings-checkbox {
+    position: relative !important;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    margin: 8px;
+    box-sizing: content-box;
+    overflow: hidden;
+}
+.settings-checkbox:before {
+    content: '';
+    display: block;
+    box-sizing: content-box;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #ccc;
+    transition: 0.2s border-color ease;
+}
+
+.settings-checkbox:checked:before {
+    border-color: #4461f2;
+    transition: 0.5s border-color ease;
+}
+.settings-checkbox:disabled:before {
+    border-color: #ccc;
+    background-color: #ccc;
+}
+.settings-checkbox:after {
+    content: '';
+    display: block;
+    position: absolute;
+    box-sizing: content-box;
+    top: 50%;
+    left: 50%;
+    transform-origin: 50% 50%;
+    background-color: #4461f2;
+    width: 16px;
+    height: 16px;
+    border-radius: 100vh;
+    transform: translate(-50%, -50%) scale(0);
+}
+
+.settings-checkbox:before {
+    border-radius: 4px;
+}
+.settings-checkbox:after {
+    width: 9.6px;
+    height: 16px;
+    border-radius: 0;
+    transform: translate(-50%, -85%) scale(0) rotate(45deg);
+    background-color: transparent;
+    box-shadow: 4px 4px 0px 0px #4461f2;
+}
+.settings-checkbox:checked:after {
+    -webkit-animation: toggleOnCheckbox 0.2s ease forwards;
+    animation: toggleOnCheckbox 0.2s ease forwards;
+}
+.settings-checkbox.filled:before {
+    border-radius: 4px;
+    transition: 0.2s border-color ease, 0.2s background-color ease;
+}
+.settings-checkbox.filled:checked:not(:disabled):before {
+    background-color: #4461f2;
+}
+.settings-checkbox.filled:not(:disabled):after {
+    box-shadow: 4px 4px 0px 0px white;
+}
+
+.label-input {
+    display: flex;
+    align-items: center;
+}
+
+.label-full-width,
+.label-chart-title,
+.label-center-text {
+    color: #fff;
+}
+.chart-title-field {
+    display: none;
+}
+
+@keyframes toggleOnCheckbox {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -85%) scale(0) rotate(45deg);
+    }
+    70% {
+        opacity: 1;
+        transform: translate(-50%, -85%) scale(0.9) rotate(45deg);
+    }
+    100% {
+        transform: translate(-50%, -85%) scale(0.8) rotate(45deg);
+    }
+}
+
+#pieChartWrapper {
+    width: 30%;
+}
+
+
+#titleChart {
+    color: #929292;
+    font-size: 14px;
+    text-align: center;
+    display: block;
+}
+
+#popupChart {
+    position: absolute;
+    border: 1px solid #ddd;
+    padding: 10px;
+    color: #fff;
+    background-color: #2d3639de;
+    font-size: 10px;
+    min-width: 120px;
+    border-radius: 5px;
+}
+
+.extra-info-y-axis {
+    color: #fff;
+    cursor: pointer;
+}
+
+.extra-info-y-axis.active {
+    color: #4461f2;
+}

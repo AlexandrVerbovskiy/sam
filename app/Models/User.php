@@ -91,14 +91,4 @@ class User extends Authenticatable
             "status" => "active"
         ]);
     }
-
-//    public function addUserToCompany($users, $id)
-//    {
-//        foreach ($users as $user) {
-//            $this->where("email", $user)->where("company_role", null)->update([
-//                "company_role" => "user",
-//                "company_id" => $id
-//            ]);
-//        }
-//    }
 }

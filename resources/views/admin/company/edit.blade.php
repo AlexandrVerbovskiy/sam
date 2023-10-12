@@ -44,7 +44,7 @@
             <div class="mb-3">
                 <label for="company_admin" class="form-label">{{__("Company Admin ")}}</label>
                 <select class="form-select" aria-label="Default select example" name="company_admin">
-                    <option value="0">Open this select menu</option>
+{{--                    <option value="0">Open this select menu</option>--}}
                     @foreach($users as $item)
                         <option value="{{$item->id}}" @php $us = new App\Models\User(); if($item->email == $us->getUser($company->company_admin)->email) echo "selected" @endphp>{{$item->email}}</option>
                     @endforeach
@@ -65,7 +65,7 @@
 {{--            @error("company_users")--}}
 {{--            <p class="text-red">{{$message}}</p>--}}
 {{--            @enderror--}}
-            <button type="submit" class="btn btn-success user-add-form-btn">{{__("Update")}}</button>
+            <button type="submit" class="btn btn-view user-add-form-btn">{{__("Update")}}</button>
         </form>
     </div>
 @endsection

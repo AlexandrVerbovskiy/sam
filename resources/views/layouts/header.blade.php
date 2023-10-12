@@ -12,17 +12,64 @@
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css"
+          rel="stylesheet" integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+
+
+    <link rel="stylesheet" href="{{asset("plugins/bootstrap/css/bootstrap.min.css")}}">
+
+    <script src="{{asset("plugins/jquery/jquery.min.js")}}"></script>
+    <script src="{{asset("plugins/bootstrap/js/bootstrap.bundle.min.js")}}"></script>
+
+
 
     <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.min.js" integrity="sha384-Y4oOpwW3duJdCWv5ly8SCFYWqFDsfob/3GkgExXKV4idmbt98QcxXYs9UoXAB7BZ" crossorigin="anonymous"></script><!-- Подключение JavaScript-файлов Bootstrap из CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe" crossorigin="anonymous"></script>
 
-    {{--    @vite(['resources/sass/app.scss', 'resources/js/app.js'])--}}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe" crossorigin="anonymous"></script>
+    <script src="{{ asset('/js/libs/html2canvas.min.js') }}" defer></script>
+
     <link href="{{asset('css/app.css')}}" rel="stylesheet">
     <link href="{{asset('css/mobile.css')}}" rel="stylesheet">
     <link href="{{asset('css/users.css')}}" rel="stylesheet">
     <link href="{{asset('css/table.css')}}" rel="stylesheet">
+    <link href="{{asset('css/dashboard.css')}}" rel="stylesheet">
+    <link href="{{asset('css/builder.css')}}" rel="stylesheet">
+    <link href="{{asset('css/request-blocks.css')}}" rel="stylesheet">
+{{--    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>--}}
+{{--    <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>--}}
+
+{{--    <script src="https://code.jquery.com/ui/1.11.1/jquery-ui.min.js"></script>--}}
+
+    <script src="{{ asset('/js/dashboard.js') }}" defer></script>
+    <script src="{{ asset('/js/libs/code.jquery.com_jquery-3.6.0.min.js') }}" defer></script>
+    <script src="{{ asset('/js/libs/code.jquery.com_ui_1.12.1_jquery-ui.js') }}" defer></script>
+    <script src="{{ asset('/js/libs/all.min.js') }}" defer></script>
+    <script src="{{ asset('/js/libs/spectrum.min.js') }}" defer></script>
+{{--    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>--}}
+{{--    <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>--}}
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.0/themes/base/jquery-ui.css">
+    <link href="{{asset('css/libs/spectrum.min.css')}}" rel="stylesheet">
+    <link href="{{asset('css/libs/all.min.css')}}" rel="stylesheet">
+    <script src="{{ asset('/js/card-elem.js') }}" defer></script>
+    <script src="{{ asset('/js/dashboard.js') }}" defer></script>
+    <script src="{{ asset('/js/builder-functions.js') }}" defer></script>
+    <script src="{{ asset('/js/chart-function.js') }}" defer></script>
+    <script src="{{ asset('/js/image-function.js') }}" defer></script>
+    <script src="{{ asset('/js/table-function.js') }}" defer></script>
+    <script src="{{ asset('/js/builder.js') }}" defer></script>
+    <script src="{{ asset('/js/text-button-editor.js') }}" defer></script>
+    <script src="{{ asset('/js/save-builder.js') }}" defer></script>
+    <script src="{{ asset('/js/libs/chartJS.js') }}" defer></script>
+    <script src="{{ asset('/js/download-files.js') }}" defer></script>
+
+{{--    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>--}}
+{{--    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>--}}
+    <script src="{{ asset('/js/chart-elem.js') }}" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.5/jszip.min.js"></script>
+
+    @stack('styles')
+    @stack('scripts')
 </head>
 
 <body>
@@ -59,17 +106,37 @@
                             <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown"
                                  style="position:absolute;
                                              background: #2E2E2E;
-                                             border: 1px solid #fff;"
-                            >
-                                <a class="dropdown-item" href="{{ route('logout') }}"
-                                   onclick="event.preventDefault();
-                                                     document.getElementById('logout-form').submit();">
-                                    {{ __('Logout') }}
+                                             border: 1px solid #fff;z-index: 9999;">
+
+                                <a class="dropdown-item" href="/cabinet/{{ Auth::user()->id }}">
+                                    My companies
                                 </a>
 
-                                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                                    @csrf
-                                </form>
+                                <a class="dropdown-item" href="/dashboard">
+                                    Companies Blocks
+                                </a>
+
+                                <a class="dropdown-item" href="/companies">
+                                    All companies
+                                </a>
+                                <a class="dropdown-item" href="/builder">
+                                    Builder
+                                </a>
+                                <a class="dropdown-item" href="/my_builder">
+                                    Available Dashboards
+                                </a>
+                                <div>
+                                    <a class="dropdown-item" href="{{ route('logout') }}"
+                                       onclick="event.preventDefault();
+                                                     document.getElementById('logout-form').submit();">
+                                        {{ __('Logout') }}
+                                    </a>
+
+                                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+                                        @csrf
+                                    </form>
+                                </div>
+
                             </div>
                         </li>
                     </ul>
@@ -77,6 +144,15 @@
             </div>
         </div>
     </nav>
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-12">
+                    <h1 class="title-form">@yield('title')</h1>
+                </div>
+            </div>
+        </div>
+    </section>
     @yield('content')
 </div>
 </body>

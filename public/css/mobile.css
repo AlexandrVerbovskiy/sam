@@ -19,11 +19,12 @@
     /*}*/
 
 }
+
 @media screen and (max-width: 1280px) {
     .reg-block,
     .auth-block,
     .reset-block,
-    .recover-block{
+    .recover-block {
         left: 0;
         right: 0;
         margin: 0 auto;
@@ -134,6 +135,10 @@
         right: 0 !important;
     }
 
+    #my-builder-header .add-builder {
+        top: auto !important;
+    }
+
     .user-small-text {
         width: 100%;
         text-align: center !important;
@@ -150,18 +155,18 @@
 
 
 @media screen and (max-width: 600px) {
-   .reg-block,
-   .auth-block,
-   .reset-block {
-       width: 300px;
-   }
+    .reg-block,
+    .auth-block,
+    .reset-block {
+        width: 300px;
+    }
 
     .reset-block {
         height: 250px;
         margin-top: -55px;
     }
 
-    .recover-block .form  form div.mb-3 {
+    .recover-block .form form div.mb-3 {
         margin-left: 0% !important;
     }
 
@@ -257,7 +262,7 @@
     }
 
     .reg:hover {
-       height: 45px;
+        height: 45px;
     }
 
     .or {
@@ -286,7 +291,6 @@
     #google-connect:hover {
         background: rgb(220, 74, 61) url(/img/google-plus-w.svg) no-repeat scroll 19px 6px / 30px 30px padding-box border-box;
     }
-
 
 
     .forgot {
@@ -321,6 +325,7 @@
     }
 
 }
+
 @media screen and (max-width: 500px) {
     .add-user {
         padding: 0 !important;
@@ -329,9 +334,9 @@
 }
 
 @media screen and (max-width: 400px) {
-  .big_text {
-      font-size: 32px;
-  }
+    .big_text {
+        font-size: 32px;
+    }
 
     .auth-block {
         margin-top: 65px;
@@ -339,6 +344,10 @@
 
     .reg-block {
         margin-top: 140px;
+    }
+
+    #my-builder-header .add-builder {
+        top: 120px !important;
     }
 }
 

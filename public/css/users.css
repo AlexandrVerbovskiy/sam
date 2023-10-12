@@ -56,7 +56,7 @@
 
 .card-user {
     background-color: #2e2e2e;
-    border-radius: 14px;
+    border-radius: 10px;
     width: 295px;
     height: 267px;
     transform: scale(0);
@@ -144,7 +144,7 @@
 
 .add-user-form-block {
     background: #2e2e2e9e;
-    border-radius: 14px;
+    border-radius: 10px;
     padding: 30px 50px;
     position: relative;
     z-index: 10000;
@@ -245,4 +245,174 @@ select::-webkit-scrollbar-thumb
     transform: scale(1) !important;
     animation: none !important;
     animation-delay: 0s !important;
+}
+
+.card-request-user {
+    width: 410px !important;
+    height: 365px !important;
+}
+
+/*page request*/
+
+.user-request-title {
+    font-family: 'Montserrat', sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 51px;
+    line-height: 62px;
+    color: #fff;
+    position: relative;
+    z-index: 900;
+    text-align: center;
+}
+
+.user-request-subtitle {
+    color: #fff;
+    font-size: 30px;
+    position: relative;
+    z-index: 900;
+    line-height: 2;
+    letter-spacing: 0.09em;
+}
+
+.card-request-name {
+    font-family: 'Montserrat', sans-serif;
+    font-style: normal;
+    font-weight: 800;
+    font-size: 35px;
+    letter-spacing: 0.09em;
+    color: #FFF !important;
+    margin-top: 45px;
+    overflow-wrap: break-word !important;
+    text-align: center;
+    width: 100%;
+    padding: 0px 15px;
+    line-height: 1;
+}
+
+.card-request-user-portfolio {
+    margin-top: 12px;
+}
+.card-request-user-portfolio a {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 25px !important;
+    line-height: 30px;
+    letter-spacing: 0.09em;
+    color: #fff !important;
+    padding-left: 10%;
+    text-decoration: none;
+}
+.card-request-user-portfolio span {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 25px !important;
+    line-height: 30px;
+}
+
+.card-request-approve {
+    background-color: #67FF64;
+    border-radius: 10px;
+    font-family: 'Montserrat',sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 47px;
+    letter-spacing: 0.01em;
+    color: #2E2E2E;
+    width: 55% !important;
+    padding: 11px 25px !important;
+    transition: all 0.3s ease;
+}
+
+.card-request-approve:hover {
+    color: #67FF64;
+    border: 1px solid #67FF64;
+    background-color: transparent;
+}
+
+.card-request-cancel {
+    background-color: transparent;
+    border: 1px solid #FE5160;
+    border-radius: 10px;
+    font-family: 'Montserrat',sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 47px;
+    letter-spacing: 0.01em;
+    color: #FE5160;
+    width: 55% !important;
+    padding: 11px 35px !important;
+    transition: all 0.3s ease;
+}
+
+.card-request-cancel:hover {
+    background-color: #FE5160;
+    color: #2E2E2E;
+}
+
+@media screen and (max-width: 530px) {
+    .user-request-title {
+        font-size: 30px;
+        width: 100%;
+        line-height: 1.5;
+    }
+
+    .user-request-subtitle {
+        font-size: 25px;
+    }
+
+    .card-request-name {
+        font-size: 30px;
+        margin-top: 25px;
+        margin-bottom: 0;
+    }
+
+    .card-request-approve {
+        font-size: 28px;
+        padding: 2px 25px !important;
+    }
+
+    .card-request-cancel {
+        font-size: 28px;
+        padding: 2px 35px !important;
+    }
+
+    .card-request-user {
+        width: 360px !important;
+        height: 290px !important;
+    }
+
+    .card-request-user-portfolio a {
+        font-size: 20px !important;
+    }
+}
+
+@media screen and (max-width: 410px) {
+    .card-request-name {
+        font-size: 25px;
+    }
+
+    .card-request-user-portfolio a {
+        font-size: 17px !important;
+
+    }
+
+    .card-user-btn-wrapper {
+        margin-top: 25px;
+    }
+
+    .card-request-user {
+        width: 300px !important;
+        height: 275px !important;
+    }
+
+    .card-request-approve {
+        font-size: 21px;
+    }
+
+    .card-request-cancel {
+        font-size: 21px;
+    }
 }

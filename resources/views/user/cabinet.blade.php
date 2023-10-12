@@ -23,7 +23,7 @@
                     </div>
                 </div>
                 <div class="card-user-btn-wrapper">
-                        <a href="{{route("edit_user_cabinet", ["id" => $user->id])}}" class="btn btn-warning">Edit</a>
+                        <a href="{{route("edit_user_cabinet", ["id" => $user->id])}}" class="btn btn-edit">Edit</a>
                 </div>
             </div>
 {{--            <div class="container mx-5">--}}
@@ -34,7 +34,7 @@
         </div>
         <div class="companyInfo">
             <h2>Your companies</h2>
-            <div class="container container-table-cabinet">
+            <div class="container container-table-cabinet" style="overflow: auto !important;">
                 <table class="table text-center" style="color: white">
                     <thead>
                         <th>
@@ -78,12 +78,13 @@
                                         Are you sure you want to LEAVE the company {{$company->name}}?
                                     </div>
                                     <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel
+                                        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal"
+                                                aria-label="Close">Reject
                                         </button>
                                         <form action="{{ route("leave_user", ['userId' => $user->id, 'companyId' => $company->id,]) }}">
                                             @csrf
                                             @method('GET')
-                                            <button type="submit" class="btn btn-danger">Leave</button>
+                                            <button type="submit" class="btn btn-disable">Leave</button>
                                         </form>
                                     </div>
                                 </div>
@@ -106,12 +107,13 @@
                                         Are you sure you want to DISABLE company {{$company->name}}?
                                     </div>
                                     <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel
+                                        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal"
+                                                aria-label="Close">Reject
                                         </button>
                                         <form action="{{ route("disable_company_cabinet", ['id' => $company->id, 'userId' => $user->id]) }}">
                                             @csrf
                                             @method('GET')
-                                            <button type="submit" class="btn btn-danger">Disable</button>
+                                            <button type="submit" class="btn btn-disable">Disable</button>
                                         </form>
                                     </div>
                                 </div>
@@ -134,12 +136,13 @@
                                         Are you sure you want to ENABLE company {{$company->name}}?
                                     </div>
                                     <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel
+                                        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal"
+                                                aria-label="Close">Reject
                                         </button>
                                         <form action="{{ route("enable_company_cabinet", ['id' => $company->id, 'userId' => $user->id]) }}">
                                             @csrf
                                             @method('GET')
-                                            <button type="submit" class="btn btn-success">Enable</button>
+                                            <button type="submit" class="btn btn-view">Enable</button>
                                         </form>
                                     </div>
                                 </div>
@@ -172,20 +175,20 @@
                                 @if($user->id == $company->company_admin)
                                     @if($company->active)
                                         <a href="{{route("view_company", ['companyId' => $company->id, "userId" => $user->id])}}"
-                                           class="btn btn-success rounded-pill mx-2" type="button">{{__("View")}}</a>
+                                           class="btn mx-2 btn-view" type="button">{{__("View")}}</a>
                                         <a href="{{route("form_edit_company_cabinet", ['id' => $company->id, "userId" => $user->id])}}"
-                                           class="btn btn-warning rounded-pill mx-2" type="button">{{__("Edit")}}</a>
+                                           class="btn btn-edit mx-2" type="button">{{__("Edit")}}</a>
                                         <button data-bs-toggle="modal" data-bs-target="#disable_{{$company->id}}"
-                                                class="btn btn-danger rounded-pill"
+                                                class="btn btn-disable"
                                                 type="button">{{__("Disable")}}</button>
                                     @else
                                         <button data-bs-toggle="modal" data-bs-target="#enable_{{$company->id}}"
-                                                class="btn btn-success rounded-pill"
+                                                class="btn btn-view"
                                                 type="button">{{__("Enable")}}</button>
                                     @endif
                                 @else
                                     <button data-bs-toggle="modal" data-bs-target="#leave_{{$company->id}}"
-                                            class="btn btn-danger rounded-pill" type="button">{{__("Leave")}}</button>
+                                            class="btn btn-disable" type="button">{{__("Leave")}}</button>
                                 @endif
                             </td>
                         </tr>

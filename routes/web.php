@@ -20,9 +20,12 @@ Route::middleware(['auth', 'blocked'])->group(function () {
         if (auth()->user()->role == "admin")
             return redirect(route("admin"));
         else
-            return redirect(route("cabinet", ['id' => auth()->user()->id]));
+            return redirect(route("my_builder"));
     });
     Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+    Route::get('/dashboard', [App\Http\Controllers\BlockController::class, 'index'])->name('dashboard');
+    Route::get('/companies', [App\Http\Controllers\CompanyController::class, 'index'])->name('companies_all');
+    Route::get('/apply_company_{id}/{userId}', [App\Http\Controllers\CompanyController::class, 'apply'])->name('apply_company');
     Route::middleware(['company_admin'])->group(function () {
         Route::get('/disable_company/{id}/{userId}', [App\Http\Controllers\UserController::class, 'companyDisable'])->name('disable_company_cabinet');
         Route::get('/enable_company/{id}/{userId}', [App\Http\Controllers\UserController::class, 'companyEnable'])->name('enable_company_cabinet');
@@ -30,7 +33,12 @@ Route::middleware(['auth', 'blocked'])->group(function () {
         Route::post('/edit_company/{id}/{userId}', [App\Http\Controllers\UserController::class, 'companyEdit'])->name('edit_company_cabinet');
         Route::get('/kick_user/{userId}/{companyId}/{user}', [App\Http\Controllers\UserController::class, 'userKick'])->name('kick_user');
         Route::get('/view_company/{userId}/{companyId}', [App\Http\Controllers\UserController::class, 'viewCompany'])->name('view_company');
-
+        Route::get('/accept_request/{user}/{companyId}/{userId}', [App\Http\Controllers\CompanyController::class, 'acceptRequest'])->name('accept_request');
+        Route::get('/decline_request/{user}/{companyId}/{userId}', [App\Http\Controllers\CompanyController::class, 'declineRequest'])->name('decline_request');
+        Route::get('/accept_request_block/{id}/{companyId}/{userId}', [App\Http\Controllers\BlocksRequestController::class, 'acceptRequest'])->name('accept_request_block');
+        Route::get('/decline_request_block/{id}/{companyId}/{userId}', [App\Http\Controllers\BlocksRequestController::class, 'declineRequest'])->name('decline_request_block');
+        Route::get('/view_requests/{companyId}/{userId}', [App\Http\Controllers\CompanyController::class, 'viewRequests'])->name('view_requests');
+        Route::get('/view_requests_blocks/{companyId}/{userId}', [App\Http\Controllers\BlocksRequestController::class, 'viewRequestsBlocks'])->name('view_requests_blocks');
     });
     Route::middleware(['me'])->group(function () {
         Route::get('/cabinet/{id}', [App\Http\Controllers\UserController::class, 'index'])->name('cabinet');
@@ -58,6 +66,17 @@ Route::middleware(['auth', 'blocked'])->group(function () {
     });
 });
 
+Route::middleware(['auth', 'blocked'])->group(function () {
+    Route::get('/builder', [App\Http\Controllers\BuilderController::class, 'index'])->name('builder')->middleware("has_company");
+    Route::post('/builder', [App\Http\Controllers\BuilderController::class, 'create']);
+    Route::get('/delete-builder', [App\Http\Controllers\BuilderController::class, 'delete']);
+    Route::get('/update-builder/{id}', [App\Http\Controllers\BuilderController::class, 'updateForm']);
+    Route::post('/update-builder', [App\Http\Controllers\BuilderController::class, 'update']);
+    Route::post('/builder', [App\Http\Controllers\BuilderController::class, 'create']);
+    Route::get('/my_builder', [App\Http\Controllers\BuilderController::class, 'myBuilder'])->name('my_builder');
+});
+
+
 Auth::routes();
 
 
@@ -66,3 +85,14 @@ Route::get('/auth/google/callback', [App\Http\Controllers\Auth\AuthController::c
 Route::get('/auth/google', function () {
     return Socialite::driver('google')->redirect();
 })->name("google");
+
+
+Route::get('/read-css', [App\Http\Controllers\CssController::class, 'readCss']);
+Route::get('/read-js', [App\Http\Controllers\CssController::class, 'readJS']);
+Route::get('/read-config', [App\Http\Controllers\CssController::class, 'readConfig']);
+Route::get('/read-html-js', [App\Http\Controllers\CssController::class, 'readHtmlJS']);
+Route::get('/readme-file', [App\Http\Controllers\CssController::class, 'readmeFile']);
+
+
+Route::get('/open-dashboard', [App\Http\Controllers\TestController::class, 'open']);
+Route::get('/get-data', [App\Http\Controllers\TestController::class, 'index']);

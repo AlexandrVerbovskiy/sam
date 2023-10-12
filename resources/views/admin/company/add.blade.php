@@ -46,7 +46,7 @@
                     <select class="form-select" style="margin-top: 9px;" aria-label="Default select example" name="company_admin"
                             onfocus='this.size=5;' onblur='this.size=5;' onfocusout='this.size=null;'
                             onchange='this.size=5; this.blur();'>
-                        <option style="padding: 4px 10px; font-size: 16px" selected>Open this select menu</option>
+{{--                        <option style="padding: 4px 10px; font-size: 16px" selected>Open this select menu</option>--}}
                         @foreach($users as $item)
                             <option style="padding: 4px 10px; font-size: 16px" value="{{$item->id}}">{{$item->email}}</option>
                         @endforeach
@@ -68,7 +68,7 @@
 {{--            @error("company_users")--}}
 {{--            <p class="text-red">{{$message}}</p>--}}
 {{--            @enderror--}}
-            <button type="submit" class="btn btn-success user-add-form-btn">{{__("Submit")}}</button>
+            <button type="submit" class="btn btn-view user-add-form-btn">{{__("Submit")}}</button>
         </form>
     </div>
 @endsection

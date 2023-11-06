@@ -122,7 +122,7 @@
     position: relative;
     width: 80%;
     height: 38px;
-    background: #34383c;
+    background: var(--color-builderBtn);
     border: 1px solid #fff;
     line-height: 1;
     border-radius: 5px;
@@ -322,4 +322,8 @@
 
 .extra-info-y-axis.active {
     color: #4461f2;
+}
+
+.x-axis-block span {
+    color: var(--color-lightBlue);
 }

@@ -26,7 +26,8 @@
                     <div class="row mb-3">
 {{--                        <label for="email" class="col-md-2 col-form-label text-md-end"></label>--}}
 
-                        <div class="col-md-10 input-wrapper-reg" style="display: flex; margin: auto; flex-direction: column; align-items: center;">
+                        <div class="col-md-10 input-wrapper-reg" style="display: flex; margin: auto;
+                            flex-direction: column; align-items: center;">
                             <input id="email" type="email" class="field  @error('email') is-invalid @enderror"
                                    name="email" value="{{ old('email') }}" required autocomplete="email" autofocus
                                    placeholder="Email">

@@ -22333,12 +22333,12 @@ body.text-sm .control-sidebar {
     font-size: 1rem;
 }
 
-.dark-mode .page-item.disabled a,
-.dark-mode .page-item.disabled .page-link {
-    background-color: #3a4047 !important;
-    border-color: #6c757d !important;
-    color: #6c757d;
-}
+/*.dark-mode .page-item.disabled a,*/
+/*.dark-mode .page-item.disabled .page-link {*/
+/*    background-color: #3a4047 !important;*/
+/*    border-color: #6c757d !important;*/
+/*    color: #6c757d;*/
+/*}*/
 
 .dark-mode .page-item .page-link {
     color: #fff;

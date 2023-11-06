@@ -24,7 +24,7 @@
 .wrap-text {
     width: 100%;
     min-width: 200px;
-    background: #34383c;
+    background: var(--color-builder-background);
     border-radius: 8px;
     box-shadow: 0 5px 8px 0 rgba(0,0,0,.4);
     padding: 17px;
@@ -44,7 +44,7 @@
     color: #fffbfb;
     cursor: pointer;
     outline: none;
-    background-color: #34383c;
+    background-color: var(--color-builderTextEditorBtn);
     border: 1px solid #404349;
     border-radius: 5px;
 }
@@ -96,7 +96,7 @@
 }
 
 .sp-replacer {
-    background: #34383c;
+    background: var(--color-builder-background);
     border-radius: 3px;
     border-color: #595959;
     padding: 7px 10px;

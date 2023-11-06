@@ -10,6 +10,7 @@
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="{{asset("plugins/fontawesome-free/css/all.min.css")}}">
     <link href="{{asset('css/app.css')}}" rel="stylesheet">
+    <link href="{{asset('css/admin-block.css')}}" rel="stylesheet">
     <link href="{{asset('css/mobile.css')}}" rel="stylesheet">
     <link href="{{asset('css/users.css')}}" rel="stylesheet">
     <link href="{{asset('css/table.css')}}" rel="stylesheet">
@@ -19,10 +20,11 @@
     <!-- overlayScrollbars -->
     <link rel="stylesheet" href="{{asset("plugins/overlayScrollbars/css/OverlayScrollbars.min.css")}}">
     <!-- Theme style -->
-    <link rel="stylesheet" href="{{asset("dist/css/adminlte.min.css")}}">
+    <link rel="stylesheet" href="{{asset("dist/css/adminlte.css")}}">
     <script src="{{asset("plugins/jquery/jquery.min.js")}}"></script>
     <!-- Bootstrap -->
     <script src="{{asset("plugins/bootstrap/js/bootstrap.bundle.min.js")}}"></script>
+    <script src="{{ asset('/js/main.js') }}" defer></script>
     <!-- overlayScrollbars -->
     <script src="{{asset("plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js")}}"></script>
     <!-- AdminLTE App -->
@@ -41,6 +43,16 @@
     <script src="{{asset("dist/js/pages/dashboard2.js")}}"></script>
 </head>
 <body class="hold-transition dark-mode sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed">
+<script>
+    let theme = localStorage.getItem('theme');
+    if (theme == null || theme == 'true') {
+        localStorage.setItem('theme', 'true');
+        document.documentElement.setAttribute('theme', 'DARK');
+    } else if (theme == 'false') {
+        document.documentElement.setAttribute('theme', 'LIGHT');
+        localStorage.setItem('theme', 'false');
+    }
+</script>
 <div class="wrapper">
 {{--    <div class="big_text">Welcome back!</div>--}}
 {{--    <div class="small_text">Need help? Contact our support team.</div>--}}
@@ -96,7 +108,8 @@
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
         <!-- Brand Logo -->
         <a href="{{route("admin")}}" class="brand-link">
-            <img src="{{asset("dist/img/AdminLTELogo.png")}}" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+            <img src="{{asset("dist/img/AdminLTELogo.png")}}" alt="AdminLTE Logo" class="brand-image img-circle elevation-3"
+                 style="opacity: .8">
             <span class="brand-text font-weight-light">Admin Panel</span>
         </a>
 
@@ -202,10 +215,10 @@
     </div>
 
 
-    <!-- Control Sidebar -->
-    <aside class="control-sidebar control-sidebar-dark">
-        <!-- Control sidebar content goes here -->
-    </aside>
+{{--    <!-- Control Sidebar -->--}}
+{{--    <aside class="control-sidebar control-sidebar-dark">--}}
+{{--        <!-- Control sidebar content goes here -->--}}
+{{--    </aside>--}}
     <!-- /.control-sidebar -->
 
 {{--    <!-- Main Footer -->--}}

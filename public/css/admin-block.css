@@ -2,6 +2,7 @@
     background: var(--color-sidebar) !important;
     color: var(--color-white) !important;
 }
+
 .main-sidebar .nav-link {
     color: var(--color-white) !important;
 }

@@ -1,0 +1,40 @@
+.main-sidebar {
+    background: var(--color-sidebar) !important;
+    color: var(--color-white) !important;
+}
+
+.main-sidebar .nav-link {
+    color: var(--color-white) !important;
+}
+
+.layout-navbar-fixed .wrapper .sidebar-dark-primary .brand-link:not([class*=navbar]) {
+    background: var(--color-sidebar) !important;
+}
+
+.dark-mode .navbar-dark {
+    background-color: var(--color-sidebar) !important;
+    border-color: #4b545c;
+}
+
+.dark-mode .content-wrapper {
+    background-color: var(--color-backgroundContent) !important;
+    color: #fff;
+}
+
+.dark-mode .page-item.active .page-link {
+    background-color: var(--color-plusBtn) !important;
+    border-color: #3f6791;
+    color: #fff !important;
+}
+
+.dark-mode .page-item:not(.active) .page-link {
+    background-color: var(--color-sidebar) !important;
+    border-color: var(--color-cancelBtn) !important;
+    color: var(--color-white) !important;
+}
+
+.dark-mode .page-item.disabled .page-link, .dark-mode .page-item.disabled a {
+    background-color: var(--color-sidebar) !important;
+    border-color: #6c757d!important;
+    color: #6c757d;
+}

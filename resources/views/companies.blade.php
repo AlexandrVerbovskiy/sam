@@ -36,7 +36,7 @@
         </div>
 
         <div class="card-user">
-            <div class="card-user-header" style="color: #fff; margin-top: 25px;">
+            <div class="card-user-header" style="margin-top: 25px;">
                 <h3 class="card-user-name">
                     <span style="font-size: 13px; font-weight: 600;">Name:</span> {{$company->name}}</h3>
                 <p class="card-user-name" style="overflow-wrap: break-word;">
@@ -52,17 +52,10 @@
             <div class="card-user-btn-wrapper">
                 @if(in_array(sprintf("%d", $userId), explode(",", str_replace(["[", "]"], "", $company->company_users)))
 || $company->company_admin == $userId)
-                    <span style="color: #ffc107;
-                       border: 1px solid #fff;
-                       padding: 6px 10px;
-                       font-size: 12px;
-                       border-radius: 10px;">
+                    <span  class="request-sent-member">
                         You are already a member of this company</span>
                 @elseif($request->checkRequest($company->id, $userId))
-                    <span style="color: #ffc107;
-                       border: 1px solid #fff;
-                       padding: 3px 10px;
-                       border-radius: 10px;">
+                    <span class="request-sent">
                         Request has been sent</span>
                 @else
                     <button
@@ -169,7 +162,7 @@
 {{--            </tr>--}}
 {{--        @endforeach--}}
 {{--    </table>--}}
-    <div class="container d-flex justify-content-center pagination-table">
+    <div class="container d-flex justify-content-center pagination-table" id="pagination">
         {{ $companies->links("pagination::bootstrap-4") }}
     </div>
 @endsection

@@ -1,5 +1,5 @@
 .table tr th {
-    background-color: #2e2e2ea1;
+    background-color: var(--color-blockCard);
 }
 
 .table {
@@ -9,14 +9,15 @@
     border-collapse: collapse;
     border-radius: 10px;
     overflow: hidden;
+    color: var(--color-white) !important;
 }
 
 .table tr:nth-child(odd){
-    background-color: #40434996;
+    background-color: var(--color-tableOdd);
 }
 
 .table tr:nth-child(even) {
-    background-color: #454d5599;
+    background-color: var(--color-tableEven);
 }
 
 .companies-btn-table {
@@ -35,21 +36,62 @@
     margin-top: 25px;
 }
 
+.request-sent {
+    color: var(--color-orange);
+    border: 1px solid var(--color-orange);
+    padding: 3px 10px;
+    border-radius: 10px;
+    background-color: var(--color-transparent);
+}
+
+.request-sent-member {
+    color: var(--color-orange);
+    border: 1px solid var(--color-orange);
+    background-color: var(--color-transparent);
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 10px;
+}
+
 /*BUTTONS*/
 .btn-view,
 .btn-edit,
-.btn-disable,
 .btn-cancel {
     text-decoration: none;
-    color: #fff !important;
+    color: white;
     cursor: pointer !important;
     border-radius: 10px !important;
     transition: all 0.3s ease;
 }
 
+.btn-disable {
+    background-color: var(--color-disableBtn) !important;
+    border: 1px solid var(--color-disableBtn) !important;
+    color: white !important;
+    text-decoration: none;
+    cursor: pointer !important;
+    border-radius: 10px !important;
+    transition: all 0.3s ease;
+}
+
+
+.btn-disable:hover {
+    background-color: transparent !important;
+    border: 1px solid #dc3545 !important;
+    color: #dc3545 !important;
+}
+
+.btn-disable:focus,
+.btn-disable:active {
+    background-color: #dc3545 !important;
+    border: 1px solid #dc3545 !important;
+    color: #fff !important;
+}
+
 .btn-view {
-    background-color: #19875475 !important;
-    border: 1px solid #19875475 !important;
+    background-color: var(--color-editBtn) !important;
+    border: 1px solid var(--color-editBtn) !important;
+    color: white !important;
 }
 
 .btn-view:hover {
@@ -67,7 +109,7 @@
 .btn-edit {
     border: 1px solid #ffc1078a !important;
     background-color: #ffc1078a !important;
-    color: #fff !important;
+    color: white !important;
 }
 
 .btn-edit:hover {
@@ -76,16 +118,36 @@
     border: 1px solid #ffc107 !important;
 }
 
+
+.btn-cancel {
+    background-color: var(--color-rejectBtn) !important;
+    border: 1px solid var(--color-rejectBtn) !important;
+    color: #fff !important;
+}
+
+.btn-cancel:hover {
+    background-color: transparent !important;
+    border: 1px solid #6c757d !important;
+    color: #6c757d !important;
+}
+
+.btn-cancel:active,
+.btn-cancel:focus {
+    color: #fff !important;
+    border: 1px solid #6c757d !important;
+    background-color: #6c757d !important;
+}
+
 /*.btn-edit:focus*/
 /*!*.btn-edit:active {*!*/
 /*{*/
 /*    background-color: #0d6efd !important;*/
-/*    color: #fff !important;*/
+/*    color: var(--color-white !important;*/
 /*}*/
 
 .btn-edit:active, .btn-edit:active {
     background-color: #a28220 !important;
-    color: #ffffff !important;
+    color: #fff !important;
 }
 
 .btn-copy {
@@ -114,45 +176,6 @@
     transform: scale(0.95) !important;
 }
 
-.btn-disable {
-    background-color: #dc35457a !important;
-    border: 1px solid #dc35457a !important;
-    color: #fff !important;
-}
-
-.btn-disable:hover {
-    background-color: transparent !important;
-    border: 1px solid #dc3545 !important;
-    color: #dc3545 !important;
-}
-
-.btn-disable:focus,
-.btn-disable:active {
-    background-color: #dc3545 !important;
-    border: 1px solid #dc3545 !important;
-    color: #fff !important;
-}
-
-.btn-cancel {
-    background-color: #6c757d75 !important;
-    border: 1px solid #6c757d75 !important;
-    color: #fff !important;
-}
-
-.btn-cancel:hover {
-    background-color: transparent !important;
-    border: 1px solid #6c757d !important;
-    color: #6c757d !important;
-}
-
-.btn-cancel:active,
-.btn-cancel:focus {
-    color: #fff !important;
-    border: 1px solid #6c757d !important;
-    background-color: #6c757d !important;
-}
-
-
 
 .btn-accept {
     background-color: #67FF64;
@@ -165,43 +188,6 @@
     background-color: #4ef64a;
     border-color: #4ef64a;
     color: #fff;
-}
-
-
-@media screen and (max-width: 768px) {
-    .table thead {
-        display: none;
-    }
-
-    .table,
-    .table tbody,
-    .table tr,
-    .table td {
-        display: block;
-        width: 100%;
-    }
-    .table tr {
-        margin-bottom: 15px;
-    }
-    .table td {
-        padding-left: 50%;
-        text-align: right !important;
-        position: relative;
-    }
-
-    .table-dashboard td {
-        padding-left: 0% !important;
-    }
-    .table td::before {
-        content: attr(data-label);
-        position: absolute;
-        left: 0;
-        width: 50%;
-        padding-left: 15px;
-        font-size: 15px;
-        font-weight: bold;
-        text-align: left;
-    }
 }
 
 
@@ -263,6 +249,43 @@
     background: #F8F8F8;
 }
 
+
+@media screen and (max-width: 768px) {
+    .table thead {
+        display: none;
+    }
+
+    .table,
+    .table tbody,
+    .table tr,
+    .table td {
+        display: block;
+        width: 100%;
+    }
+    .table tr {
+        margin-bottom: 15px;
+    }
+    .table td {
+        padding-left: 50%;
+        text-align: right !important;
+        position: relative;
+    }
+
+    .table-dashboard td {
+        padding-left: 0% !important;
+    }
+    .table td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 0;
+        width: 50%;
+        padding-left: 15px;
+        font-size: 15px;
+        font-weight: bold;
+        text-align: left;
+    }
+}
+
 /* Responsive */
 
 @media (max-width: 767px) {
@@ -270,14 +293,6 @@
         display: block;
         width: 100%;
     }
-    /*.build-table-wrapper:before{*/
-    /*    content: "Scroll horizontally >";*/
-    /*    display: block;*/
-    /*    text-align: right;*/
-    /*    font-size: 11px;*/
-    /*    color: white;*/
-    /*    padding: 0 0 10px;*/
-    /*}*/
     .build-table thead, .build-table tbody, .build-table thead th {
         display: block;
     }

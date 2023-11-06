@@ -1,6 +1,6 @@
 @media screen and (max-width: 2400px) {
     .add-user {
-        background: #2E2E2E !important;
+        background: var(--color-blockCard) !important;
         border-radius: 14px !important;
     }
 

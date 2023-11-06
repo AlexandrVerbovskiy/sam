@@ -37,6 +37,8 @@
 
 {{--    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>--}}
 
+    <script src="{{ asset('/js/main.js') }}" defer></script>
+
     <script src="{{ asset('/js/dashboard.js') }}" defer></script>
 
 
@@ -49,6 +51,16 @@
 </head>
 
 <body>
+<script>
+    let theme = localStorage.getItem('theme');
+    if (theme == null || theme == 'true') {
+        localStorage.setItem('theme', 'true');
+        document.documentElement.setAttribute('theme', 'DARK');
+    } else if (theme == 'false') {
+        document.documentElement.setAttribute('theme', 'LIGHT');
+        localStorage.setItem('theme', 'false');
+    }
+</script>
     <div id="app">
             @yield('content')
     </div>

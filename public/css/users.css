@@ -37,25 +37,25 @@
 .cards-users-block::-webkit-scrollbar-track
 {
     -webkit-box-shadow: inset 0 0 2px rgba(0,0,0,0.3);
-    background-color: #6c757d;
+    background-color: var(--color-cancelBtn);
     border-radius: 40px;
 }
 
 .cards-users-block::-webkit-scrollbar
 {
     width: 3px;
-    background-color: #fff;
+    background-color: var(--color-white);
     border-radius: 40px;
 }
 
 .cards-users-block::-webkit-scrollbar-thumb
 {
-    background-color: #2e2e2e;
+    background-color: var(--color-blockCard);
     border-radius: 40px;
 }
 
 .card-user {
-    background-color: #2e2e2e;
+    background-color: var(--color-blockCard);
     border-radius: 10px;
     width: 295px;
     height: 267px;
@@ -81,6 +81,7 @@
     font-size: 17px;
     line-height: 21px;
     letter-spacing: 0.09em;
+    color: var(--color-white);
 }
 
 .card-user-header {
@@ -88,6 +89,7 @@
     flex-direction: column;
     align-items: center;
     position: relative;
+    color: var(--color-white);
 }
 
 .card-user-btn-wrapper {
@@ -104,7 +106,7 @@
 }
 
 .btn-plus-img-wrapper {
-    background-color: #333855;
+    background-color: var(--color-plusBtn);
     border-radius: 50%;
     width: 60px;
     height: 60px;
@@ -122,7 +124,7 @@
 }
 
 .add-user-text-link {
-    color: #fff;
+    color: var(--color-white);
     font-style: normal;
     font-weight: 800;
     font-size: 17px;
@@ -143,7 +145,7 @@
 
 
 .add-user-form-block {
-    background: #2e2e2e9e;
+    background: var(--color-blockCardTransparent);
     border-radius: 10px;
     padding: 30px 50px;
     position: relative;
@@ -151,7 +153,7 @@
 }
 
 .add-user-form-block form input {
-    border: 1px solid #4461F2 !important;
+    border: 1px solid var(--color-borderInput) !important;
     border-radius: 10px;
     font-weight: 600;
     font-size: 17px;
@@ -165,7 +167,7 @@ input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active{
-    -webkit-box-shadow: 0 0 0 30px #6c757d inset !important;
+    -webkit-box-shadow: 0 0 0 30px var(--color-autofil) inset !important;
 }
 
 .title-form {
@@ -174,7 +176,7 @@ input:-webkit-autofill:active{
     font-weight: 600;
     font-size: 50px !important;
     line-height: 62px;
-    color: #fff;
+    color: var(--color-white);
     /*clip-path: polygon(100% 0, 140% 0, 0 0, 0 0);*/
     /*transform: translateY(2rem);*/
     /*animation: titleAnimation 0.5s ease-in-out;*/
@@ -196,20 +198,20 @@ input:-webkit-autofill:active{
 select::-webkit-scrollbar-track
 {
     -webkit-box-shadow: inset 0 0 2px rgba(0,0,0,0.3);
-    background-color: #6c757d;
+    background-color: var(--color-cancelBtn);
     border-radius: 40px;
 }
 
 select::-webkit-scrollbar
 {
     width: 3px;
-    background-color: #fff;
+    background-color: var(--color-white);
     border-radius: 40px;
 }
 
 select::-webkit-scrollbar-thumb
 {
-    background-color: #2e2e2e;
+    background-color: var(--color-blockCard);
     border-radius: 40px;
 }
 
@@ -232,6 +234,7 @@ select::-webkit-scrollbar-thumb
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    color: var(--color-white);
 }
 
 .companyInfo h2 {
@@ -260,14 +263,14 @@ select::-webkit-scrollbar-thumb
     font-weight: 600;
     font-size: 51px;
     line-height: 62px;
-    color: #fff;
+    color: var(--color-white);
     position: relative;
     z-index: 900;
     text-align: center;
 }
 
 .user-request-subtitle {
-    color: #fff;
+    color: var(--color-white);
     font-size: 30px;
     position: relative;
     z-index: 900;
@@ -281,7 +284,7 @@ select::-webkit-scrollbar-thumb
     font-weight: 800;
     font-size: 35px;
     letter-spacing: 0.09em;
-    color: #FFF !important;
+    color: var(--color-white) !important;
     margin-top: 45px;
     overflow-wrap: break-word !important;
     text-align: center;
@@ -299,7 +302,7 @@ select::-webkit-scrollbar-thumb
     font-size: 25px !important;
     line-height: 30px;
     letter-spacing: 0.09em;
-    color: #fff !important;
+    color: var(--color-white) !important;
     padding-left: 10%;
     text-decoration: none;
 }
@@ -319,7 +322,7 @@ select::-webkit-scrollbar-thumb
     font-size: 28px;
     line-height: 47px;
     letter-spacing: 0.01em;
-    color: #2E2E2E;
+    color: var(--color-blockCard);
     width: 55% !important;
     padding: 11px 25px !important;
     transition: all 0.3s ease;
@@ -349,7 +352,7 @@ select::-webkit-scrollbar-thumb
 
 .card-request-cancel:hover {
     background-color: #FE5160;
-    color: #2E2E2E;
+    color: var(--color-blocCard);
 }
 
 @media screen and (max-width: 530px) {

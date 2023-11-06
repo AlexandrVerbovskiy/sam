@@ -79,9 +79,9 @@
                     <span class="label-show-datasets">Show datasets title:</span>
                 </label>
             </div>
-            <div>
+            <div class="x-axis-block">
                 <div class="select-title">Labels for x axis:</div>
-                <span style="color: #829be8;">Separate the x-axis labels with a coma</span>
+                <span>Separate the x-axis labels with a coma</span>
                 <input type="text" class="field__select x-axis" placeholder="Enter x-axis" style="width: 100%;">
             </div>
             <div class="select-block">

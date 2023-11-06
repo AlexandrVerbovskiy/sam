@@ -8,7 +8,7 @@
 }
 
 .sidebar {
-    background-color: #26292C;
+    background-color: var(--color-builderHeaderSidebar);
     color: #fff;
     display: flex;
     gap: 10px;
@@ -38,7 +38,7 @@
 }
 
 .right-part-header {
-    background-color: #34383c;
+    background-color: var(--color-builder-background);
     width: calc(100vw - 430px);
     display: flex;
     gap: 10px;
@@ -51,7 +51,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    border: 1px solid #404349;
+    border: 1px solid var(--color-builderBtn);
     border-radius: 10px;
     padding: 8px 15px;
     display: none;
@@ -94,7 +94,7 @@
 
 .range-header::-webkit-slider-thumb {
     -webkit-appearance: none;
-    background-color: #34383c;
+    background-color: var(--color-builder-background);
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -121,7 +121,7 @@
 
 .save-btn-header-screenshot,
 .save-btn-header-save {
-    background: #333333;
+    background: var(--color-builderHeaderSidebar);
     border: 1px solid #333333;
     box-shadow: 0 0 16px rgba(0, 0, 0, 0.1);
     border-radius: 8px;
@@ -151,7 +151,8 @@
 
 #download-html {
     border-radius: 8px;
-    background-color: #333333;
+    background-color: var(--color-builderHeaderSidebar);
+    border: 1px solid #333333;
     justify-content: center;
     font-family: 'Montserrat', sans-serif;
     font-style: normal;
@@ -212,7 +213,7 @@
 }
 
 .build-main-sidebar {
-    background-color: #34383C;
+    background-color: var(--color-builder-background);
     width: 430px;
     padding: 13px;
     height: calc(100vh - 110px);
@@ -225,9 +226,10 @@
 }
 
 .build-border {
-    border: 1px solid #404349;
+    border: 1px solid var(--color-builderBtn);
     border-radius: 10px;
     padding: 10px 5px 26px 5px;
+    background-color: var(--color-buildBlock);
 }
 
 .build-block {
@@ -242,7 +244,7 @@
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    background-color: #404349;
+    background-color: var(--color-builderBtn);
     border-radius: 10px;
     width: 180px;
     padding: 20px;
@@ -330,7 +332,7 @@
 }
 
 .build-main-field {
-    background: #1A1A1A;
+    background: var(--color-backgroundBuilderField);
     width: calc(100vw - 430px);
     z-index: 4;
     margin: auto;
@@ -341,8 +343,8 @@
 }
 
 .drop-wrapper {
-    background-color: #34383C;
-    border: 1px solid #34383C;
+    background-color: var(--color-builder-background);
+    border: 1px solid var(--color-builder-background);
     border-radius: 10px;
     font-family: 'Montserrat', sans-serif;
     font-style: normal;
@@ -502,7 +504,7 @@ ul#tabs-nav-button li {
     font-size: 17px;
     margin-right: 2px;
     padding: 7px 0;
-    background: #404349;
+    background: var(--color-builderBtn);
     border-radius: 5px;
     cursor: pointer;
     width: 117px;
@@ -567,7 +569,7 @@ ul#tabs-nav-button li.active {
     font-weight: 400;
     font-size: 17px;
     line-height: 21px;
-    color: #FFFFFF;
+    color: var(--color-white);
     /*text-align: center;*/
     text-align: inherit;
 }
@@ -591,11 +593,11 @@ ul#tabs-nav-button li.active {
     display: block;
     padding: 6px;
     border-radius: 5px;
-    background-color: #34383c;
+    background-color: var(--color-builder-background);
     color: #fff;
     width: 156px;
     font-size: 17px;
-    border: 1px solid #404349;
+    border: 1px solid var(--color-builderBtn);
 }
 
 select {
@@ -609,7 +611,7 @@ select {
     background-repeat: no-repeat;
     background-size: auto;
     background-position: center;
-    border: 1px solid #404349;
+    border: 1px solid var(--color-builderBtn);
     padding: 13px 25px;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -642,7 +644,7 @@ select {
 }
 
 .global-color-wrapper {
-    border: 1px solid #404349;
+    border: 1px solid var(--color-builderBtn);
     padding: 6px;
     border-radius: 5px;
     position: relative;
@@ -824,11 +826,14 @@ select {
 }
 
 .margin-number-item {
-    background-color: #34383c;
+    /*background-color: var(--color-builder-background);*/
     width: 75px;
     text-align: center;
     color: #fff;
+    border-top-right-radius: 10px;
+    border-top-left-radius: 10px;
 }
+
 
 .margin-number-item span {
     text-transform: uppercase;
@@ -837,8 +842,8 @@ select {
 }
 
 .margin-number-item input {
-    border: 1px solid #404349;
-    background-color: #34383c;
+    border: 1px solid var(--color-builderBtn);
+    background-color: var(--color-builder-background);
     width: 75px;
     text-align: center;
     color: #fff;
@@ -886,7 +891,7 @@ select {
 
 .build-row1,
 .build-row2 {
-    background: #34383C;
+    background: var(--color-builder-background);
     border-radius: 15px;
     height: 316px;
     width: 100%;
@@ -934,7 +939,7 @@ select {
 }
 
 .build-column {
-    background: #34383C;
+    background: var(--color-builder-background);
     border-radius: 10px;
     height: 316px;
     /*height: auto;*/
@@ -951,9 +956,9 @@ select {
 }
 
 .textarea-block {
-    background-color: #404349;
+    background-color: var(--color-builderBtn);
     border-radius: 5px;
-    border: 1px solid #404349;
+    border: 1px solid var(--color-builderBtn);
     font-family: 'Montserrat', sans-serif;
     font-style: normal;
     font-weight: 400;
@@ -974,8 +979,8 @@ select {
 .save-btn-text {
     color: #fff;
     padding: 7px 30px;
-    background: #404349;
-    border: 1px solid #404349;
+    background: var(--color-builderBtn);
+    border: 1px solid var(--color-builderBtn);
     border-radius: 5px;
     margin: auto;
     cursor: pointer;
@@ -1090,7 +1095,7 @@ select {
 width: max-content;
 }
 .containers-img .imageWrapper {
-    border: 1px solid #404349;
+    border: 1px solid var(--color-builderBtn);
     width: 80px;
     height: 80px;
     /* padding-bottom: 14%; */
@@ -1141,7 +1146,7 @@ width: max-content;
 }
 
 .img-file-upload:hover {
-    background-color: #404349;
+    background-color: var(--color-builderBtn);
     /*-webkit-box-shadow: 0px 0px 10px 0px rgba(255, 255, 255, 0.75);*/
     /*-moz-box-shadow: 0px 0px 10px 0px rgba(255, 255, 255, 0.75);*/
     /*box-shadow: 0px 0px 10px 0px rgba(255, 255, 255, 0.75);*/
@@ -1424,7 +1429,7 @@ input[type="radio"]:checked:after {
 #notif {
     width: 300px;
     height: 80px;
-    background-color: #343a40;
+    background-color: var(--color-sidebar);
     color: #fff;
     border: 1px solid #fff;
     border-radius: 7px;

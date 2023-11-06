@@ -458,6 +458,8 @@ function getHtmlPage(fullHtmlCode, collectedJS, collectedStyles) {
         '\n' +
         '    <script src="https://code.jquery.com/ui/1.11.1/jquery-ui.min.js"></script>' +
         '<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>' +
+        '<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>' +
+        '<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js"></script>'
         '<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.0/themes/base/jquery-ui.css">'
 
     var htmlElement = $('<html>');
@@ -629,6 +631,10 @@ async  function addData(designHtml) {
                 display: false, text: "",
             }
 
+            let isDatasetsLabels = $(this).find('canvas').attr('data-datasets-labels');
+
+            console.log('LABELS IS', isDatasetsLabels)
+
             if (type && datasets && datalabel) {
                 const existingChart = dataCharts.find(chart => chart.id === id);
                 if (!existingChart) {
@@ -640,6 +646,7 @@ async  function addData(designHtml) {
                         'extraX': extraX,
                         'extraY': extraY,
                         'chartTitle': title,
+                        'datasetsLabels': isDatasetsLabels,
                     });
                 }
             }
@@ -697,17 +704,33 @@ function getZipFile(designHtml, callback) {
         readme = data;
     });
 
+    var excelStyle = '';
+    // Получаем JS-код асинхронно
+    var excelStylePromise = $.get("/excel-js-style", function(data) {
+        excelStyle = data;
+    });
+
+    var excel = '';
+    // Получаем JS-код асинхронно
+    var excelPromise = $.get("/excel-js", function(data) {
+        excel = data;
+    });
+
     // wait Promise.all
     Promise.all([
         cssPromise,
         jsPromise,
         configPromise,
-        readmePromise
-    ]).then(function([cssData, jsData, configData, readmeData]) {
+        readmePromise,
+        excelStylePromise,
+        excelPromise
+    ]).then(function([cssData, jsData, configData, readmeData, excelStyleData, excelData]) {
         style = dataStyleValue + cssData;
         js = jsData;
         config = configData;
-        readme = readmeData
+        readme = readmeData,
+        excelStyle = excelStyleData
+        excel = excelData
         const combinedData = {
             'dataCharts': dataCharts,
             'dataTables': dataTables,
@@ -720,7 +743,7 @@ function getZipFile(designHtml, callback) {
 
         // create zip file
         zip = new JSZip();
-        let html = getHtmlForZip(designHtml, 'styles.css', 'script.js', 'config.js', 'data.js');
+        let html = getHtmlForZip(designHtml, 'styles.css', 'script.js', 'config.js', 'data.js', 'excel.js', 'excelStyle.js');
         console.log(config)
         zip.file('index.html', html);
         zip.file('env/styles.css', style);
@@ -728,6 +751,8 @@ function getZipFile(designHtml, callback) {
         zip.file('env/config.js', config);
         zip.file('env/data.js', combinedDataJson);
         zip.file('env/readme.md', readme);
+        zip.file('env/excelStyle.js', excelStyle);
+        zip.file('env/excel.js', excel);
 
         // base64
         zip.generateAsync({type: 'base64'}).then(function (content) {
@@ -741,7 +766,7 @@ function getZipFile(designHtml, callback) {
 }
 
 
-function getHtmlForZip(fullHtmlCode, style, js, config, data) {
+function getHtmlForZip(fullHtmlCode, style, js, config, data, excelStyle, excel) {
     var charsetMeta = '<meta charset="utf-8">';
     var viewportMeta = '<meta name="viewport" content="width=device-width, initial-scale=1">';
     var links = `
@@ -752,6 +777,9 @@ function getHtmlForZip(fullHtmlCode, style, js, config, data) {
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
         <link rel="stylesheet" href="env/${style}">
+        
+        <script src="env/${excel}"></script>
+        <script src="env/${excelStyle}"></script>
         
         <script src="env/${config}"></script>
         <script src="env/${data}"></script>

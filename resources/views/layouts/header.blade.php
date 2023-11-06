@@ -63,6 +63,8 @@
     <script src="{{ asset('/js/libs/chartJS.js') }}" defer></script>
     <script src="{{ asset('/js/download-files.js') }}" defer></script>
 
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2 " defer></script>
+
 {{--    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>--}}
 {{--    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>--}}
     <script src="{{ asset('/js/chart-elem.js') }}" defer></script>
@@ -112,9 +114,9 @@
                                     My companies
                                 </a>
 
-                                <a class="dropdown-item" href="/dashboard">
-                                    Companies Blocks
-                                </a>
+{{--                                <a class="dropdown-item" href="/dashboard">--}}
+{{--                                    Companies Blocks--}}
+{{--                                </a>--}}
 
                                 <a class="dropdown-item" href="/companies">
                                     All companies

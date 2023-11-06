@@ -622,3 +622,36 @@ body {
 .nav-icon svg {
     width: 20px;
 }
+
+.btn-export {
+    font-size: 12px;
+    padding: 5px;
+    line-height: 1;
+    background-color: #009435;
+    color: #fff;
+    border-radius: 5px;
+    outline: none;
+    border: 1px solid;
+    box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease 0s;
+    cursor: pointer;
+    outline: none;
+    margin-left: auto;
+    margin-right: 10px;
+    display: block;
+    margin-top: 7px;
+    margin-bottom: 7px;
+}
+
+.btn-export:hover {
+    background-color: #ffffff;
+    box-shadow: 0px 15px 20px rgba(0, 148, 53, 0.4);
+    color: #009435;
+    border-color: rgb(0, 148, 53);
+    transform: translateY(-2px);
+}
+
+.btn-export-table {
+    margin-top: 7px;
+    margin-bottom: 7px;
+}

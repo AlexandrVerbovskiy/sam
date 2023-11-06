@@ -57,9 +57,10 @@ $(document).ready(function () {
             let config = JSON.parse(configString);
             let labels = labelsString.replaceAll('"', '').split(',');
             let titleCh = canvas.getAttribute('data-chart-title');
+            let isDatasetLabels = canvas.getAttribute('data-datasets-labels') === "true"
             let title = titleCh ? JSON.parse(titleCh) : {display: false, text: ""};
 
-            console.log(configString, labelsString, typeString);
+            console.log(isDatasetLabels);
 
             datasetChart = configString;
             labelsChart = labelsString;
@@ -72,8 +73,14 @@ $(document).ready(function () {
                     labels: labels,
                     datasets: config
                 },
+                // plugins: [ChartDataLabels],
                 options: {
                     plugins: {
+                        legend: {
+                            display: () => {
+                                    return isDatasetLabels;
+                                },
+                        },
                         title: {
                             display: title.display,
                             text: title.text,
@@ -206,6 +213,7 @@ $('#settings-row .height-row').on('input', function () {
 $('#settings-column .height-col').on('input', function () {
     rowsHeight = $(this).val();
     $('.column-elem.active-element').parent().css('height', `${rowsHeight}`);
+    $('.column-elem.active-element').css('height', `${rowsHeight}`);
     $('.column-elem.active-element').parent().css('padding', `0px`);
 });
 
@@ -400,10 +408,29 @@ $(document).on('click', '.column-elem', function (e) {
     borderCount = getBorderNumber($(this).css('border'))
     $(`.border-result`).text(`${borderCount}px`);
     colorBorder = $(this).css('border-color');
-    console.log(columnGap)
     columnGap = parseInt($(this).parent().css('gap'));
 
-    console.log('WIDTH COL', $(this).css('width'));
+    var styleAttribute = $(this).attr("style");
+    var heightValue = "";
+
+    // Парсим значение height из строки атрибута style
+    var styleProperties = styleAttribute.split(";");
+    for (var i = 0; i < styleProperties.length; i++) {
+        var property = styleProperties[i].trim();
+        if (property.indexOf("height:") === 0) {
+            heightValue = property.split(":")[1].trim();
+            break;
+        }
+    }
+
+    // Теперь у нас есть значение height
+    console.log("Значение height: " + heightValue);
+
+    $('.height-col').val(heightValue);
+
+
+    // $(this).parent().attr('style', 'height: 100%');
+
     let cWidth = parseInt($(this).css('width'))
     let elWidth = parseInt($(this).parent().css('width'))
 
@@ -411,8 +438,6 @@ $(document).on('click', '.column-elem', function (e) {
     displayCol = $(this).css('display');
 
     $(`#settings-column input[name='col-radio'][value='${displayCol}']`).prop("checked", true);
-
-    console.log(displayCol)
 
     if (displayCol == "flex") {
         $('.extra-block-setting-col').show("slow");
@@ -449,14 +474,13 @@ $(document).on('click', '.build-row1', function (e) {
     borderCount = getBorderNumber($(this).css('border'))
     colorBorder = $(this).css('border-color');
 
+    $('.height-row').val($(this).css('height'));
+
     displayRow = $(this).css('display');
     $(`#settings-row input[name='row-radio'][value='${displayRow}']`).prop("checked", true);
 
-    console.log(displayRow)
-
     if (displayRow == "flex") {
         $('.extra-block-setting').show("slow");
-        console.log(flexDirectionRow, justifyContentRow, alignItemRow)
         flexDirectionRow = $(this).css('flex-direction');
         justifyContentRow = $(this).css('justify-content');
         alignItemRow = $(this).css('align-items');
@@ -478,7 +502,6 @@ $(document).on('drag', '.row-build', function (e) {
     let dropTarget = e.target;
     dragclass = dropTarget.className;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
-    // console.log('CLASS', targetElement, dragclass);
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')
         || targetElement.classList.contains('column-elem')
         || targetElement.classList.contains('build-main-field') || targetElement.classList.contains('build-main-field')
@@ -507,12 +530,6 @@ $(document).on('dragend', '.row-build', function (e) {
 
 $(document).on('dragover', '.block-drag', function (e) {
     e.preventDefault();
-    // console.log('DRAGOVER', e.target)
-    // console.log('DRAGClass', dragclass)
-
-    // if(dragclass.includes('row-build') || dragclass.includes('column-elem')) {
-    //     $('.active-element').removeClass('active-element');
-    // }
 });
 
 // delete Row
@@ -548,7 +565,6 @@ $(document).on('click', '.delete-column', function () {
 });
 
 $(document).on('click', '.delete-card', function() {
-    console.log($('.containers-card-wrapper.active-element .containers-card').length)
     $('.containers-card.active-element').remove();
 
     if($('.containers-card-wrapper.active-element .containers-card').length == 0) {
@@ -560,18 +576,15 @@ $(document).on('click', '.delete-card', function() {
     let item = cards.pop();
     cards = cards.filter(card =>
         card.id !== item.id)
-    console.log('DELETE CARD', cards)
 })
 
 // parent field for dragable elements
 $(document).on('dragover', '.drop-wrapper', function (e) {
     e.preventDefault();
-    // console.log(e.target)
 });
 
 $(document).on('dragover', '.build-main-field', function (e) {
     e.preventDefault();
-    //console.log(e.target)
 });
 
 $(document).on('dragenter', '.build-main-field', function (e) {
@@ -583,8 +596,6 @@ $(document).on('dragenter', '.build-main-field', function (e) {
 
 $(document).on('drop', '.build-main-field', function (e) {
     e.preventDefault();
-    console.log(dragclass)
-
     if (dragclass) {
         if (dragclass.includes('row-build')) {
             dropRow();
@@ -596,7 +607,6 @@ $(document).on('drop', '.build-main-field', function (e) {
 
 // CARD ELEMENT
 $(document).on('dragstart', '.card-build', function (e) {
-    console.log('START Card');
     e.dataTransfer.setData('id', e.target)
     e.preventDefault();
     dragRow = false;
@@ -621,7 +631,6 @@ $(document).on('drag', '.card-build', function (e) {
 });
 
 $(document).on('dragend', '.card-build', function (e) {
-    console.log('End');
     $('#settings-image').hide();
     $('#settings-text').hide();
     $('#settings-chart').hide();
@@ -639,8 +648,6 @@ $(document).on('dragend', '.card-build', function (e) {
         }
         parentElement = parentElement.parentElement;
     }
-
-    console.log('Has .block-drag ancestor:', hasBlockDragParent);
 
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
         dragCard = true;
@@ -699,7 +706,6 @@ $(document).on('dragend', '.chart-build', function (e) {
         dragChart = true;
         $('#settings-chart').show();
     }
-    console.log('Has .block-drag ancestor:', hasBlockDragParent);
     // Check if the target element is '.block-drag'
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
         dragChart = true;
@@ -763,7 +769,6 @@ $(document).on('dragend', '.html-build', function (e) {
     $('#settings-button').hide();
     $('#settings-card').hide();
     $('#settings-text').hide();
-    console.log('drag html', dragHTML)
 
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     let parentElement = targetElement;
@@ -776,12 +781,7 @@ $(document).on('dragend', '.html-build', function (e) {
         }
         parentElement = parentElement.parentElement;
     }
-    console.log('Has .block-drag ancestor:', hasBlockDragParent);
-    // if(!targetElement.classList.contains('block-drag') && hasBlockDragParent == true) {
-    //     dragHtml = true;
-    //     $('#settings-html').show();
-    //     appendHtml();
-    // }
+
     // Check if the target element is '.block-drag'
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
         dragHTML = true;
@@ -794,7 +794,6 @@ $(document).on('dragend', '.html-build', function (e) {
 
 // IMAGE Element
 $(document).on('dragstart', '.image-build', function (e) {
-    console.log('START');
     $('#settings-image').show();
     $('#settings-html').hide();
     $('#settings-button').hide();
@@ -818,10 +817,8 @@ $(document).on('drag', '.image-build', function (e) {
     dragHTML = false;
     dragTable = false;
     dragCard = false;
-    //console.log(e.offsetX, e.offsetY)
-    //console.log(e.pageX-e.offsetX, e.pageY-e.offsetY)
+
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
-    //console.log(targetElement)
     // Check if the target element is '.block-drag'
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
         dragImage = true;
@@ -832,7 +829,6 @@ $(document).on('drag', '.image-build', function (e) {
 });
 
 $(document).on('dragend', '.image-build', function (e) {
-    console.log('End');
     // $('#settings-image').show();
     $('#settings-html').hide();
     $('#settings-button').hide();
@@ -855,14 +851,6 @@ $(document).on('dragend', '.image-build', function (e) {
         parentElement = parentElement.parentElement;
     }
 
-    console.log($('.block-drag.active-element').children().css('height'))
-
-    console.log('Has .block-drag ancestor:', hasBlockDragParent);
-// if(!targetElement.classList.contains('block-drag') && hasBlockDragParent == true) {
-//     $('#settings-image').show();
-//     dragImage = true;
-//     appendImg();
-// }
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
         $('#settings-image').show();
         dragImage = true;
@@ -909,7 +897,6 @@ $(document).on('drag', '.text-build', function (e) {
         parentElement = parentElement.parentElement;
     }
 
-    console.log('Has .block-drag ancestor:', hasBlockDragParent);
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
         dragText = true;
         $('#settings-text').show();
@@ -919,9 +906,7 @@ $(document).on('drag', '.text-build', function (e) {
 });
 
 $(document).on('dragend', '.text-build', function (e) {
-    console.log('End');
     $('#settings-image').hide();
-    // $('#settings-text').show();
     $('#settings-chart').hide();
     $('#settings-html').hide();
     $('#settings-button').hide();
@@ -939,11 +924,6 @@ $(document).on('dragend', '.text-build', function (e) {
         parentElement = parentElement.parentElement;
     }
 
-    console.log('Has .block-drag ancestor:', hasBlockDragParent);
-    // if(!targetElement.classList.contains('block-drag') && hasBlockDragParent == true) {
-    //     dragText = true;
-    //     $('#settings-text').show();
-    // }
     // Check if the target element is '.block-drag'
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
         dragText = true;
@@ -958,7 +938,6 @@ $(document).on('dragend', '.text-build', function (e) {
 // BUTTON Element
 var dragButton = false;
 $(document).on('dragstart', '.button-build', function (e) {
-    console.log('START');
     e.dataTransfer.setData('id', e.target)
     e.preventDefault();
     dragRow = false;
@@ -985,7 +964,6 @@ $(document).on('drag', '.button-build', function (e) {
 });
 
 $(document).on('dragend', '.button-build', function (e) {
-    console.log('End');
     $('#settings-image').hide();
     $('#settings-text').hide();
     $('#settings-chart').hide();
@@ -1004,13 +982,6 @@ $(document).on('dragend', '.button-build', function (e) {
         parentElement = parentElement.parentElement;
     }
 
-    console.log('Has .block-drag ancestor:', hasBlockDragParent);
-
-    // if(!targetElement.classList.contains('block-drag') && hasBlockDragParent == true) {
-    //     dragButton = true;
-    //     $('#settings-button').show();
-    //     appendButton();
-    // }
     // Check if the target element is '.block-drag'
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
         dragButton = true;
@@ -1024,7 +995,6 @@ $(document).on('dragend', '.button-build', function (e) {
 
 // Table Element
 $(document).on('dragstart', '.table-build', function (e) {
-    console.log('START');
     $('#settings-image').hide();
     $('#settings-html').hide();
     $('#settings-button').hide();
@@ -1062,12 +1032,6 @@ $(document).on('drag', '.table-build', function (e) {
         parentElement = parentElement.parentElement;
     }
 
-    console.log('Has .block-drag ancestor:', hasBlockDragParent);
-    // if(!targetElement.classList.contains('block-drag') && hasBlockDragParent == true) {
-    //     dragTable = true;
-    //     $('#settings-table').show();
-    //     appendTable();
-    // }
     // Check if the target element is '.block-drag'
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
         dragTable = true;
@@ -1079,7 +1043,6 @@ $(document).on('drag', '.table-build', function (e) {
 });
 
 $(document).on('dragend', '.table-build', function (e) {
-    console.log('End');
     $('#settings-image').hide();
     $('#settings-html').hide();
     $('#settings-button').hide();
@@ -1089,7 +1052,6 @@ $(document).on('dragend', '.table-build', function (e) {
 
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     // Check if the target element is '.block-drag'
-    console.log('END', targetElement)
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
         $('#settings-table').show();
         getHeightElements()
@@ -1098,7 +1060,6 @@ $(document).on('dragend', '.table-build', function (e) {
 
 $(document).on('drop', '.block-drag', function (e) {
     if (dragHTML == true) {
-        console.log('HTML');
         $('.block-drag').children().removeClass('active-element');
         let html = `<div class="html-block-content active-element">
                        HTML code here
@@ -1118,8 +1079,6 @@ $(document).on('drop', '.block-drag', function (e) {
                    </div>`;
         $(this).append(text);
         $('.block-drag.active-element .temp-span').remove();
-
-        console.log(parseInt($('.containers-text').css('font-size')))
         $('.toolbar-text #size').val(`${Math.floor(parseInt($('.containers-text.active-element').css('font-size')))}`).prop('selected', true);
         $('.sp-preview-inner').attr('style', "background-color: rgb(0, 0, 0)");
         $('.toolbar-text #fonts').val('Arial').prop('selected', true);
@@ -1128,8 +1087,7 @@ $(document).on('drop', '.block-drag', function (e) {
     if (dragChart == true) {
         $('.block-drag').children().removeClass('active-element');
         indexChart++;
-        // console.log(indexChart);
-        // console.log('APPEND CHART', dragRow);
+
         $('.settings-chart').show();
         let chartId = 'myChart' + Date.now();
         let count = indexChart + 1;
@@ -1154,8 +1112,7 @@ $(document).on('drop', '.block-drag', function (e) {
     }
     if (dragButton == true) {
         $('.block-drag').children().removeClass('active-element');
-        console.log('EVENT DROP', event.dataTransfer.getData('text/plain'))
-        console.log('APPEND ROW ih btn', dragRow);
+
         let btn = `<div class="containers-button active-element">
                        <input type="button" class="button-btn" value="Button">
                    </div>`;
@@ -1169,12 +1126,8 @@ $(document).on('drop', '.block-drag', function (e) {
     }
 
     if (dragTable == true) {
-        console.log('dragTable')
+
         $('.block-drag').children().removeClass('active-element');
-        // if ($('.build-table-wrapper.active-element').length > 0) {
-        //     console.log($('.build-table-wrapper.active-element').length)
-        //     $('.build-table-wrapper.active-element').remove();
-        // }
 
         var tableBlockContent =
             $(`<div class="build-table-wrapper active-element">
@@ -1232,12 +1185,12 @@ $(document).on('drop', '.block-drag', function (e) {
 
         dragImage = false;
         dragChart = false;
-        console.log('APPEND ROW ih IMG', dragRow);
+
     }
 
     if (dragCard == true) {
         $('.block-drag').children().removeClass('active-element');
-        console.log('APPEND ROW ih btn', dragCard);
+
         let id = `card-${Date.now()}`;
         let parentID = `cardBlock-${Date.now()}-1`;
         cards = [{
@@ -1350,7 +1303,6 @@ $(document).on('click', '.containers-button', function () {
     $('#settings-button .border-result').text(`${borderButtonWidth}px`);
     borderCount = borderButtonWidth;
 
-    console.log('border-radius', borderButtonRadiusCount)
 
     $('#settings-button .border-radius-btn-result').text(borderButtonRadiusCount);
 
@@ -1374,13 +1326,8 @@ $(document).on('click', '.containers-button', function () {
     $(`#tab2-button-style #padding-bottom`).val(btnPaddingBottom);
 
 
-    // console.log('LINE', parseInt($(this).find('.button-btn').css('line-height')))
-    // btnLineHeight = parseInt($(this).find('.button-btn').css('line-height'));
-    // $(`#tab2-button-style .line-height-result`).text(btnLineHeight);
-
     btnFontSize = $(this).find('.button-btn').css('font-size');
     $(`#tab2-button-style .font-size-input-btn`).text(btnFontSize);
-    console.log('Font-size', btnFontSize)
 
     textBtn = $(this).find('.button-btn').val();
     $(`#tab1-button-layout .text-btn-input`).val(textBtn);
@@ -1390,35 +1337,30 @@ $(document).on('click', '.containers-button', function () {
     $('#settings-chart').hide();
     $('#settings-html').hide();
     $('#settings-button').show();
+    $('#settings-card').hide();
 
 });
 
 $(document).on('click', '.containers-text', function () {
     removeActiveClassElement($(this))
-    console.log('LEFT', Math.floor(parseInt($(this).css('left')) / parseInt($(this).parent().css('width')) * 100))
-    console.log('TOP', Math.floor(parseInt($(this).css('top')) / parseInt($(this).parent().css('height')) * 100))
-    console.log('Margin', $(this).css('margin').length)
+
     textLeftCount = Math.floor(parseInt($(this).css('left')) / parseInt($(this).parent().css('width')) * 100);
     textTopCount = Math.floor(parseInt($(this).css('top')) / parseInt($(this).parent().css('height')) * 100);
     $('.left-texteditor-result').text(textLeftCount + '%');
     $('.top-texteditor-result').text(textTopCount + '%');
 
-
-    console.log(parseInt($(this).attr('style', 'font-size')))
     let sizeValue = $(this).find('.text-span').last().attr('style');
-    console.log(sizeValue)
+
 
     if(sizeValue) {
         let size = sizeValue.split(';')[0];
         let match = size.match(/(\d+\.\d+)/);
         if(match) {
             let number = vwToPx(+parseFloat(match[0]));
-            console.log(Math.floor(number))
             $('.toolbar-text #size').val(`${Math.floor(number)}`).prop('selected', true);
         }
     } else {
         // let size = parseInt($(this).css('font-size'));
-        console.log('sizeVALUE', 16);
         $(this).attr('style', 'font-size:16px;');
         $('.toolbar-text #size').val('16').prop('selected', true);
     }
@@ -1427,7 +1369,6 @@ $(document).on('click', '.containers-text', function () {
 
     let fontFace = $(this).find('font').last().attr('face');
 
-    console.log(fontColor);
     if(fontColor) {
         $('.sp-preview-inner').attr('style', `background-color: ${fontColor}`);
     } else {
@@ -1481,6 +1422,7 @@ $(document).on('click', '.containers-text', function () {
     $('#settings-chart').hide();
     $('#settings-html').hide();
     $('#settings-button').hide();
+    $('#settings-card').hide();
 });
 
 
@@ -1506,6 +1448,7 @@ $(document).on('click', '.html-block-content', function () {
     // $('#settings-chart').hide();
     $('#settings-html').show();
     $('#settings-button').hide();
+    $('#settings-card').hide();
 
     $('.delete-html').removeClass('html-btn-hidden');
     // $('.html-block-content').removeClass('active-element');
@@ -1535,13 +1478,14 @@ $(document).on('click', '.isResizable', function () {
     // console.log('widthChart', widthChart)
     chartLeftCount = Math.floor(parseInt($(this).css('left')) / parseInt($(this).parent().css('width')) * 100);
     chartTopCount = Math.floor(parseInt($(this).css('top')) / parseInt($(this).parent().css('height')) * 100);
-    console.log(chartLeftCount, chartTopCount)
+
     $('.left-chart-result').text(chartLeftCount + '%');
     $('.top-chart-result').text(chartTopCount + '%');
 
+
+
     chartWidthCount = Math.floor(parseInt($(this).css('width')) / parseInt($(this).parent().css('width')) * 100);
 
-    console.log('chartWidthCount', chartWidthCount)
     $('.chart-width-result').text(chartWidthCount + '%');
 
     if (chartWidthCount == 100) {
@@ -1550,25 +1494,31 @@ $(document).on('click', '.isResizable', function () {
         $('#full-width').prop('checked', false);
     }
 
+    let border = Math.ceil(+$(this).css('border').split(' ')[0].split('px')[0]);
+    $('.border-chart-result').text(`${border}px`);
+    borderCount = border;
+    $('.border-radius-chart-result').text(parseInt($(this).css('border-radius')))
+
 
     $('#settings-image').hide();
     $('#settings-text').hide();
     $('#settings-chart').show();
     // $('#settings-html').hide();
     $('#settings-button').hide();
+    $('#settings-card').hide();
 });
 
 $(document).on('click', '.imageWrapper', function () {
     removeActiveClassElement($(this))
-    console.log('WIDTH IMAGE', Math.floor(parseInt($(this).parent().css('width'))
-        / parseInt($(this).parent().parent().css('width')) * 100), parseInt($(this).parent().css('width')));
-    console.log('height IMAGE', Math.floor(parseInt($(this).parent().css('height'))
-        / parseInt($(this).parent().parent().css('height')) * 100), parseInt($(this).parent().css('height')));
+    // console.log('WIDTH IMAGE', Math.floor(parseInt($(this).parent().css('width'))
+    //     / parseInt($(this).parent().parent().css('width')) * 100), parseInt($(this).parent().css('width')));
+    // console.log('height IMAGE', Math.floor(parseInt($(this).parent().css('height'))
+    //     / parseInt($(this).parent().parent().css('height')) * 100), parseInt($(this).parent().css('height')));
 // let unitW = $(this).parent().css('width').split(' ');
 // let unitH = $(this).parent().css('height').split(' ');
 // console.log(unitW, unitH)
 
-    console.log(unitWidthHeight)
+    // console.log(unitWidthHeight)
 
     if (unitWidthHeight == "px") {
         widthImgSize = parseInt($(this).parent().css('width'));
@@ -1597,12 +1547,13 @@ $(document).on('click', '.imageWrapper', function () {
     $('#settings-text').hide();
     $('#settings-chart').hide();
     $('#settings-button').hide();
+    $('#settings-card').hide();
 
-    console.log('Left', Math.round(parseInt($(this).parent().css('left'))
-        / parseInt($(this).parent().parent().css('width')) * 100))
-
-    console.log('Top', Math.round(parseInt($(this).parent().css('left'))
-        / parseInt($(this).parent().parent().css('width')) * 100))
+    // console.log('Left', Math.round(parseInt($(this).parent().css('left'))
+    //     / parseInt($(this).parent().parent().css('width')) * 100))
+    //
+    // console.log('Top', Math.round(parseInt($(this).parent().css('left'))
+    //     / parseInt($(this).parent().parent().css('width')) * 100))
 
     leftImgCount = Math.round(parseInt($(this).parent().css('left'))
         / parseInt($(this).parent().parent().css('width')) * 100);
@@ -1646,6 +1597,7 @@ $(document).on('click', '.build-main-field', function (event) {
             $('#settings-text').hide();
             $('#settings-chart').hide();
             $('#settings-button').hide();
+            $('#settings-card').hide();
 
         });
 
@@ -1704,7 +1656,6 @@ $(document).on('drop', '.block-drag', function (e) {
 var objectFit = $(".object-fit:checked").val();
 $(document).on('click', '.object-fit input', function () {
     objectFit = $(this).val();
-    console.log(objectFit)
 });
 
 
@@ -1727,13 +1678,12 @@ $(document).on('click', '.apply-btn-html', function () {
             //     $(`<div class="html-block-content" data-style='${cssCode}' style="display: inline-block;"
             //     draggable="true"></div>`).html(htmlCode);
             // $(this).append(htmlBlockContent);
-
-            console.log(htmlCode.includes('isResizable'))
+            //
+            // console.log(htmlCode.includes('isResizable'))
 
             $('.html-block-content').attr('data-style', cssCode)
             $('.html-block-content').html(htmlCode);
             if (htmlCode.includes('isResizable')) {
-                console.log('TRETERTERTRETER')
                 $('.isResizable:last').click();
             }
         }
@@ -1766,7 +1716,6 @@ $(document).on('click', '.save-btn-html', function () {
 // });
 
 $('.advanced-html-block').on('click', function () {
-    console.log('HTML STYLE');
     $('.box').removeClass('loader-hidden');
     if (!cssCode) {
         getStyle();
@@ -1800,7 +1749,6 @@ $('.img-file-input').change(function (e) {
     const reader = new FileReader();
     const inputTarget = e.target;
     const file = inputTarget.files[0];
-
     console.log(file)
     reader.addEventListener("load", function (e) {
         const readerTarget = e.target;
@@ -1923,6 +1871,9 @@ borderImgRadiusDown('#tabs-content-image', '.imageWrapper');
 
 borderChartRadiusUp('#tabs-content-chart', '.isResizable');
 borderChartRadiusDown('#tabs-content-chart', '.isResizable');
+
+borderChartUp('#tabs-content-chart', '.isResizable');
+borderChartDown('#tabs-content-chart', '.isResizable');
 
 borderTextRadiusUp('#settings-text', '.containers-text');
 borderTextRadiusDown('#settings-text', '.containers-text');

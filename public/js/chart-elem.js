@@ -12,6 +12,8 @@ var labalsTable;
 
 var chartTitle;
 var isChartTitle = false;
+var datasetsLabels = true;
+
 var pieData = [];
 
 var isPieChart = false;
@@ -41,6 +43,7 @@ function createChart(ctx, chartId) {
     myChart = new Chart(ctx, {
         type: 'line',
         data: myData,
+        plugins: [ChartDataLabels],
         options: {
             plugins: {
                 // tooltip: {
@@ -48,6 +51,9 @@ function createChart(ctx, chartId) {
                 //     mode: 'nearest',
                 //     intersect: false,
                 // },
+                legend: {
+                    display: true,
+                },
                 title: {
                     display: true,
                     text: '',
@@ -65,186 +71,172 @@ $(document).on('click', function(e) {
     }
 });
 
+
+
 $(document).on('click', '.chart-container canvas', function (e) {
     e.preventDefault();
 
-    if($('#popupChart').length) {
-        $('#popupChart').remove();
-    }
-    let dataExtraxAttribute = $(this).attr('data-extrax');
-    let extraDataXLabel = dataExtraxAttribute ? JSON.parse(dataExtraxAttribute) : [];
+    $('#popupChart').remove();
 
-    let dataExtraYAttribute = $(this).attr('data-extray');
-    let extraDataYLabel = dataExtraYAttribute ? JSON.parse(dataExtraYAttribute) : [];
+    const $chartCanvas = $(this);
+    const dataExtraxAttribute = $chartCanvas.attr('data-extrax');
+    const extraDataXLabel = dataExtraxAttribute ? JSON.parse(dataExtraxAttribute) : [];
 
-    console.log('LABeLS X', extraDataXLabel)
+    const dataExtraYAttribute = $chartCanvas.attr('data-extray');
+    const extraDataYLabel = dataExtraYAttribute ? JSON.parse(dataExtraYAttribute) : [];
 
-    $(this).closest('.chart-container').attr('style', 'width:100%;');
+    console.log('Labels X', extraDataYLabel);
 
-    let titleCh = $(this).attr('data-chart-title');
-    let title = titleCh ? JSON.parse(titleCh) : {display: false, text: ""};
+    $chartCanvas.closest('.chart-container').css('width', '100%');
 
-    if(typeof title == "undefined") {
-        title = {
-            display: false,
-            text: "",
-        }
+    const titleCh = $chartCanvas.attr('data-chart-title');
+    const title = titleCh ? JSON.parse(titleCh) : { display: false, text: "" };
+
+    if (typeof title === "undefined") {
+        title = { display: false, text: "" };
     }
 
-    isPieChart = $(this).attr('data-pie');
+    const isDatasetLabels = $chartCanvas.attr('data-datasets-labels') === "true";
 
-    console.log(isPieChart)
+    console.log(isDatasetLabels);
 
-    // Points chart
-    var elements = myChart.getElementsAtEventForMode(event, 'point', { intersect: true });
+    $('#show-datasets').prop('checked', isDatasetLabels);
 
-    console.log(elements, myChart)
+    isPieChart = $chartCanvas.attr('data-pie');
 
-    if (elements.length) {
-        // console.log('You clicked on:', elements[0]);
+    if (myChart) {
+        const elements = myChart.getElementsAtEventForMode(event, 'point', { intersect: true });
 
-        let canvasPosition = $(this)[0].getBoundingClientRect();
-        let x = e.clientX - canvasPosition.left;
-        let y = e.clientY - canvasPosition.top;
+        if (elements && elements.length) {
+            const canvasPosition = $chartCanvas[0].getBoundingClientRect();
+            let x = e.clientX - canvasPosition.left;
+            let y = e.clientY - canvasPosition.top;
 
-        var xAxisYPosition = myChart.scales.x.bottom;
-        var yAxisYPosition = myChart.scales.x.left;
+            console.log(myChart);
+            const index = elements[0].index;
+            const datasetIndex = elements[0].datasetIndex;
+            const label = myChart.data.labels[index];
+            const value = myChart.data.datasets[datasetIndex].data[index];
+            const datasetName = myChart.data.datasets[datasetIndex].label;
 
-        var index = elements[0].index;
-        var datasetIndex = elements[0].datasetIndex;
-        var label = myChart.data.labels[index];
-        var value = myChart.data.datasets[datasetIndex].data[index];
-        let datasetName = myChart.data.datasets[datasetIndex].label;
+            console.log('Index', index, myChart.data.datasets[datasetIndex]);
 
-        $('#popupChart').remove();
+            if (myChart.scales.x) {
+                const xAxisYPosition = myChart.scales.x.bottom;
+                const yAxisYPosition = myChart.scales.x.left;
+            }
 
-        let popupWidth = 150;
-        let popupHeight = 50;
+            $('#popupChart').remove();
 
-        // X
-        if (x + popupWidth > canvasPosition.width) {
-            x = canvasPosition.width - popupWidth;
-        }
+            let popupWidth = 150;
+            let popupHeight = 50;
 
-        // Y
-        if (y + popupHeight > canvasPosition.height) {
-            y = canvasPosition.height - popupHeight;
-        }
+            // X
+            if (x + popupWidth > canvasPosition.width) {
+                x = canvasPosition.width - popupWidth;
+            }
 
-        let popup = $(
-            `<div id="popupChart" style="display: block !important; position: absolute; top: ${y + 10}px; left: ${x + 10}px">
-                  Label: ${label}<br/>Value: ${value}
-             </div>`);
+            // Y
+            if (y + popupHeight > canvasPosition.height) {
+                y = canvasPosition.height - popupHeight;
+            }
 
-        $(this).closest('.isResizable.active-element').append(popup);
-        if (extraDataYLabel.length > 0) {
-            for (let i = 0; i < extraDataYLabel.length; i++) {
-             //   console.log(datasetName, extraDataYLabel[i].datasetName,  +extraDataYLabel[i].y, value, label, extraDataYLabel[i].x)
-                // console.log(datasetName == extraDataYLabel[i].datasetName && +extraDataYLabel[i].y == value
-                //     && label == extraDataYLabel[i].x && extraDataYLabel[i].title.length > 0)
+            const popup = $(`
+                <div id="popupChart" style="display: block !important; position: absolute; top: ${y + 10}px; left: ${x + 10}px">
+                    Label: ${label}<br/>Value: ${value}
+                </div>`);
 
-                if (datasetName == extraDataYLabel[i].datasetName && +extraDataYLabel[i].y == value
-                && label == extraDataYLabel[i].x && extraDataYLabel[i].title.length > 0) {
-                    $('#popupChart').append(`
-                  <div> <strong>Title:</strong> ${extraDataYLabel[i].title} </div>
-                `);
-                }
-                if (datasetName == extraDataYLabel[i].datasetName
-                    && +extraDataYLabel[i].y == value
-                    && label == extraDataYLabel[i].x
-                    && extraDataYLabel[i].text.length > 0) {
-                    $('#popupChart').append(`
-                  <div> <strong>Text:</strong> ${extraDataYLabel[i].text} </div>
-                `);
-                }
-                if (datasetName == extraDataYLabel[i].datasetName
-                    && +extraDataYLabel[i].y == value
-                    && label == extraDataYLabel[i].x
-                    && extraDataYLabel[i].link.length > 0) {
-                    $('#popupChart').append(`
-                  <div> <strong>Link:</strong> ${extraDataYLabel[i].link} </div>
-                `);
+            $chartCanvas.closest('.isResizable.active-element').append(popup);
+
+            if (extraDataYLabel.length > 0) {
+                for (const item of extraDataYLabel) {
+                    if (datasetName === item.datasetName && +item.y === value && label === item.x) {
+                        if (item.title.length > 0) {
+                            $('#popupChart').append(`<div><strong>Title:</strong> ${item.title}</div>`);
+                        }
+                        if (item.text.length > 0) {
+                            $('#popupChart').append(`<div><strong>Text:</strong> ${item.text}</div>`);
+                        }
+                        if (item.link.length > 0) {
+                            $('#popupChart').append(`<div><strong>Link:</strong> <a href="${item.link}" target="_blank">Link</a></div>`);
+                        }
+                    }
                 }
             }
         }
-
     }
 
     $('.chart-container canvas').removeClass('active-element');
-    $(this).addClass('active-element');
-    canvas = $(this);
-    // datasetIndex = canvas.closest('.chart-container').attr('index');
+    $chartCanvas.addClass('active-element');
+    canvas = $chartCanvas;
 
     // Update the myChart variable
     myChart = myChartInstances[canvas.attr('id')];
 
-    myData = getChartData(canvas, extraDataYLabel, extraDataXLabel, title);
+    const myData = getChartData(canvas, extraDataYLabel, extraDataXLabel, title, $chartCanvas.attr('data-datasets-labels'));
     console.log('Данные графика', myData);
-    datasetsTable = myData.datasets;
-    labalsTable = myData.labels;
+    const datasetsTable = myData.datasets;
+    const labalsTable = myData.labels;
 
-    if(myData.datasets[0].data.length > 0) {
-        var canvasPosition = $(this)[0].getBoundingClientRect();
-        var x = e.clientX - canvasPosition.left;
-        var y = e.clientY - canvasPosition.top;
+    console.log(myChart);
 
-        var xAxisYPosition = myChart.scales.x.bottom;
-        var pieLabels = [];
-        var labelText;
+    if (myData.extraX.length > 0 || myChart.scales.x) {
+        const canvasPosition = $chartCanvas[0].getBoundingClientRect();
+        let x = e.clientX - canvasPosition.left;
+        let y = e.clientY - canvasPosition.top;
+
+        const xAxisYPosition = myChart.scales.x.bottom;
+
+        console.log(xAxisYPosition);
+        const pieLabels = [];
+        let labelText;
         if (Math.abs(y - xAxisYPosition) <= 20) {
-            var ticks = myChart.scales.x.ticks;
-            for (var i = 0; i < ticks.length; i++) {
-                var tickXPosition = myChart.scales.x.getPixelForTick(i);
+            const ticks = myChart.scales.x.ticks;
+            console.log(ticks);
+            for (let i = 0; i < ticks.length; i++) {
+                const tickXPosition = myChart.scales.x.getPixelForTick(i);
                 if (Math.abs(x - tickXPosition) <= 20) {
-                    // console.log("Click by X:", myChart.data.labels[i]);
+                    console.log("Click by X:", myChart.data.labels[i]);
                     labelText = myChart.data.labels[i];
 
                     if (typeof labelText !== "undefined") {
                         pieData = []
-                        myChart.config._config.data.datasets.forEach(function(dataset) {
+                        myChart.config._config.data.datasets.forEach(function (dataset) {
                             if (dataset.data.length > i) {
                                 pieLabels.push(dataset.label);
                                 pieData.push(dataset.data[i]);
                             }
                         });
                         let popupWidth = 150;
-                        let popup = $(
-                            `<div id="popupChart" style="display: block !important; position:absolute;
-            top: 0px; left: ${x}px">
-            <strong>Label:</strong> ${labelText}
-         </div>`
+                        const popup = $(`
+                            <div id="popupChart" style="display: block !important; position:absolute; top: 0px; left: ${x}px">
+                                <strong>Label:</strong> ${labelText}
+                            </div>`
                         );
-                        $(this).closest('.isResizable.active-element').append(popup);
+                        $chartCanvas.closest('.isResizable.active-element').append(popup);
 
                         if (extraDataXLabel.length > 0) {
-                            for (let i = 0; i < extraDataXLabel.length; i++) {
-                                if (labelText == extraDataXLabel[i].label && extraDataXLabel[i].title.length > 0) {
-                                    $('#popupChart').append(`
-                  <div> <strong>Title:</strong> ${extraDataXLabel[i].title} </div>
-                `);
-                                }
-                                if (labelText == extraDataXLabel[i].label && extraDataXLabel[i].text.length > 0) {
-                                    $('#popupChart').append(`
-                  <div>  <strong>Text:</strong> ${extraDataXLabel[i].text} </div>
-                `);
-                                }
-                                if (labelText == extraDataXLabel[i].label && extraDataXLabel[i].text.length > 0) {
-                                    $('#popupChart').append(`
-                  <div> <strong>Link:</strong>  <a href="${extraDataXLabel[i].link}" target="_blank">Link</a> </div>
-                `);
+                            for (const item of extraDataXLabel) {
+                                if (labelText === item.label) {
+                                    if (item.title.length > 0) {
+                                        $('#popupChart').append(`<div><strong>Title:</strong> ${item.title}</div>`);
+                                    }
+                                    if (item.text.length > 0) {
+                                        $('#popupChart').append(`<div><strong>Text:</strong> ${item.text}</div>`);
+                                    }
+                                    if (item.link.length > 0) {
+                                        $('#popupChart').append(`<div><strong>Link:</strong> <a href="${item.link}" target="_blank">Link</a></div>`);
+                                    }
                                 }
                             }
                         }
 
-                        let popupHeight = $('#popupChart').height();
+                        const popupHeight = $('#popupChart').height();
                         // X
-                        if (x + popupWidth > canvas.width()) {
-                            console.log('t', e.clientX)
+                        if (x + popupWidth > $chartCanvas.width()) {
                             x = e.clientX - canvasPosition.left - popupWidth;
                         }
-                        let yAxis = e.clientY - canvasPosition.top - popupHeight;
-
-                        console.log(x, canvas.width());
+                        const yAxis = e.clientY - canvasPosition.top - popupHeight;
 
                         $('#popupChart').css({
                             top: `${yAxis - 30}px `,
@@ -256,61 +248,275 @@ $(document).on('click', '.chart-container canvas', function (e) {
 
             $('.block-drag.active-element  #myPieChart').remove();
             $('.block-drag.active-element #pieChartWrapper').remove();
-
-  // if (isPieChart == true) {
-  //   if(pieLabels.length && pieData.length > 0 ) {
-  //
-  //       console.log('PIEEEE', pieData)
-  //       var pieCanvas = $('<canvas id="myPieChart"></canvas>');
-  //       let title = $(`<span id="titleChart"> Label: ${labelText} </span>`)
-  //       var newWrapper = $('<div id="pieChartWrapper"></div>');
-  //       newWrapper.append(title);
-  //       newWrapper.append(pieCanvas);
-  //       $(this).closest('.isResizable').append(newWrapper);
-  //
-  //       $(this).closest('.chart-container').attr('style', 'width:69%;');
-  //
-  //       // create pie chart <canvas>
-  //       var ctxPie = pieCanvas[0].getContext('2d');
-  //       var pieChart = new Chart(ctxPie, {
-  //           type: 'pie',
-  //           data: {
-  //               labels: pieLabels,
-  //               datasets: [{
-  //                   data: pieData,
-  //                   backgroundColor: [
-  //                       '#FF6384','#36A2EB','#FFCE56','#4BC0C0',
-  //                       '#9966FF','#FF9999','#66FF66','#FF66B2',
-  //                       '#FFD700','#C71585'
-  //                   ]
-  //               }]
-  //           },
-  //           options: {
-  //               plugins: {
-  //                   legend: {
-  //                       display: false
-  //                   },
-  //               }
-  //           }
-  //       });
-  //       pieChart.update();
-  //   }
-  //   }
-
         }
     }
     if (myChart) {
-        datasetIndex = myChart.id
+        datasetIndex = myChart.id;
     } else {
-        datasetIndex = $(this).parent().attr('index')
+        datasetIndex = $chartCanvas.parent().attr('index');
     }
     $('.output table').remove();
     $('#loadDataFromTable').hide();
 
     // editChart(datasetIndex, myChart, myData);
-    editChart(datasetIndex, myChart, myData, extraDataYLabel, extraDataXLabel, title)
+    editChart(datasetIndex, myChart, myData, extraDataYLabel, extraDataXLabel, title);
 });
-function getChartData(canvas, extraDataYLabel, extraDataXLabel, title) {
+
+
+
+// $(document).on('click', '.chart-container canvas', function (e) {
+//     e.preventDefault();
+//
+//         $('#popupChart').remove();
+//
+//     let dataExtraxAttribute = $(this).attr('data-extrax');
+//     let extraDataXLabel = dataExtraxAttribute ? JSON.parse(dataExtraxAttribute) : [];
+//
+//     let dataExtraYAttribute = $(this).attr('data-extray');
+//     let extraDataYLabel = dataExtraYAttribute ? JSON.parse(dataExtraYAttribute) : [];
+//
+//     console.log('LABeLS X', extraDataYLabel)
+//
+//     $(this).closest('.chart-container').attr('style', 'width:100%;');
+//
+//     let titleCh = $(this).attr('data-chart-title');
+//     let title = titleCh ? JSON.parse(titleCh) : {display: false, text: ""};
+//
+//     if(typeof title == "undefined") {
+//         title = {
+//             display: false,
+//             text: "",
+//         }
+//     }
+//
+//     let isDatasetLabels = $(this).attr('data-datasets-labels') === "true";
+//
+//     console.log(isDatasetLabels)
+//
+//     $('#show-datasets').prop('checked', isDatasetLabels);
+//
+//     isPieChart = $(this).attr('data-pie');
+//
+//     if(myChart) {
+//         // Points chart
+//       var  elements = myChart.getElementsAtEventForMode(event, 'point', { intersect: true });
+//
+//     if (elements && elements.length) {
+//         let canvasPosition = $(this)[0].getBoundingClientRect();
+//         let x = e.clientX - canvasPosition.left;
+//         let y = e.clientY - canvasPosition.top;
+//
+//         console.log(myChart)
+//         var index = elements[0].index;
+//         var datasetIndex = elements[0].datasetIndex;
+//         var label = myChart.data.labels[index];
+//         var value = myChart.data.datasets[datasetIndex].data[index];
+//         let datasetName = myChart.data.datasets[datasetIndex].label;
+//
+//         console.log('Index', index, myChart.data.datasets[datasetIndex])
+//
+//         if(myChart.scales.x) {
+//             var xAxisYPosition = myChart.scales.x.bottom;
+//             var yAxisYPosition = myChart.scales.x.left;
+//         }
+//             $('#popupChart').remove();
+//
+//             let popupWidth = 150;
+//             let popupHeight = 50;
+//
+//             // X
+//             if (x + popupWidth > canvasPosition.width) {
+//                 x = canvasPosition.width - popupWidth;
+//             }
+//
+//             // Y
+//             if (y + popupHeight > canvasPosition.height) {
+//                 y = canvasPosition.height - popupHeight;
+//             }
+//
+//         let popup = $(
+//             `<div id="popupChart" style="display: block !important; position: absolute; top: ${y + 10}px; left: ${x + 10}px">
+//                   Label: ${label}<br/>Value: ${value}
+//              </div>`);
+//
+//         $(this).closest('.isResizable.active-element').append(popup);
+//
+//         if (extraDataYLabel.length > 0) {
+//             for (let i = 0; i < extraDataYLabel.length; i++) {
+//                 console.log('datasetName', extraDataYLabel[i].datasetName, datasetName);
+//                 console.log('Value Y',  +extraDataYLabel[i].y, value);
+//                 console.log('Value x', label == extraDataYLabel[i].x);
+//
+//                 if (datasetName == extraDataYLabel[i].datasetName && +extraDataYLabel[i].y == value
+//                 && label == extraDataYLabel[i].x && extraDataYLabel[i].title.length > 0) {
+//                     console.log('APPPENDDDD')
+//                     $('#popupChart').append(`
+//                   <div> <strong>Title:</strong> ${extraDataYLabel[i].title} </div>
+//                 `);
+//                 }
+//                 if (datasetName == extraDataYLabel[i].datasetName
+//                     && +extraDataYLabel[i].y == value
+//                     && label == extraDataYLabel[i].x
+//                     && extraDataYLabel[i].text.length > 0) {
+//                     $('#popupChart').append(`
+//                   <div> <strong>Text:</strong> ${extraDataYLabel[i].text} </div>
+//                 `);
+//                 }
+//                 if (datasetName == extraDataYLabel[i].datasetName
+//                     && +extraDataYLabel[i].y == value
+//                     && label == extraDataYLabel[i].x
+//                     && extraDataYLabel[i].link.length > 0) {
+//                     $('#popupChart').append(`
+//                   <div> <strong>Link:</strong> <a href="${extraDataYLabel[i].link}" target="_blank">Link</a> </div>
+//                 `);
+//                 }
+//             }
+//         }
+//
+//     }
+// }
+//     $('.chart-container canvas').removeClass('active-element');
+//     $(this).addClass('active-element');
+//     canvas = $(this);
+//
+//     // Update the myChart variable
+//     myChart = myChartInstances[canvas.attr('id')];
+//
+//     myData = getChartData(canvas, extraDataYLabel, extraDataXLabel, title, $(this).attr('data-datasets-labels'));
+//     console.log('Данные графика', myData);
+//     datasetsTable = myData.datasets;
+//     labalsTable = myData.labels;
+//
+//     console.log(myChart);
+//
+//     if(myData.extraX.length > 0 || myChart.scales.x) {
+//         var canvasPosition = $(this)[0].getBoundingClientRect();
+//         var x = e.clientX - canvasPosition.left;
+//         var y = e.clientY - canvasPosition.top;
+//
+//         var xAxisYPosition = myChart.scales.x.bottom;
+//
+//         console.log(xAxisYPosition)
+//         var pieLabels = [];
+//         var labelText;
+//         if (Math.abs(y - xAxisYPosition) <= 20) {
+//             var ticks = myChart.scales.x.ticks;
+//             console.log(ticks)
+//             for (var i = 0; i < ticks.length; i++) {
+//                 var tickXPosition = myChart.scales.x.getPixelForTick(i);
+//                 if (Math.abs(x - tickXPosition) <= 20) {
+//                     console.log("Click by X:", myChart.data.labels[i]);
+//                     labelText = myChart.data.labels[i];
+//
+//                     if (typeof labelText !== "undefined") {
+//                         pieData = []
+//                         myChart.config._config.data.datasets.forEach(function(dataset) {
+//                             if (dataset.data.length > i) {
+//                                 pieLabels.push(dataset.label);
+//                                 pieData.push(dataset.data[i]);
+//                             }
+//                         });
+//                         let popupWidth = 150;
+//                         let popup = $(
+//                             `<div id="popupChart" style="display: block !important; position:absolute;
+//             top: 0px; left: ${x}px">
+//             <strong>Label:</strong> ${labelText}
+//          </div>`
+//                         );
+//                         $(this).closest('.isResizable.active-element').append(popup);
+//
+//                         if (extraDataXLabel.length > 0) {
+//                             for (let i = 0; i < extraDataXLabel.length; i++) {
+//                                 if (labelText == extraDataXLabel[i].label && extraDataXLabel[i].title.length > 0) {
+//                                     $('#popupChart').append(`
+//                   <div> <strong>Title:</strong> ${extraDataXLabel[i].title} </div>
+//                 `);
+//                                 }
+//                                 if (labelText == extraDataXLabel[i].label && extraDataXLabel[i].text.length > 0) {
+//                                     $('#popupChart').append(`
+//                   <div>  <strong>Text:</strong> ${extraDataXLabel[i].text} </div>
+//                 `);
+//                                 }
+//                                 if (labelText == extraDataXLabel[i].label && extraDataXLabel[i].text.length > 0) {
+//                                     $('#popupChart').append(`
+//                   <div> <strong>Link:</strong>  <a href="${extraDataXLabel[i].link}" target="_blank">Link</a> </div>
+//                 `);
+//                                 }
+//                             }
+//                         }
+//
+//                         let popupHeight = $('#popupChart').height();
+//                         // X
+//                         if (x + popupWidth > canvas.width()) {
+//                             x = e.clientX - canvasPosition.left - popupWidth;
+//                         }
+//                         let yAxis = e.clientY - canvasPosition.top - popupHeight;
+//
+//                         $('#popupChart').css({
+//                             top: `${yAxis - 30}px `,
+//                             left: `${x}px`
+//                         });
+//                     }
+//                 }
+//             }
+//
+//             $('.block-drag.active-element  #myPieChart').remove();
+//             $('.block-drag.active-element #pieChartWrapper').remove();
+//
+//   // if (isPieChart == true) {
+//   //   if(pieLabels.length && pieData.length > 0 ) {
+//   //
+//   //       console.log('PIEEEE', pieData)
+//   //       var pieCanvas = $('<canvas id="myPieChart"></canvas>');
+//   //       let title = $(`<span id="titleChart"> Label: ${labelText} </span>`)
+//   //       var newWrapper = $('<div id="pieChartWrapper"></div>');
+//   //       newWrapper.append(title);
+//   //       newWrapper.append(pieCanvas);
+//   //       $(this).closest('.isResizable').append(newWrapper);
+//   //
+//   //       $(this).closest('.chart-container').attr('style', 'width:69%;');
+//   //
+//   //       // create pie chart <canvas>
+//   //       var ctxPie = pieCanvas[0].getContext('2d');
+//   //       var pieChart = new Chart(ctxPie, {
+//   //           type: 'pie',
+//   //           data: {
+//   //               labels: pieLabels,
+//   //               datasets: [{
+//   //                   data: pieData,
+//   //                   backgroundColor: [
+//   //                       '#FF6384','#36A2EB','#FFCE56','#4BC0C0',
+//   //                       '#9966FF','#FF9999','#66FF66','#FF66B2',
+//   //                       '#FFD700','#C71585'
+//   //                   ]
+//   //               }]
+//   //           },
+//   //           options: {
+//   //               plugins: {
+//   //                   legend: {
+//   //                       display: false
+//   //                   },
+//   //               }
+//   //           }
+//   //       });
+//   //       pieChart.update();
+//   //   }
+//   //   }
+//
+//         }
+//     }
+//     if (myChart) {
+//         datasetIndex = myChart.id
+//     } else {
+//         datasetIndex = $(this).parent().attr('index')
+//     }
+//     $('.output table').remove();
+//     $('#loadDataFromTable').hide();
+//
+//     // editChart(datasetIndex, myChart, myData);
+//     editChart(datasetIndex, myChart, myData, extraDataYLabel, extraDataXLabel, title)
+// });
+function getChartData(canvas, extraDataYLabel, extraDataXLabel, title, isDatasetsLabels) {
     datasetIndex = canvas.parent().attr('index');
     var chartId = canvas.parent().find('canvas').attr('id');
 
@@ -328,6 +534,7 @@ function getChartData(canvas, extraDataYLabel, extraDataXLabel, title) {
             labels: chart.config.data.labels,
             datasets: [],
             titleChart: title,
+            datasetsLabels: isDatasetsLabels,
             extraX: extraDataXLabel,
             extraY: extraDataYLabel,
         };
@@ -353,17 +560,18 @@ function getChartData(canvas, extraDataYLabel, extraDataXLabel, title) {
         let extraY = JSON.parse(canvas.attr('data-extray'));
         let extraX = JSON.parse(canvas.attr('data-extrax'));
         let title = JSON.parse(canvas.attr('data-chart-title'));
+        datasetsLabels = canvas.attr('data-datasets-labels');
 
         myData = {
             chartTitle: title,
+            datasetsLabels: datasetsLabels,
             labels: lab.replaceAll('"', '').split(','),
             datasets: config,
             type: t,
             extraY: extraY,
             extraX: extraX,
+            datasetsLabels: isDatasetsLabels,
         };
-
-        // console.log('EXTRA DATA', myData)
     }
 
     return myData;
@@ -372,7 +580,6 @@ function getChartData(canvas, extraDataYLabel, extraDataXLabel, title) {
 $(document).on('click', '.add-info-xlabel', function() {
     let extraBlock = ``;
     labelsX = $('.x-axis').val().split(',');
-    console.log('Label X', labelsX);
     extraBlock += `<div class="extra-data-block">
                 <div class="select-block">
                     <div class="select-title">Label:</div>
@@ -432,7 +639,6 @@ $(document).on('click', '#save-extra-x-label', function() {
     let dataExtraxAttribute = $('.chart-container canvas.active-element').attr('data-extrax');
     let extraDataXLabel = dataExtraxAttribute ? JSON.parse(dataExtraxAttribute) : [];
 
-    console.log('extraData from DATA-ATTR', extraDataXLabel);
     let label = $(this).parent().find('#x-label-name').val();
     let extraTitle = $(this).parent().find('.label-x-title').val().trim() || "";
     let extraText = $(this).parent().find('.label-x-text').val().trim() || "";
@@ -465,6 +671,18 @@ $(document).on('change', '#chart-title', function() {
     }
 });
 
+$(document).on('change', '#show-datasets', function() {
+    if($(this).prop('checked') == true) {
+        $('.label-show-datasets').text('Hide datasets title:');
+        datasetsLabels = true;
+    } else {
+        $('.label-show-datasets').text('Show datasets title:');
+        datasetsLabels = false;
+    }
+
+});
+
+
 $(document).on('change', '.chart-title-field input', function() {
     chartTitle = {
         'display': $('#chart-title').prop('checked'),
@@ -475,7 +693,6 @@ $(document).on('change', '.chart-title-field input', function() {
 
 $(document).on('change', '#pie-chart', function() {
     isPieChart = $(this).prop('checked');
-    console.log(isPieChart)
 })
 
 
@@ -490,14 +707,17 @@ $(document).on('click', '#save-extra-y-label', function() {
     let yAxis = $(this).closest('.dataset-coordinate-item').find('.y-axis').val();
 
     let indexXAxis = $(this).closest('.dataset-coordinate-item').index();
+
+    console.log(extraDataYLabel, yAxis, indexXAxis);
     let xAxis = $('.x-axis').val().split(',')[indexXAxis];
 
-    // console.log('INDEX in html XAXIS', xAxis, indexXAxis)
+    console.log('labels y', extraText, extraTitle, xAxis)
 
     if(yAxis.length > 0) {
-        const index = extraDataYLabel.findIndex(obj => obj.datasetName === datasetName
+        const index = extraDataYLabel.findIndex(obj => obj.datasetName == datasetName
             && obj.y == yAxis
             && obj.x == xAxis);
+        console.log(index)
         if (index === -1) {
             let obj = {
                 datasetName: datasetName,
@@ -508,6 +728,13 @@ $(document).on('click', '#save-extra-y-label', function() {
                 link: extraLink
             }
             extraDataYLabel.push(obj);
+            $('.chart-container canvas.active-element').attr('data-extray', JSON.stringify(extraDataYLabel));
+        }
+        else {
+            extraDataYLabel[index].title = extraTitle;
+            extraDataYLabel[index].text = extraText;
+            extraDataYLabel[index].link = extraLink;
+            console.log('tut', extraDataYLabel[index].title)
             $('.chart-container canvas.active-element').attr('data-extray', JSON.stringify(extraDataYLabel));
         }
     }
@@ -647,10 +874,10 @@ $(document).ready(function () {
         const labels = xInputValue.split(',');
         const titleChart = $('.chart-title').val();
         console.log('BUILD myData', myData)
-
         console.log('BUILD myChart', myChart);
         myChart.config._config.options.plugins.title.display = $('#chart-title').prop('checked');
         myChart.config._config.options.plugins.title.text = $('.chart-title').val();
+        myChart.config._config.options.plugins.legend.display = $('#show-datasets').prop('checked');
 
         chartTitle = {
             display: $('#chart-title').prop('checked'),
@@ -682,10 +909,6 @@ $(document).ready(function () {
             isPieChart = $('#pie-chart').prop('checked');
             $('.chart-container canvas.active-element').attr('data-pie', isPieChart);
 
-            console.log('PIE', isPieChart);
-
-
-            console.log(chartTitle, titleChart)
             if(typeof chartTitle == 'undefined') {
                 let titleChart = $('.chart-container canvas.active-element').attr('data-chart-title');
                 title = titleChart ? JSON.parse(titleChart)
@@ -693,10 +916,11 @@ $(document).ready(function () {
                         display: false,
                         text: ""
                     };
-                console.log(chartTitle, titleChart)
             } else {
                 title = chartTitle;
             }
+
+            $('.chart-container canvas.active-element').attr('data-datasets-labels', $('#show-datasets').prop('checked'));
 
             const newDataset = {
                 // chartTitle: title,
@@ -717,6 +941,7 @@ $(document).ready(function () {
             $('.chart-container canvas.active-element').attr('data-chart-labels', JSON.stringify(xInputValue));
             $('.chart-container canvas.active-element').attr('data-chart-type', typeChart);
             $('.chart-container canvas.active-element').attr('data-chart-title', titleChart);
+            $('.chart-container canvas.active-element').attr('data-datasets-labels', $('#show-datasets').prop('checked'));
             $('.chart-container canvas.active-element').attr('data-extraY', JSON.stringify(extraDataYLabel));
             $('.chart-container canvas.active-element').attr('data-extraX', JSON.stringify(extraDataXLabel));
             $('.chart-container canvas.active-element').attr('data-chart-title', JSON.stringify(title));

@@ -138,14 +138,14 @@
                             </p>
                         </a>
                     </li>
-                    <li class="nav-item menu-is-opening menu-open">
-                        <a href="/dashboard" class="nav-link">
-                            <i class="nav-icon fas fa-table"></i>
-                            <p>
-                                Companies block
-                            </p>
-                        </a>
-                    </li>
+{{--                    <li class="nav-item menu-is-opening menu-open">--}}
+{{--                        <a href="/dashboard" class="nav-link">--}}
+{{--                            <i class="nav-icon fas fa-table"></i>--}}
+{{--                            <p>--}}
+{{--                                Companies block--}}
+{{--                            </p>--}}
+{{--                        </a>--}}
+{{--                    </li>--}}
 {{--                    <li class="nav-item menu-is-opening menu-open">--}}
 {{--                        <a href="{{route("builder")}}" class="nav-link">--}}
 {{--                            <i class="nav-icon">--}}

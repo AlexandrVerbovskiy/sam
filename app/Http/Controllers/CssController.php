@@ -21,6 +21,7 @@ class CssController extends Controller
             'css/libs/all.min.css',
             'css/libs/libs_font-awesome_5.15.3_css_all.min.css',
             'css/all.min.css',
+            'css/html.css',
             'css/table.css',
             'css/chart.css',
             'css/builder.css',
@@ -44,21 +45,7 @@ class CssController extends Controller
     public function readJs()
     {
         $jsFiles = [
-//            'js/libs/all.min.js',
-//            'js/libs/bootstrap.min.js',
-//            'js/libs/chartJS.js',
-//            'js/libs/code.jquery.com_jquery-3.6.0.min.js',
-//            'js/libs/code.jquery.com_ui_1.12.1_jquery-ui.js',
-
             'js/parse.js',
-          //  '/js/builder.js',
-//            'js/libs/html2canvas.min.js',
-//            'js/libs/xlsx.full.min.js',
-//            'js/chart-elem.js',
-//            'js/chart-function.js',
-//            '/js/image-function.js',
-//            '/js/table-function.js',
-
         ];
 
         $jsContent = '';
@@ -96,7 +83,47 @@ class CssController extends Controller
     public function readHtmlJs()
     {
         $jsFiles = [
+//            'js/FileSaver.min.js',
+//            'js/exceljs.min.js',
             'js/html-js.js',
+        ];
+
+        $jsContent = '';
+
+        foreach ($jsFiles as $jsFile) {
+            $jsPath = public_path($jsFile);
+
+            if (file_exists($jsPath)) {
+                $jsContent .= file_get_contents($jsPath);
+            }
+        }
+
+        return response($jsContent)->header('Content-Type', 'application/javascript');
+    }
+
+    public function excelJsStyle()
+    {
+        $jsFiles = [
+            'js/FileSaver.min.js',
+        ];
+
+        $jsContent = '';
+
+        foreach ($jsFiles as $jsFile) {
+            $jsPath = public_path($jsFile);
+
+            if (file_exists($jsPath)) {
+                $jsContent .= file_get_contents($jsPath);
+            }
+        }
+
+        return response($jsContent)->header('Content-Type', 'application/javascript');
+    }
+
+    public function excelJs()
+    {
+        $jsFiles = [
+            'js/exceljs.min.js',
         ];
 
         $jsContent = '';

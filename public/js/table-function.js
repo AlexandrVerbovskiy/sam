@@ -50,7 +50,7 @@ function addColumnsToTable() {
     var table = $(".build-table-wrapper.active-element .build-table");
 
     var headerRow = table.find("thead tr");
-    headerRow.append("<th contenteditable='true'><span contenteditable='true'>Header</span><i class='fa fa-sort'></i></th>");
+    headerRow.append("<th contenteditable='true'><span contenteditable='true' style='color: #fff'>Header</span><i class='fa fa-sort'></i></th>");
 
     var bodyRows = table.find("tbody tr");
     bodyRows.each(function () {

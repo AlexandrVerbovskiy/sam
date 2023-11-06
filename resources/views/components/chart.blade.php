@@ -70,6 +70,16 @@
                 </div>
             </div>
             <div>
+                <label for="show-datasets" class="label-input">
+                    <input type="checkbox" id="show-datasets"
+                           class="settings-checkbox"
+                           name="checkbox-group"
+                           value="false"
+                    />
+                    <span class="label-show-datasets">Show datasets title:</span>
+                </label>
+            </div>
+            <div>
                 <div class="select-title">Labels for x axis:</div>
                 <span style="color: #829be8;">Separate the x-axis labels with a coma</span>
                 <input type="text" class="field__select x-axis" placeholder="Enter x-axis" style="width: 100%;">
@@ -181,6 +191,14 @@
         </div>
         <div id="tab2-chart-style" class="tab-content-chart">
             <div class="select-block">
+                <div class="select-title">Border</div>
+                <div class="btn-style-item global-color-wrapper" style="display: flex;justify-content: space-between;">
+                    <div class="border-chart-up"></div>
+                    <div class="select-title border-chart-result">1</div>
+                    <div class="border-chart-down"></div>
+                </div>
+            </div>
+            <div class="select-block">
                 <div class="select-title">Border radius</div>
                 <div class="btn-style-item global-color-wrapper" style="display: flex;justify-content: space-between;">
                     <div class="border-chart-radius-up"></div>
@@ -188,6 +206,7 @@
                     <div class="border-chart-radius-down"></div>
                 </div>
             </div>
+
 {{--            <div class="select-block">--}}
 {{--                <div class="select-title">Content Width</div>--}}
 {{--                <select  class="field__select" name="width" id="content-width">--}}

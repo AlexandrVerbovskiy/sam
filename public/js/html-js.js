@@ -22,8 +22,9 @@ $(document).ready(function () {
             let labels = labelsString.replaceAll('"', '').split(',');
             let titleCh = canvas.getAttribute('data-chart-title');
             let title = titleCh ? JSON.parse(titleCh) : { display: false, text: "" };
+            let isDatasetsLabels = canvas.getAttribute('data-datasets-labels') === "true";
 
-            console.log(configString, labelsString, typeString);
+            // console.log(configString, labelsString, typeString);
 
             datasetChart = configString;
             labelsChart = labelsString;
@@ -38,6 +39,9 @@ $(document).ready(function () {
                 },
                 options: {
                     plugins: {
+                        legend: {
+                            display: isDatasetsLabels
+                        },
                         title: {
                             display: title.display,
                             text: title.text,
@@ -45,7 +49,6 @@ $(document).ready(function () {
                     }
                 }
             });
-            console.log($(this).attr('id'))
             myChartInstances[$(this).attr('id')] = myChart;
         })
     }
@@ -53,6 +56,16 @@ $(document).ready(function () {
     let chartCanvases = document.querySelectorAll('.chart-container canvas');
 
     chartCanvases.forEach(function (canvas) {
+        let btnChart = document.createElement('button');
+        btnChart.textContent = 'Export to Excel'
+        btnChart.classList.add('btn-export');
+        let nameChart = canvas.getAttribute('id');
+
+        btnChart.addEventListener('click', () => {
+            getTableExcelFromChart(canvas, nameChart);
+        })
+        canvas.closest('.isResizable').prepend(btnChart);
+
         canvas.addEventListener('click', function (event) {
             var currentChart = myChartInstances[this.id];
 
@@ -61,26 +74,28 @@ $(document).ready(function () {
             }
 
             let dataExtraxAttribute = this.getAttribute('data-extrax');
-            console.log(dataExtraxAttribute.length, JSON.parse(dataExtraxAttribute))
-
             let extraDataXLabel = dataExtraxAttribute ? JSON.parse(dataExtraxAttribute) : [];
 
             let dataExtraYAttribute = this.getAttribute('data-extray');
             let extraDataYLabel = dataExtraYAttribute ? JSON.parse(dataExtraYAttribute) : [];
 
-            if (currentChart) {
 
+
+            if (currentChart) {
                 var elements = currentChart.getElementsAtEventForMode(event, 'point', { intersect: true });
 
-                console.log(extraDataYLabel, extraDataXLabel);
+                console.log('extraYLabels', extraDataYLabel);
+                console.log('extraXLabels', extraDataXLabel);
 
                 if (elements.length) {
                     var canvasPosition = this.getBoundingClientRect();
                     var x = event.clientX - canvasPosition.left;
                     var y = event.clientY - canvasPosition.top;
 
-                    var xAxisYPosition = currentChart.scales.x.bottom;
-                    var yAxisYPosition = currentChart.scales.x.left;
+                    if (currentChart.scales.x) {
+                        var xAxisYPosition = currentChart.scales.x.bottom;
+                        var yAxisYPosition = currentChart.scales.x.left;
+                    }
 
                     var index = elements[0].index;
                     var datasetIndex = elements[0].datasetIndex;
@@ -105,8 +120,6 @@ $(document).ready(function () {
                         y = canvasPosition.height - popupHeight;
                     }
 
-
-                    // Создаем новый popup элемент
                     var popup = document.createElement('div');
                     popup.id = 'popupChart';
                     popup.style.position = 'absolute';
@@ -168,23 +181,19 @@ $(document).ready(function () {
                             }
                         }
                     }
-
-                }
-
-                if (extraDataXLabel.length > 0) {
-                    console.log(myChart);
+                }else {
+                    console.log('myChart', myChart);
                     var myData = currentChart.data.datasets;
                     if (myData.length > 0) {
+                        $('#popupChart').remove();
                         var canvasPosition = this.getBoundingClientRect();
                         var x = event.clientX - canvasPosition.left;
                         var y = event.clientY - canvasPosition.top;
-
                         var xAxisYPosition = currentChart.scales.x.bottom;
                         var pieLabels = [];
                         var pieData = [];
                         var labelText;
                         if (Math.abs(y - xAxisYPosition) <= 20) {
-
                             var ticks = currentChart.scales.x.ticks;
                             for (var i = 0; i < ticks.length; i++) {
                                 var tickXPosition = currentChart.scales.x.getPixelForTick(i);
@@ -202,7 +211,7 @@ $(document).ready(function () {
                                         });
                                         var popupWidth = 150;
 
-                                        // Создаем элемент с идентификатором 'popupChart'
+                                        // create 'popupChart'
                                         var popupChartElement = document.createElement('div');
                                         popupChartElement.id = 'popupChart';
                                         popupChartElement.style.display = 'block';
@@ -221,7 +230,6 @@ $(document).ready(function () {
                                         if (extraDataXLabel.length > 0) {
                                             for (var j = 0; j < extraDataXLabel.length; j++) {
                                                 if (labelText == extraDataXLabel[j].label) {
-                                                    console.log('ddasasd')
                                                     if (extraDataXLabel[j].title.length > 0) {
                                                         let divTitle = document.createElement('div');
                                                         let strong = document.createElement('strong');
@@ -279,54 +287,89 @@ $(document).ready(function () {
     });
 
 
+    // input search for table
+    let headerTable = document.querySelectorAll('.build-table thead th');
+
+    let tableBlock = document.querySelectorAll('.build-table');
+
+    tableBlock.forEach(t => {
+        let btnTable = document.createElement('button');
+        btnTable.textContent = 'Export to Excel'
+        btnTable.classList.add('btn-export');
+        btnTable.classList.add('btn-export-table');
+        t.parentElement.prepend(btnTable);
+
+        let attr = t.getAttribute('data-table');
+        let name = attr.split(': ')[0]
+
+        btnTable.addEventListener('click', (e) => {
+            console.log(e.target.closest('.build-table-wrapper'))
+            let block = e.target.closest('.build-table-wrapper');
+            let table = block.querySelector('table');
+            getTableExcelFromHTMLTable(table, name);
+        })
+    })
+
+    headerTable.forEach((t) => {
+        let searchInput = document.createElement('input');
+        searchInput.type = 'text';
+        searchInput.placeholder = 'Search...';
+        searchInput.classList.add('search-input');
+        searchInput.addEventListener('input', function () {
+            filterTableByColumn(t.closest('.build-table'), Array.from(t.parentElement.children).indexOf(t), this.value);
+        });
+        t.append(searchInput);
+    })
+
     $(document).on('click', '.build-table thead th', function (e) {
-        console.log('TABLE SORT');
-        let $table = $(this).closest('.build-table');
-        let columnIndex = $(this).index();
-        let $tbody = $table.find('tbody');
-        let $rows = $tbody.find('tr').toArray();
+        if (!e.target.closest('input')) {
 
-        let currentDirection = $(this).attr('data-sort-direction') || 'asc';
-        let newDirection = currentDirection === 'asc' ? 'desc' : 'asc';
 
-        $rows.sort(function (a, b) {
-            var aValue = $(a).find('th').eq(columnIndex).text().trim();
-            var bValue = $(b).find('th').eq(columnIndex).text().trim();
+            let $table = $(this).closest('.build-table');
+            let columnIndex = $(this).index();
+            let $tbody = $table.find('tbody');
+            let $rows = $tbody.find('tr').toArray();
 
-            var aIsNumber = !isNaN(aValue);
-            var bIsNumber = !isNaN(bValue);
+            let currentDirection = $(this).attr('data-sort-direction') || 'asc';
+            let newDirection = currentDirection === 'asc' ? 'desc' : 'asc';
 
-            let compareResult;
+            $rows.sort(function (a, b) {
+                var aValue = $(a).find('th').eq(columnIndex).text().trim();
+                var bValue = $(b).find('th').eq(columnIndex).text().trim();
 
-            if (aIsNumber && bIsNumber) {
-                compareResult = parseFloat(aValue) - parseFloat(bValue);
-            } else if (aIsNumber && !bIsNumber) {
-                compareResult = -1;
-            } else if (!aIsNumber && bIsNumber) {
-                compareResult = 1;
+                var aIsNumber = !isNaN(aValue);
+                var bIsNumber = !isNaN(bValue);
+
+                let compareResult;
+
+                if (aIsNumber && bIsNumber) {
+                    compareResult = parseFloat(aValue) - parseFloat(bValue);
+                } else if (aIsNumber && !bIsNumber) {
+                    compareResult = -1;
+                } else if (!aIsNumber && bIsNumber) {
+                    compareResult = 1;
+                } else {
+                    compareResult = aValue.localeCompare(bValue);
+                }
+
+                return currentDirection === 'asc' ? compareResult : -compareResult;
+            });
+
+            $tbody.empty();
+            $.each($rows, function (index, row) {
+                $tbody.append(row);
+            });
+
+            if (newDirection === 'asc') {
+                $('thead svg path').attr("d", "M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z")
+                $(this).find('svg path').attr("d", "M182.6 41.4c-12.5-12.5-32.8-12.5-45.3 0l-128 128c-9.2 9.2-11.9 22.9-6.9 34.9s16.6 19.8 29.6 19.8H288c12.9 0 24.6-7.8 29.6-19.8s2.2-25.7-6.9-34.9l-128-128z");
             } else {
-                compareResult = aValue.localeCompare(bValue);
+                $('thead svg path').attr("d", "M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z")
+                $(this).find('svg path').attr("d", "M182.6 470.6c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128z");
             }
 
-            return currentDirection === 'asc' ? compareResult : -compareResult;
-        });
-
-        $tbody.empty();
-        $.each($rows, function (index, row) {
-            $tbody.append(row);
-        });
-
-        console.log("Current direction:", newDirection);
-
-        if (newDirection === 'asc') {
-            $('svg path').attr("d", "M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z")
-            $(this).find('svg path').attr("d", "M182.6 41.4c-12.5-12.5-32.8-12.5-45.3 0l-128 128c-9.2 9.2-11.9 22.9-6.9 34.9s16.6 19.8 29.6 19.8H288c12.9 0 24.6-7.8 29.6-19.8s2.2-25.7-6.9-34.9l-128-128z");
-        } else {
-            $('svg path').attr("d", "M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z")
-            $(this).find('svg path').attr("d", "M182.6 470.6c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128z");
+            $(this).attr('data-sort-direction', newDirection);
         }
-
-        $(this).attr('data-sort-direction', newDirection);
     });
 
     let containersText = document.querySelectorAll('.containers-text');
@@ -336,7 +379,124 @@ $(document).ready(function () {
             let id = text.getAttribute('id');
             let t = text.getAttribute('data-text');
             text.innerHTML = t;
-            console.log(id, t)
         })
     }
 })
+function filterTableByColumn(tableElem, columnIndex, query) {
+    tableElem.querySelectorAll('tbody tr').forEach(row => {
+        let cell = row.cells[columnIndex];
+        if (cell.textContent.toLowerCase().includes(query.toLowerCase())) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+async function getTableExcelFromChart(chartCanvas, nameChart) {
+    const chartData = {
+        type: chartCanvas.getAttribute('data-chart-type'),
+        labels: JSON.parse(chartCanvas.getAttribute('data-chart-labels')),
+        datasets: JSON.parse(chartCanvas.getAttribute('data-chart-config')),
+    };
+
+    console.log(chartData)
+
+    let workbook = new ExcelJS.Workbook();
+    let worksheet = workbook.addWorksheet('Test');
+
+    const titleCell = worksheet.getCell(1, 1);
+    titleCell.value = `Data from Chart ${nameChart}`;
+    titleCell.font = {
+        size: 14,
+        bold: true
+    };
+    worksheet.mergeCells(1, 1, 1, chartData.labels.length);
+
+    let labels = chartData.labels.split(',');
+    let temp = [" "];
+    labels = temp.concat(labels);
+    labels.forEach((label, idx) => {
+        let cell = worksheet.getCell(3, idx + 1);
+        cell.value = label;
+        cell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: '5ed690' },
+        };
+        applyBorderStyle(cell);
+        cell.font = {
+            bold: true
+        };
+    });
+
+    chartData.datasets.forEach((dataset) => {
+        console.log(dataset);
+        let rowIdx = chartData.datasets.indexOf(dataset) + 4;
+
+        let labelCell = worksheet.getCell(rowIdx, 1);
+        labelCell.value = dataset.label;
+
+        applyBorderStyle(labelCell);
+
+        dataset.data.forEach((data, colIdx) => {
+            let dataCell = worksheet.getCell(rowIdx, colIdx + 2);
+            dataCell.value = data;
+
+            applyBorderStyle(dataCell);
+        });
+    });
+
+    await exportExcelFile(workbook, nameChart);
+}
+
+async function exportExcelFile(workbook, nameChart) {
+    const buffer = await workbook.xlsx.writeBuffer();
+    saveAs(new Blob([buffer]), `${nameChart}.xlsx`);
+}
+
+function applyBorderStyle(cell) {
+    cell.border = {
+        top: { style: 'thin' },
+        left: { style: 'thin' },
+        bottom: { style: 'thin' },
+        right: { style: 'thin' }
+    };
+}
+async function getTableExcelFromHTMLTable(tableElem, tableName) {
+    console.log(tableElem);
+    let workbook = new ExcelJS.Workbook();
+    let worksheet = workbook.addWorksheet('Test');
+
+    let headerRow = worksheet.addRow([]);
+    tableElem.querySelectorAll('thead th').forEach(th => {
+        const cellValue = th.textContent.trim();
+        console.log(cellValue)
+        headerRow.getCell(headerRow.actualCellCount + 1).value = cellValue;
+        headerRow.font = { bold: true };
+        headerRow.eachCell((cell) => {
+            cell.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: '5ed690' },
+            };
+            applyBorderStyle(cell);
+        });
+    });
+
+    tableElem.querySelectorAll('tbody tr').forEach(tr => {
+        let dataRow = worksheet.addRow([]);
+        tr.querySelectorAll('th').forEach(th => {
+            const cellValue = th.textContent.trim();
+            dataRow.getCell(dataRow.actualCellCount + 1).value = cellValue;
+            dataRow.eachCell((cell) => {
+                applyBorderStyle(cell);
+                // cell.font = {
+                //     bold: true
+                // };
+            });
+        });
+    });
+
+    await exportExcelFile(workbook, tableName);
+}

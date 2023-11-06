@@ -92,6 +92,8 @@ Route::get('/read-js', [App\Http\Controllers\CssController::class, 'readJS']);
 Route::get('/read-config', [App\Http\Controllers\CssController::class, 'readConfig']);
 Route::get('/read-html-js', [App\Http\Controllers\CssController::class, 'readHtmlJS']);
 Route::get('/readme-file', [App\Http\Controllers\CssController::class, 'readmeFile']);
+Route::get('/excel-js', [App\Http\Controllers\CssController::class, 'excelJs']);
+Route::get('/excel-js-style', [App\Http\Controllers\CssController::class, 'excelJsStyle']);
 
 
 Route::get('/open-dashboard', [App\Http\Controllers\TestController::class, 'open']);

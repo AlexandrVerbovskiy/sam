@@ -1,4 +1,5 @@
 var borderChartRadius = 1;
+var borderChart = 1;
 var chartLeftCount = 0;
 var chartTopCount = 0;
 var chartWidthCount;
@@ -44,6 +45,50 @@ function borderChartRadiusDown(classBlock, classElem) {
         $(`canvas.active-element`).parent().parent().css("border-radius", `${borderChartRadius}px`)
     }
 }
+
+function borderChartUp(classBlock, classElem) {
+    let interval;
+    $(document).on('mousedown', `${classBlock} .border-chart-up`, function () {
+        interval = setInterval(increaseBorderUp, 100);
+    });
+
+    $(document).on('mouseup', `${classBlock} .border-chart-up`, function () {
+        clearInterval(interval);
+    });
+
+    $(document).on('click', `${classBlock} .border-chart-up`, function () {
+        increaseBorderUp();
+    });
+    function increaseBorderUp() {
+        $(`${classBlock} .border-chart-result`).text(`${borderChart}px`);
+        $(`canvas.active-element`).parent().parent().css("border", `${borderChart}px solid #d8d8d8`);
+        borderChart++;
+    }
+}
+
+function borderChartDown(classBlock, classElem) {
+    let interval;
+    $(document).on('mousedown', `${classBlock} .border-chart-down`, function () {
+        interval = setInterval(increaseBorderDown, 100);
+    });
+
+    $(document).on('mouseup', `${classBlock} .border-chart-down`, function () {
+        clearInterval(interval);
+    });
+
+    $(document).on('click', `${classBlock} .border-chart-down`, function () {
+        increaseBorderDown();
+    });
+    function increaseBorderDown() {
+        if (borderChart <= 1) {
+            borderChart = 1;
+        }
+        borderChart--;
+        $(`${classBlock} .border-chart-result`).text(`${borderChart}px`);
+        $(`canvas.active-element`).parent().parent().css("border", `${borderChart}px solid #d8d8d8`)
+    }
+}
+
 
 $('.left-chart-result').on('input', function() {
     chartLeftCount = parseInt($(this).text())

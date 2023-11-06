@@ -16,11 +16,19 @@ document.addEventListener("DOMContentLoaded", async function () {
         data = dataByJson;
     }
     let chartContainer = document.querySelectorAll('.chart-container canvas');
-    console.log(chartContainer)
     if (chartContainer.length > 0) {
         chartContainer.forEach(function (canvas, event) {
             // let canvas = $(this)[0];
+            let btnChart = document.createElement('button');
+            btnChart.textContent = 'Export to Excel'
+            btnChart.classList.add('btn-export');
+            let nameChart = canvas.getAttribute('id');
 
+            btnChart.addEventListener('click', () => {
+                getTableExcelFromChart(canvas, nameChart);
+            })
+
+            canvas.closest('.isResizable').prepend(btnChart);
             //let ctx = canvas.getContext('2d');
             for (let i = 0; i < data.dataCharts.length; i++) {
 
@@ -32,8 +40,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     let extraX = data.dataCharts[i].extraX;
                     let extraY = data.dataCharts[i].extraY;
                     let titleChart = data.dataCharts[i].chartTitle;
-
-                    console.log(extraX, extraY, titleChart);
+                    let isDatasetsLabels = data.dataCharts[i].datasetsLabels === "true";
 
                     data.dataCharts[i].datasets.forEach((item) => {
                         item.type = typeChart;
@@ -45,8 +52,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     canvas.setAttribute('data-extraX', JSON.stringify(extraX));
                     canvas.setAttribute('data-extraY', JSON.stringify(extraY));
                     canvas.setAttribute('data-chart-title', JSON.stringify(titleChart));
-
-                    console.log(configChart, labelsChart, typeChart);
+                    canvas.setAttribute('data-datasets-labels', data.dataCharts[i].datasetsLabels);
 
                     labelsChart = labelsChart.replaceAll('"', '').split(',');
                     let displayTitle = titleChart.display;
@@ -60,6 +66,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                         },
                         options: {
                             plugins: {
+                                legend: {
+                                    display: isDatasetsLabels
+                                },
                                 title: {
                                     display: displayTitle,
                                     text: textTitle,
@@ -70,7 +79,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                     myChartInstances[canvas.getAttribute('id')] = myChart;
 
                     let currentChart = myChartInstances[canvas.getAttribute('id')];
-                    console.log(currentChart);
 
                     canvas.addEventListener('click', function (event) {
                         getExtraData(event, extraX, extraY, currentChart, this);
@@ -110,7 +118,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                             tableElem.appendChild(thead);
 
                             for (let d = 0; d < data.dataCharts[i].datasets.length; d++) {
-                                console.log(data.dataCharts[i].datasets[d].data);
 
                                 let dataRow = document.createElement('tr');
                                 let labelTh = document.createElement('th');
@@ -119,8 +126,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                                 let rows = data.dataCharts[i].datasets[d].data;
                                 for (let r = 0; r < rows.length; r++) {
-                                    console.log(rows[r]);
-
                                     let dataTh = document.createElement('th');
                                     dataTh.textContent = rows[r];
                                     dataRow.appendChild(dataTh);
@@ -148,6 +153,17 @@ document.addEventListener("DOMContentLoaded", async function () {
             tableElem.removeChild(tableElem.firstChild);
         }
 
+        let btnTable = document.createElement('button');
+        btnTable.textContent = 'Export to Excel'
+        btnTable.classList.add('btn-export');
+        btnTable.classList.add('btn-export-table');
+
+        tableElem.parentElement.prepend(btnTable);
+
+        btnTable.addEventListener('click', () => {
+            getTableExcelFromTable(tableElem);
+        })
+
         let thead = document.createElement('thead');
         let tbody = document.createElement('tbody');
         let headerRow = document.createElement('tr');
@@ -158,7 +174,18 @@ document.addEventListener("DOMContentLoaded", async function () {
             th.textContent = columnKeys[j] === '0' ? 'name' : columnKeys[j];
             let svgHTML = '<svg class="svg-inline--fa fa-sort" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="sort" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" data-fa-i2svg=""><path fill="currentColor" d="M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z"></path></svg>'
 
+            // input
+            let searchInput = document.createElement('input');
+            searchInput.type = 'text';
+            searchInput.placeholder = 'Search...';
+            searchInput.classList.add('search-input');
+
+            searchInput.addEventListener('input', function () {
+                filterTableByColumn(tableElem, j, this.value);
+            });
+
             th.insertAdjacentHTML('beforeend', svgHTML);
+            th.append(searchInput);
             headerRow.appendChild(th);
         });
 
@@ -181,14 +208,12 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
     document.addEventListener('click', function (e) {
-        if (e.target.closest('.build-table thead th')) {
-            console.log('TABLE SORT');
+        if (e.target.closest('.build-table thead th') && !e.target.closest('input')) {
             let th = e.target.closest('.build-table thead th');
             let table = th.closest('.build-table');
             let columnIndex = Array.from(th.parentElement.children).indexOf(th);
             let tbody = table.querySelector('tbody');
             let rows = Array.from(tbody.querySelectorAll('tr'));
-
             let currentDirection = th.getAttribute('data-sort-direction') || 'asc';
             let newDirection = currentDirection === 'asc' ? 'desc' : 'asc';
 
@@ -220,13 +245,11 @@ document.addEventListener("DOMContentLoaded", async function () {
             tbody.innerHTML = '';
             rows.forEach(row => tbody.appendChild(row));
 
-            console.log("Current direction:", newDirection);
-
             let pathDataAsc = "M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z";
             let pathDataDesc = "M182.6 470.6c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128z";
             let pathDataNeutral = "M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z";
 
-            document.querySelectorAll('svg path').forEach(path => {
+            document.querySelectorAll('table svg path').forEach(path => {
                 path.setAttribute('d', pathDataNeutral);
             });
 
@@ -234,7 +257,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             th.setAttribute('data-sort-direction', newDirection);
         }
     });
-    
+
     let containersText = document.querySelectorAll('.containers-text');
 
     if (containersText.length > 0) {
@@ -257,15 +280,14 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     let parentContainers = document.querySelectorAll('.containers-card-wrapper');
+
     if (parentContainers) {
         parentContainers.forEach(parentContainer => {
             parentContainer.innerHTML = '';
         });
     }
     data.cards.forEach(cardData => {
-
         let parentID = cardData.parentID;
-        console.log(parentID)
         let parentContainer = document.querySelector(`.containers-card-wrapper[id="${parentID}"]`);
 
         if (parentContainer) {
@@ -275,8 +297,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 })
 function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, canvas) {
-
-    console.log(canvas)
     if (currentChart) {
         var elements = currentChart.getElementsAtEventForMode(event, 'point', { intersect: true });
 
@@ -304,7 +324,6 @@ function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, can
             var popupWidth = 150;
             var popupHeight = 50;
 
-
             if (x + popupWidth > canvasPosition.width) {
                 x = canvasPosition.width - popupWidth;
             }
@@ -331,8 +350,8 @@ function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, can
             divValue.append(strongValue);
             divValue.append(value)
             popup.appendChild(divValue);
-
             canvas.closest('.chart-container').appendChild(popup);
+
             if (extraDataYLabel.length > 0) {
                 for (var i = 0; i < extraDataYLabel.length; i++) {
                     if (datasetName == extraDataYLabel[i].datasetName
@@ -373,14 +392,13 @@ function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, can
                     }
                 }
             }
-
-        }
-
-        if (extraDataXLabel.length > 0) {
-            console.log(myChart);
-
+        } else {
             var myData = currentChart.data.datasets;
             if (myData.length > 0) {
+                let p = document.querySelectorAll('#popupChart');
+                p.forEach(item => {
+                    item.remove();
+                })
                 var canvasPosition = canvas.getBoundingClientRect();
                 var x = event.clientX - canvasPosition.left;
                 var y = event.clientY - canvasPosition.top;
@@ -397,7 +415,6 @@ function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, can
 
                         if (Math.abs(x - tickXPosition) <= 20) {
                             labelText = currentChart.data.labels[i];
-                            console.log('labelText', labelText);
 
                             if (labelText && labelText.length > 0) {
                                 currentChart.config._config.data.datasets.forEach(function (dataset) {
@@ -409,6 +426,7 @@ function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, can
                                 var popupWidth = 150;
 
                                 var popupChart = document.getElementById('popupChart');
+
                                 if (popupChart) {
                                     popupChart.parentNode.removeChild(popupChart);
                                 }
@@ -431,7 +449,6 @@ function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, can
                                 if (extraDataXLabel.length > 0) {
                                     for (var j = 0; j < extraDataXLabel.length; j++) {
                                         if (labelText == extraDataXLabel[j].label) {
-                                            console.log('ddasasd')
                                             if (extraDataXLabel[j].title.length > 0) {
                                                 let divTitle = document.createElement('div');
                                                 let strong = document.createElement('strong');
@@ -506,4 +523,120 @@ function createCardHTML(cardData) {
             </a>
         </div>
     `;
+}
+
+function filterTableByColumn(tableElem, columnIndex, query) {
+    tableElem.querySelectorAll('tbody tr').forEach(row => {
+        let cell = row.cells[columnIndex];
+        if (cell.textContent.toLowerCase().includes(query.toLowerCase())) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+async function getTableExcelFromChart(chartCanvas, nameChart) {
+    const chartData = {
+        type: chartCanvas.getAttribute('data-chart-type'),
+        labels: JSON.parse(chartCanvas.getAttribute('data-chart-labels')),
+        datasets: JSON.parse(chartCanvas.getAttribute('data-chart-config')),
+    };
+
+    let workbook = new ExcelJS.Workbook();
+    let worksheet = workbook.addWorksheet('Test');
+
+    const titleCell = worksheet.getCell(1, 1);
+    titleCell.value = `Data from Chart ${nameChart}`;
+    titleCell.font = {
+        size: 14,
+        bold: true
+    };
+    worksheet.mergeCells(1, 1, 1, chartData.labels.length);
+
+    let labels = chartData.labels.split(',');
+    let temp = [" "];
+    labels = temp.concat(labels);
+    labels.forEach((label, idx) => {
+        let cell = worksheet.getCell(3, idx + 1);
+        cell.value = label;
+        cell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: '5ed690' },
+        };
+        applyBorderStyle(cell);
+        cell.font = {
+            bold: true
+        };
+    });
+
+    chartData.datasets.forEach((dataset) => {
+        let rowIdx = chartData.datasets.indexOf(dataset) + 4;
+        let labelCell = worksheet.getCell(rowIdx, 1);
+        labelCell.value = dataset.label;
+        applyBorderStyle(labelCell);
+        dataset.data.forEach((data, colIdx) => {
+            let dataCell = worksheet.getCell(rowIdx, colIdx + 2);
+            dataCell.value = data;
+
+            applyBorderStyle(dataCell);
+        });
+    });
+
+    await exportExcelFile(workbook, nameChart);
+}
+
+async function exportExcelFile(workbook, nameChart) {
+    const buffer = await workbook.xlsx.writeBuffer();
+    saveAs(new Blob([buffer]), `${nameChart}.xlsx`);
+}
+function applyBorderStyle(cell) {
+    cell.border = {
+        top: { style: 'thin' },
+        left: { style: 'thin' },
+        bottom: { style: 'thin' },
+        right: { style: 'thin' }
+    };
+}
+
+async function getTableExcelFromTable(tableElem) {
+    const tableData = JSON.parse(tableElem.getAttribute('data-table'));
+    const tableName = tableData.tableName;
+    const tableRows = tableData.tableRows;
+
+    let workbook = new ExcelJS.Workbook();
+    let worksheet = workbook.addWorksheet('Test');
+
+    const titleCell = worksheet.getCell(1, 1);
+    titleCell.value = `Data from Table: ${tableName}`;
+    titleCell.font = {
+        size: 16,
+        bold: true
+    };
+    worksheet.mergeCells(1, 1, 1, Object.keys(tableRows[0]).length);
+
+    let columnKeys = Object.keys(tableRows[0]);
+
+    let headerRow = worksheet.addRow(columnKeys.map(key => key === '0' ? 'name' : key));
+    headerRow.font = { bold: true };
+    headerRow.eachCell((cell) => {
+        cell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: '5ed690' },
+        };
+        applyBorderStyle(cell);
+    });
+
+    tableRows.forEach(rowData => {
+        let dataRow = worksheet.addRow(columnKeys.map(columnName => rowData[columnName]));
+        dataRow.eachCell((cell) => {
+            applyBorderStyle(cell);
+            cell.font = {
+                bold: true
+            };
+        });
+    });
+
+    await exportExcelFile(workbook, tableName);
 }

@@ -1,0 +1,239 @@
+@extends('layouts.header')
+@push('styles')
+    <link href="{{ asset('css/loader.css')}}" rel="stylesheet" type="text/css">
+@endpush
+@push('scripts')
+    <script src="{{ asset('/js/builder.js') }}" defer></script>
+    <script src="{{ asset('/js/save-builder.js') }}" defer></script>
+@endpush
+@section('content')
+
+    <div id="notif"></div>
+    <div class="build-header">
+        <div class="sidebar">
+            <div class="sidebar-logo"></div>
+            <div class="sidebar-title">Dashboard Builder</div>
+        </div>
+        <div class="right-part-header">
+            <div class="header-width">
+                <span class="header-width-name">Width</span>
+                <span id="widthValue">
+                    540px
+                </span>
+                <div style="position:relative; width: 120px;">
+                    <div class="range-slider_line">
+                        <div id="slider_line" class="range-slider_line-fill"></div>
+                    </div>
+                    <input class="range-header" id="range-width" type="range" name=""
+                           onChange="rangeSlideWidth(this.value)" onmousemove="rangeSlideWidth(this.value)"
+                           value="540" min="0" max="1000">
+                </div>
+            </div>
+            <div class="header-scale header-width">
+                <span class="header-width-name">Scale</span>
+                <span id="scaleValue">540px</span>
+                <div style="position:relative; width: 120px;">
+                    <div class="range-slider_line">
+                        <div id="slider_line-scale" class="range-slider_line-fill"></div>
+                    </div>
+                    <input class="range-header" id="range-scale" type="range" name=""
+                           onChange="rangeSlideScale(this.value)" onmousemove="rangeSlideScale(this.value)"
+                           value="540" min="0" max="1000">
+                </div>
+            </div>
+            <div class="info-id-block">
+                <span class="info-id-block"></span>
+            </div>
+            @if( isset($tenants))
+            <div class="select-block" style="justify-content: start; flex-grow: 1; gap: 5px;">
+                <div class="select-title">Tenant: </div>
+                <select  class="field__select" name="width" id="tenant" style="width: 200px;">
+                    <option value="0" selected>Choose tenant</option>
+                    @foreach($tenants as $t)
+                        <option value="{{$t->tenant}}">{{$t->tenant}}</option>
+                    @endforeach
+                </select>
+            </div>
+            @endif
+            <div class="info-id">
+                <span class="info-id-parent-block"></span>
+                <span class="info-id-text"></span>
+            </div>
+            <div id="download-html">
+                <i class="fa fa-download" aria-hidden="true"></i>
+                Html
+            </div>
+
+            @if($builder)
+                <div class="update-btn-block" data-id="{{$builder->id}}">
+                    {{--                <div class="save-btn-header-screenshot">--}}
+                    {{--                    <div class="save-btn-img"></div>Screenshot--}}
+                    {{--                </div>--}}
+                    <div class="save-btn-header-save">
+                        {{--                    <div class="save-btn-builder"></div>Save--}}
+                        <div
+                             class="btn-open-modal update-btn-builder"><span>Update</span>
+                        </div>
+                    </div>
+                </div>
+            @else
+            <div class="save-btn-block">
+{{--                <div class="save-btn-header-screenshot">--}}
+{{--                    <div class="save-btn-img"></div>Screenshot--}}
+{{--                </div>--}}
+                <div class="save-btn-header-save" data-toggle="modal"
+                     data-target="#confirm-save-modal-block">
+{{--                    <div class="save-btn-builder"></div>Save--}}
+                    <div data-toggle="modal"
+                            data-target="#confirm-save-modal-block"
+                            class="btn-open-modal save-btn-builder"><span>Save</span></div>
+                </div>
+            </div>
+            @endif
+        </div>
+    </div>
+    <div class="build-main">
+        <div class="build-main-sidebar">
+            @include("components.settingsRow")
+            @include("components.settingsColumn")
+            @include("components.html")
+            @include("components.image")
+            @include("components.chart")
+            @include("components.text-editor")
+            @include("components.button")
+            @include("components.table")
+            @include("components.card")
+            <div class="structure-build build-border">
+                <h3 class="build-block-title">Structure</h3>
+                <div class="build-block">
+                    <div class="btn-build row-build" draggable="true">
+                        <div class="row-img build-img"></div>
+                        <span class="btn-build-text">Row</span>
+                    </div>
+                    <div class="btn-build column-build" draggable="true">
+                        <div class="column-img build-img"></div>
+                        <span class="btn-build-text">Column</span>
+                    </div>
+                </div>
+            </div>
+            <div class="structure-build build-border" id="elements-block" draggable="true">
+                <h3 class="build-block-title">Elements</h3>
+                <div class="build-block">
+                    <div class="btn-build html-build disabled-btn-build" draggable="true">
+                        <div class="html-img build-img"></div>
+                        <span class="btn-build-text">HTML</span>
+                    </div>
+                    <div class="btn-build chart-build disabled-btn-build" draggable="true">
+                        <div class="chart-img build-img"></div>
+                        <span class="btn-build-text">Chart</span>
+                    </div>
+                    <div class="btn-build text-build disabled-btn-build" draggable="true">
+                        <div class="text-img build-img"></div>
+                        <span class="btn-build-text">Text Editor</span>
+                    </div>
+                    <div class="btn-build button-build disabled-btn-build" draggable="true">
+                        <div class="button-img">Tr</div>
+                        <span class="btn-build-text">Button</span>
+                    </div>
+                    <div class="btn-build image-build disabled-btn-build" draggable="true">
+                        <div class="image-img build-img"></div>
+                        <span class="btn-build-text">Image</span>
+                    </div>
+                    <div class="btn-build table-build disabled-btn-build" draggable="true">
+                        <div class="table-img build-img"></div>
+                        <span class="btn-build-text">Table</span>
+                    </div>
+                    <div class="btn-build card-build disabled-btn-build" draggable="true">
+                        <div class="card-img build-img"></div>
+                        <span class="btn-build-text">Card</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @if($builder)
+        <div class="build-main-field" data-id="{{$builder->id}}">
+            <div class="box-builder loader-hidden">
+                <div class="loader-item"></div>
+            </div>
+            <div class="drop-wrapper">
+                {!! $builder->data !!}
+            </div>
+        </div>
+        @else
+        <div class="build-main-field">
+            <div class="box-builder loader-hidden">
+                <div class="loader-item"></div>
+            </div>
+            <div class="drop-wrapper">
+                   <div class="temp-title">
+                        <h2 class="img-drop">+</h2>
+                        Just drag and drop the elements
+                    </div>
+            </div>
+        </div>
+        @endif
+{{--                <div class="temp-title">--}}
+{{--                    <h2 class="img-drop">+</h2>--}}
+{{--                    Just drag and drop the elements--}}
+{{--                </div>--}}
+
+{{--                @include("components.temp3")--}}
+
+{{--                <div class="build-row1 block-drag ui-draggable ui-draggable-handle ui-draggable-disabled active-element" data-row="1" draggable="false" style="height: 100%;">--}}
+
+{{--                    <div class="isResizable active-element" style="height: max-content; width: 100%;">--}}
+{{--                        <div class="chart-container" index="3" style="position: relative;">--}}
+{{--                            <canvas id="myChart1691565692358" class="active-element" style="width: 712px; height: 286px; display: block; box-sizing: border-box;" width="802" height="322" data-chart-labels="&quot;Mon,Thu,Wed,Thu,Fri,Sat,Sun&quot;" data-chart-config="[{&quot;label&quot;:&quot;Chart 1&quot;,&quot;data&quot;:[0,11,67,45,34,12,23],&quot;type&quot;:&quot;line&quot;,&quot;backgroundColor&quot;:&quot;#300eef&quot;,&quot;borderColor&quot;:&quot;#3ea7c5&quot;},{&quot;label&quot;:&quot;Chart 2&quot;,&quot;data&quot;:[2,23,45,67,45,12,25],&quot;type&quot;:&quot;line&quot;,&quot;backgroundColor&quot;:&quot;#d18a35&quot;,&quot;borderColor&quot;:&quot;#b167d1&quot;},{&quot;label&quot;:&quot;Chart 3&quot;,&quot;data&quot;:[3,34,45,67,76,23,43],&quot;type&quot;:&quot;line&quot;,&quot;backgroundColor&quot;:&quot;#751a89&quot;,&quot;borderColor&quot;:&quot;#a3c256&quot;}]" data-chart-type="line"></canvas>--}}
+{{--                        </div></div>--}}
+
+
+{{--</div>--}}
+
+    </div>
+    <div id="confirm-save-modal-block" class="modal fade" tabindex="-1" role="dialog"
+         aria-labelledby="confirm-save-modal-label" aria-hidden="true" style="position:absolute;">
+        <div class="modal-dialog">
+            <div class="modal-content" style="position:relative;">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirm-save-modal-label">Save block:</h5>
+                    <button type="button" class="close fa fa-close" data-dismiss="modal" aria-hidden="true"></button>
+                </div>
+                <div class="modal-body">
+                    Save block
+                    <div class="select-block" style="margin-bottom: 10px;">
+                        <div class="select-title">Name builder</div>
+                        <input type="text" class="field__select name-builder" style="width: 60%" value="">
+                    </div>
+                    <div class="select-block">
+                        <div class="select-title">Choose company</div>
+                        <select  class="field__select" name="width" id="company-name" style="width: 60%">
+                            <option value="choose company">Choose Company</option>
+                            @foreach($companies as $company)
+                            <option value="{{$company->id}}">{{$company->name}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" data-dismiss="modal">Reject</button>
+                    <button type="submit" class="btn btn-primary save-btn-builder-form" data-dismiss="modal" disabled>Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@php
+    $json = [];
+@endphp
+
+@if($builder)
+    @php
+        $json = $builder->json;
+    @endphp
+@endif
+
+<script>
+    var builderJson = @json($json);
+</script>
+

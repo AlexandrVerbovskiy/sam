@@ -1,0 +1,198 @@
+.containers-text,
+.containers-button {
+    width: max-content;
+    max-width: 100%;
+    z-index: 2;
+    position: relative;
+    height: max-content;
+    margin: 6px 2px;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.containers-button {
+    margin: 7px 0;
+}
+
+.containers-text {
+    position: relative !important;
+}
+
+
+.containers-text-wrapper {
+    width: 100%;
+    position: relative;
+    margin: 3px !important;
+}
+
+.containers-text.active-element {
+    word-break: break-all;
+    /*font-size: 26px;*/
+    color: var(--color-white);
+}
+
+/*.containers-text {*/
+/*    top: 0 !important;*/
+/*}*/
+
+/**/
+
+.wrap-text {
+    width: 100%;
+    min-width: 200px;
+    background: var(--color-builder-background);
+    border-radius: 8px;
+    box-shadow: 0 5px 8px 0 rgba(0,0,0,.4);
+    padding: 17px;
+}
+
+.toolbar-text {
+    width: 100%;
+    margin: 0 auto 10px;
+}
+
+.toolbar-text button {
+    width: 30px;
+    height: 30px;
+    box-sizing: border-box;
+    padding: 0;
+    font-size: 20px;
+    color: #fffbfb;
+    cursor: pointer;
+    outline: none;
+    background-color: var(--color-builderTextEditorBtn);
+    border: 1px solid #404349;
+    border-radius: 5px;
+}
+
+.toolbar-text button:hover {
+    border: 1px solid #a6a6a6;
+    color: #777;
+}
+
+#bold,
+#italic,
+#underline {
+    font-size: 18px;
+}
+
+#underline,
+#align-right {
+    margin-right: 17px;
+}
+
+#align-left {
+    margin-left: 17px;
+}
+
+/*.toolbar-text select {*/
+/*    font-size: 15px;*/
+/*    font-weight: bold;*/
+/*    background: #6d6d6d;*/
+/*    border: 1px solid #a6a6a6;*/
+/*    border-radius: 3px;*/
+/*    margin: 0;*/
+/*    outline: none;*/
+/*    cursor: pointer;*/
+/*    color: #a6a6a6;*/
+/*}*/
+/*.toolbar-text select option {*/
+/*    border: 1px solid #a6a6a6;*/
+/*    color: #a6a6a6;*/
+/*    background: #6d6d6d;*/
+/*}*/
+
+/*.toolbar-text select > option {*/
+/*    font-size: 15px;*/
+/*    background: #fafafa;*/
+/*}*/
+
+#fonts {
+    width: 155px;
+}
+
+.sp-replacer {
+    background: var(--color-builder-background);
+    border-radius: 3px;
+    border-color: #595959;
+    padding: 7px 10px;
+}
+
+.sp-replacer:hover {
+    border-color: #a6a6a6;
+    color: inherit;
+}
+
+.sp-preview {
+    width: 30px;
+    height: 20px;
+    border: none;
+}
+
+.sp-preview-inner,
+.sp-alpha-inner,
+.sp-thumb-inner {
+    border-radius: 3px;
+}
+
+.sp-dd {
+    color: #fff;
+}
+
+.sp-alpha, .sp-preview, .sp-thumb-el {
+    position: relative;
+    background-image: none !important;
+}
+
+.editor {
+    position: relative;
+    width: 100%;
+    height: 30vh;
+    margin: 0 auto;
+    padding: 20px;
+    background: #ffffff;
+    border-radius: 3px;
+    box-shadow: inset 0 0 8px 1px rgba(0,0,0,.2);
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: scroll;
+    word-break: break-all;
+    outline: none;
+}
+
+.font-size-input-btn,
+.text-btn-input {
+    border: 1px solid #404349;
+    padding: 6px;
+    border-radius: 5px;
+    position: relative;
+    width: 156px;
+    background-color: transparent;
+    color: #fff;
+}
+
+.button-btn {
+    line-height: 1;
+}
+
+#urlInput {
+    border: 1px solid #404349;
+    background-color: transparent;
+    color: #fff;
+}
+
+#insertLink {
+    width: max-content;
+    padding: 2px 10px 4px 10px;
+    line-height: 1;
+}
+
+.editor a,
+.containers-text a {
+    text-decoration: none;
+}
+
+.editor a:hover,
+.containers-text a:hover {
+    text-decoration: none;
+}

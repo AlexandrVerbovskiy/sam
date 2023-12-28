@@ -1,0 +1,421 @@
+.main-sidebar {
+    z-index: 20000 !important;
+}
+
+.user-big-text,
+.user-small-text {
+    position: static;
+}
+
+.user-title-wrapper {
+    text-align: center;
+}
+
+.card-user-status span {
+    width: 72px;
+    text-align: center;
+    position: absolute;
+    right: 15px;
+    top: 15px;
+}
+
+.cards-users-block {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 38px;
+    max-width: 998px;
+    position: relative;
+    margin: 0 auto;
+    z-index: 1000;
+    height: 580px;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    margin-top: 40px;
+}
+
+.cards-users-block::-webkit-scrollbar-track
+{
+    -webkit-box-shadow: inset 0 0 2px rgba(0,0,0,0.3);
+    background-color: var(--color-cancelBtn);
+    border-radius: 40px;
+}
+
+.cards-users-block::-webkit-scrollbar
+{
+    width: 3px;
+    background-color: var(--color-white);
+    border-radius: 40px;
+}
+
+.cards-users-block::-webkit-scrollbar-thumb
+{
+    background-color: var(--color-blockCard);
+    border-radius: 40px;
+}
+
+.card-user {
+    background-color: var(--color-blockCard);
+    border-radius: 10px;
+    width: 295px;
+    height: 267px;
+    transform: scale(0);
+    animation: moveBlock 0.6s ease forwards;
+    animation-delay: 1.6s;
+}
+
+.card-user-ava {
+    width: 56px;
+    height: 56px;
+    background-image: url("/dist/img/avatar5.png");
+    border-radius: 29.5px;
+    background-repeat: no-repeat;
+    background-size: cover;
+    margin-top: 29px;
+}
+
+.card-user-name {
+    margin-top: 12px;
+    font-style: normal;
+    font-weight: 800;
+    font-size: 17px;
+    line-height: 21px;
+    letter-spacing: 0.09em;
+    color: var(--color-white);
+}
+
+.card-user-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    color: var(--color-white);
+}
+
+.card-user-btn-wrapper {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 32px;
+}
+
+.card-user-btn-wrapper a,
+.card-user-btn-wrapper button {
+    padding: 2px 10px;
+    width: 93px;
+}
+
+.btn-plus-img-wrapper {
+    background-color: var(--color-plusBtn);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    margin: auto;
+}
+
+.add-user {
+    position: absolute;
+    right: 25px;
+    top: 1px;
+    padding: 15px !important;
+    transform: scale(0);
+    animation: moveBlock .6s ease forwards;
+    animation-delay: 2s;
+}
+
+.add-user-text-link {
+    color: var(--color-white);
+    font-style: normal;
+    font-weight: 800;
+    font-size: 17px;
+    line-height: 21px;
+    letter-spacing: 0.09em;
+}
+
+
+.btn-plus-img {
+    width: 30px;
+    height: 60px;
+    background-image: url("/dist/img/plus.png");
+    margin: auto;
+    background-size: contain;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+
+
+.add-user-form-block {
+    background: var(--color-blockCardTransparent);
+    border-radius: 10px;
+    padding: 30px 50px;
+    position: relative;
+    z-index: 10000;
+}
+
+.add-user-form-block form input {
+    border: 1px solid var(--color-borderInput) !important;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 17px;
+    line-height: 2;
+    letter-spacing: 0.09em;
+    padding: 4px 14px;
+    height: max-content !important;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active{
+    -webkit-box-shadow: 0 0 0 30px var(--color-autofil) inset !important;
+}
+
+.title-form {
+    text-align: center;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 50px !important;
+    line-height: 62px;
+    color: var(--color-white);
+    /*clip-path: polygon(100% 0, 140% 0, 0 0, 0 0);*/
+    /*transform: translateY(2rem);*/
+    /*animation: titleAnimation 0.5s ease-in-out;*/
+    /*animation-fill-mode: forwards;*/
+    /*animation-delay: 1.2s;*/
+}
+
+.user-add-form-btn {
+    display: block !important;
+    margin: 30px auto 10px;
+    border-radius: 10px;
+    width: 40%;
+    font-size: 19px;
+    line-height: 2;
+    letter-spacing: 0.09em;
+    padding: 0;
+}
+
+select::-webkit-scrollbar-track
+{
+    -webkit-box-shadow: inset 0 0 2px rgba(0,0,0,0.3);
+    background-color: var(--color-cancelBtn);
+    border-radius: 40px;
+}
+
+select::-webkit-scrollbar
+{
+    width: 3px;
+    background-color: var(--color-white);
+    border-radius: 40px;
+}
+
+select::-webkit-scrollbar-thumb
+{
+    background-color: var(--color-blockCard);
+    border-radius: 40px;
+}
+
+.user-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.userInfo {
+    position: relative;
+    z-index: 200;
+    margin-top: 25px;
+}
+
+.companyInfo {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: var(--color-white);
+}
+
+.companyInfo h2 {
+    text-align: center;
+    position: relative;
+    z-index: 120;
+    margin-top: 35px;
+}
+
+.card-user-cabinet {
+    transform: scale(1) !important;
+    animation: none !important;
+    animation-delay: 0s !important;
+}
+
+.card-request-user {
+    width: 410px !important;
+    height: 365px !important;
+}
+
+/*page request*/
+
+.user-request-title {
+    font-family: 'Montserrat', sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 51px;
+    line-height: 62px;
+    color: var(--color-white);
+    position: relative;
+    z-index: 900;
+    text-align: center;
+}
+
+.user-request-subtitle {
+    color: var(--color-white);
+    font-size: 30px;
+    position: relative;
+    z-index: 900;
+    line-height: 2;
+    letter-spacing: 0.09em;
+}
+
+.card-request-name {
+    font-family: 'Montserrat', sans-serif;
+    font-style: normal;
+    font-weight: 800;
+    font-size: 35px;
+    letter-spacing: 0.09em;
+    color: var(--color-white) !important;
+    margin-top: 45px;
+    overflow-wrap: break-word !important;
+    text-align: center;
+    width: 100%;
+    padding: 0px 15px;
+    line-height: 1;
+}
+
+.card-request-user-portfolio {
+    margin-top: 12px;
+}
+.card-request-user-portfolio a {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 25px !important;
+    line-height: 30px;
+    letter-spacing: 0.09em;
+    color: var(--color-white) !important;
+    padding-left: 10%;
+    text-decoration: none;
+}
+.card-request-user-portfolio span {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 25px !important;
+    line-height: 30px;
+}
+
+.card-request-approve {
+    background-color: #67FF64;
+    border-radius: 10px;
+    font-family: 'Montserrat',sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 47px;
+    letter-spacing: 0.01em;
+    color: var(--color-blockCard);
+    width: 55% !important;
+    padding: 11px 25px !important;
+    transition: all 0.3s ease;
+}
+
+.card-request-approve:hover {
+    color: #67FF64;
+    border: 1px solid #67FF64;
+    background-color: transparent;
+}
+
+.card-request-cancel {
+    background-color: transparent;
+    border: 1px solid #FE5160;
+    border-radius: 10px;
+    font-family: 'Montserrat',sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 47px;
+    letter-spacing: 0.01em;
+    color: #FE5160;
+    width: 55% !important;
+    padding: 11px 35px !important;
+    transition: all 0.3s ease;
+}
+
+.card-request-cancel:hover {
+    background-color: #FE5160;
+    color: var(--color-blocCard);
+}
+
+@media screen and (max-width: 530px) {
+    .user-request-title {
+        font-size: 30px;
+        width: 100%;
+        line-height: 1.5;
+    }
+
+    .user-request-subtitle {
+        font-size: 25px;
+    }
+
+    .card-request-name {
+        font-size: 30px;
+        margin-top: 25px;
+        margin-bottom: 0;
+    }
+
+    .card-request-approve {
+        font-size: 28px;
+        padding: 2px 25px !important;
+    }
+
+    .card-request-cancel {
+        font-size: 28px;
+        padding: 2px 35px !important;
+    }
+
+    .card-request-user {
+        width: 360px !important;
+        height: 290px !important;
+    }
+
+    .card-request-user-portfolio a {
+        font-size: 20px !important;
+    }
+}
+
+@media screen and (max-width: 410px) {
+    .card-request-name {
+        font-size: 25px;
+    }
+
+    .card-request-user-portfolio a {
+        font-size: 17px !important;
+
+    }
+
+    .card-user-btn-wrapper {
+        margin-top: 25px;
+    }
+
+    .card-request-user {
+        width: 300px !important;
+        height: 275px !important;
+    }
+
+    .card-request-approve {
+        font-size: 21px;
+    }
+
+    .card-request-cancel {
+        font-size: 21px;
+    }
+}

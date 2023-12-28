@@ -1,10 +1,18 @@
 @extends('layouts.header')
+@push('styles')
+    <link href="{{ asset('css/loader.css')}}" rel="stylesheet" type="text/css">
+@endpush
+@push('scripts')
+    <script src="{{ asset('/js/builder.js') }}" defer></script>
+    <script src="{{ asset('/js/save-builder.js') }}" defer></script>
+@endpush
 @section('content')
+
     <div id="notif"></div>
     <div class="build-header">
         <div class="sidebar">
             <div class="sidebar-logo"></div>
-            <div class="sidebar-title">Insane Block Builder</div>
+            <div class="sidebar-title">Dashboard Builder</div>
         </div>
         <div class="right-part-header">
             <div class="header-width">
@@ -33,8 +41,26 @@
                            value="540" min="0" max="1000">
                 </div>
             </div>
+            <div class="info-id-block">
+                <span class="info-id-block"></span>
+            </div>
+            @if( isset($tenants))
+            <div class="select-block" style="justify-content: start; flex-grow: 1; gap: 5px;">
+                <div class="select-title">Tenant: </div>
+                <select  class="field__select" name="width" id="tenant" style="width: 200px;">
+                    <option value="0" selected>Choose tenant</option>
+                    @foreach($tenants as $t)
+                        <option value="{{$t->tenant}}">{{$t->tenant}}</option>
+                    @endforeach
+                </select>
+            </div>
+            @endif
+            <div class="info-id">
+                <span class="info-id-parent-block"></span>
+                <span class="info-id-text"></span>
+            </div>
             <div id="download-html">
-                <i class="fa fa-download" style="color:#4461f2" aria-hidden="true"></i>
+                <i class="fa fa-download" aria-hidden="true"></i>
                 Html
             </div>
 
@@ -90,50 +116,62 @@
                     </div>
                 </div>
             </div>
-            <div class="structure-build build-border" id="elements-block">
+            <div class="structure-build build-border" id="elements-block" draggable="true">
                 <h3 class="build-block-title">Elements</h3>
                 <div class="build-block">
-                    <div class="btn-build html-build disabled-btn-build">
+                    <div class="btn-build html-build disabled-btn-build" draggable="true">
                         <div class="html-img build-img"></div>
                         <span class="btn-build-text">HTML</span>
                     </div>
-                    <div class="btn-build chart-build disabled-btn-build">
+                    <div class="btn-build chart-build disabled-btn-build" draggable="true">
                         <div class="chart-img build-img"></div>
                         <span class="btn-build-text">Chart</span>
                     </div>
-                    <div class="btn-build text-build disabled-btn-build">
+                    <div class="btn-build text-build disabled-btn-build" draggable="true">
                         <div class="text-img build-img"></div>
                         <span class="btn-build-text">Text Editor</span>
                     </div>
-                    <div class="btn-build button-build disabled-btn-build">
+                    <div class="btn-build button-build disabled-btn-build" draggable="true">
                         <div class="button-img">Tr</div>
                         <span class="btn-build-text">Button</span>
                     </div>
-                    <div class="btn-build image-build disabled-btn-build">
+                    <div class="btn-build image-build disabled-btn-build" draggable="true">
                         <div class="image-img build-img"></div>
                         <span class="btn-build-text">Image</span>
                     </div>
-                    <div class="btn-build table-build disabled-btn-build">
+                    <div class="btn-build table-build disabled-btn-build" draggable="true">
                         <div class="table-img build-img"></div>
                         <span class="btn-build-text">Table</span>
                     </div>
-                    <div class="btn-build card-build disabled-btn-build">
+                    <div class="btn-build card-build disabled-btn-build" draggable="true">
                         <div class="card-img build-img"></div>
                         <span class="btn-build-text">Card</span>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="build-main-field">
+        @if($builder)
+        <div class="build-main-field" data-id="{{$builder->id}}">
+            <div class="box-builder loader-hidden">
+                <div class="loader-item"></div>
+            </div>
             <div class="drop-wrapper">
-                @if($builder)
-                    {!! $builder->data !!}
-                @else
-                    <div class="temp-title">
+                {!! $builder->data !!}
+            </div>
+        </div>
+        @else
+        <div class="build-main-field">
+            <div class="box-builder loader-hidden">
+                <div class="loader-item"></div>
+            </div>
+            <div class="drop-wrapper">
+                   <div class="temp-title">
                         <h2 class="img-drop">+</h2>
                         Just drag and drop the elements
                     </div>
-                @endif
+            </div>
+        </div>
+        @endif
 {{--                <div class="temp-title">--}}
 {{--                    <h2 class="img-drop">+</h2>--}}
 {{--                    Just drag and drop the elements--}}
@@ -150,8 +188,7 @@
 
 
 {{--</div>--}}
-            </div>
-        </div>
+
     </div>
     <div id="confirm-save-modal-block" class="modal fade" tabindex="-1" role="dialog"
          aria-labelledby="confirm-save-modal-label" aria-hidden="true" style="position:absolute;">
@@ -185,3 +222,18 @@
         </div>
     </div>
 @endsection
+
+@php
+    $json = [];
+@endphp
+
+@if($builder)
+    @php
+        $json = $builder->json;
+    @endphp
+@endif
+
+<script>
+    var builderJson = @json($json);
+</script>
+

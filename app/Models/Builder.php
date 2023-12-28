@@ -26,6 +26,47 @@ class Builder extends Model
         return $this->belongsTo(Company::class);
     }
 
+    public function elements()
+    {
+        return $this->hasMany(Element::class);
+    }
+
+    public function setJson($builder, $tenant = null)
+    {
+        $data = [
+            "dataCharts" => [],
+            "dataTables" => [],
+            "textEditor" => [],
+            "cards" => [],
+            "images" => [],
+        ];
+        $elements = $builder->elements;
+        $elements = $elements->where("tenant", $tenant);
+        foreach ($elements as $element) {
+            switch ($element->type) {
+                case "chart":
+                    $data["dataCharts"][] = json_decode($element->data);
+                    break;
+                case "table":
+                    $data["dataTables"][] = json_decode($element->data);
+                    break;
+                case "text-editor":
+                    $data["textEditor"][] = json_decode($element->data);
+                    break;
+                case "card":
+                    $data["cards"][] = json_decode($element->data);
+                    break;
+                case "image":
+                    $data["images"][] = json_decode($element->data);
+                    break;
+                default:
+                    break;
+            }
+        }
+        $builder->json = $data;
+        return $builder;
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -33,7 +74,17 @@ class Builder extends Model
 
     public function getUserBuilders($id)
     {
-        return $this->with(["user", "company"])->where("user_id", $id)->get();
+        $builders = $this
+            ->with(["user", "company", "elements"])
+            ->where("user_id", $id)
+            ->orWhereHas("company", function ($query) use ($id) {
+                $query->whereJsonContains("company_users", (string)$id);
+            })
+            ->paginate(10);
+        foreach ($builders as $builder) {
+            $builder = $this->setJson($builder);
+        }
+        return $builders;
     }
 
     public function createBuilder($request, $id)
@@ -41,7 +92,7 @@ class Builder extends Model
         $randomName = $request->input("name") . "_" . Str::random(10) . time() . ".zip";
         $file = $request->file('zip');
         $path = $file->storeAs('builders_zip', $randomName, 'public');
-        $this->create([
+        return $this->create([
             "name" => $request->input("name"),
             "data" => $request->input("data"),
             "company_id" => $request->input("company_id"),
@@ -58,7 +109,7 @@ class Builder extends Model
         if ($builder->zip)
             Storage::disk('public')->delete($builder->zip);
         $path = $file->storeAs('builders_zip', $builder->zip ? str_replace("builders_zip/", "", $builder->zip) : Str::random(10) . time() . ".zip", 'public');
-        $builder->update([
+        return $builder->update([
             "data" => $request->input("data"),
             "preview" => $request->input("preview"),
             "zip" => $path
@@ -67,11 +118,25 @@ class Builder extends Model
 
     public function deleteBuilder($id)
     {
+        Element::where("builder_id", $id)->delete();
         $this->where("id", $id)->delete();
     }
 
-    public function getBuilder($id)
+    public function getBuilder($id, $tenant = null)
     {
-        return $this->with(["user", "company"])->where("id", $id)->first();
+        $builder = $this->with(["user", "company", 'elements' => function ($query) use ($tenant) {
+            if ($tenant) {
+                $query->where('tenant', $tenant);
+            }
+        }])->where("id", $id)->first();
+        if ($builder) {
+            $builder = $this->setJson($builder, $tenant);
+        }
+        return $builder;
+    }
+
+    public function getTenantsByBuilder($id)
+    {
+        return Element::select("tenant")->where("builder_id", $id)->where("tenant", '!=', null)->groupBy("tenant")->get();
     }
 }

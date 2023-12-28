@@ -45,13 +45,20 @@
         </div>
         <div id="tab-card-style" class="tab-content-card">
                         <div class="select-block" style="align-items: center">
-                            <div class="select-title">Background color link </div>
+                            <div class="select-title">Background color-1 link </div>
                                 <div class="btn-style-item-elem edit-btn-style" style="padding: 0px 5px; border-top-right-radius: 5px;
                 border-bottom-right-radius: 5px;">
-                                    <input id="shape-color-overlay" type="color" value="#4461F2">
+                                    <input id="shape-color-overlay1" type="color" value="#4461F2">
                                 </div>
 
                         </div>
+            <div class="select-block" style="align-items: center">
+            <div class="select-title">Background color-2 link</div>
+            <div class="btn-style-item-elem edit-btn-style" style="padding: 0px 5px; border-top-right-radius: 5px;
+              border-bottom-right-radius: 5px;">
+                <input id="shape-color-overlay2" type="color" value="#313131">
+            </div>
+            </div>
             <div class="select-block">
                 <div class="select-title">Width</div>
                 <input type="text" class="field__select width-card" value="170px">

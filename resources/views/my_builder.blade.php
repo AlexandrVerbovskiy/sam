@@ -23,6 +23,9 @@
         <thead>
         <tr>
             <th>
+                {{__("Board ID")}}
+            </th>
+            <th>
                 {{__("Preview")}}
             </th>
             <th>
@@ -72,7 +75,11 @@
                     </div>
                 </div>
             </div>
+
             <tr>
+            <td data-label="Board ID" class="align-middle">
+                {{$builder->id}}
+            </td>
                 <td data-label="Name" class="align-middle">
                    <div class="preview-img-block">
                       <div class="close-preview"><i class="fa fa-close"></i></div>
@@ -94,7 +101,9 @@
                 </td>
 
                 <td data-label="Copy Design" class="align-middle">
-                    <button type="submit" class="btn btn-copy" data-design="{{$builder->data}}" type="button">{{__("Copy Design")}}</button>
+                    <button class="btn btn-copy"
+                            data-obj="{{json_encode($builder->json)}}" data-design="{{$builder->data}}"
+                            type="button">{{__("Copy Design")}}</button>
                 </td>
                 <td data-label="Download" class="align-middle">
                     <a
@@ -118,6 +127,10 @@
             </tr>
         @endforeach
     </table>
+
 </div>
 <div id="notif"></div>
+<div class=" d-flex justify-content-center" id="pagination">
+    {{ $builders->links("pagination::bootstrap-4") }}
+</div>
 @endsection

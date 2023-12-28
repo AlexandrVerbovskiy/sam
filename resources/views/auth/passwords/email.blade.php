@@ -3,9 +3,17 @@
 @section('content')
     <div class="container">
         @if (session('status'))
-            <div class="alert alert-success" role="alert">
-                {{ session('status') }}
+            <div class="notif-email">
+                <div class="alert-success" role="alert">
+                    <i class="fa-solid fa-xmark close-notif-email"></i>
+                    {{--                            {{ session('status') }}--}}
+                    We have sent you an email containing instructions to reset your password.
+                    Please check your inbox and follow the provided steps to create a new password.
+                    If you don't see the email, please check your spam folder.
+                    <span class="text-center">Thank you!</span>
+                </div>
             </div>
+
         @endif
         <div class="big_text">Welcome back!</div>
         <div class="small_text">Need help? Contact our support team.</div>
@@ -42,6 +50,7 @@
                             </button>
                         </div>
                     </div>
+
                 </form>
             </div>
         </div>

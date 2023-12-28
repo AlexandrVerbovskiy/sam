@@ -107,6 +107,17 @@ class Company extends Model
         return $f->union($s)->get();
     }
 
+    public function checkUserInCompany($id, $userId)
+    {
+        $company = $this->where("id", $id)->first();
+        $companyUsers = array_map('intval', (array)json_decode($company->company_users));
+        $check = in_array($userId, $companyUsers);
+        if (!$check){
+            $check = $company->company_admin == $userId;
+        }
+        return $check;
+    }
+
     public function addUserToCompany($userId, $companyId)
     {
         $company = $this->where("id", $companyId)->first();

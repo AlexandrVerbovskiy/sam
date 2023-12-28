@@ -24,6 +24,17 @@
                 <span class="error-table-csv"></span>
                 <div class="output-table"></div>
             </div>
+            <div class="select-block">
+                <div class="select-title">Per page:</div>
+                <select class="field__select" name="per-page-table" id="per-page-table">
+                    <option value="5" selected>5</option>
+                    <option value="10">10</option>
+                    <option value="15">15</option>
+                    <option value="20">20</option>
+                    <option value="25">25</option>
+                    <option value="30">30</option>
+                </select>
+            </div>
             <div class="select-block" style="align-items: center">
                 <div class="select-title">Table Colums</div>
                 <div class="btn-style-item global-color-wrapper" style="display: flex;justify-content: space-between;margin-top: 10px;">

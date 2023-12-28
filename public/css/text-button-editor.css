@@ -7,17 +7,33 @@
     height: max-content;
     margin: 6px 2px;
     padding-left: 10px;
+    padding-right: 10px;
 }
 
 .containers-button {
     margin: 7px 0;
 }
 
+.containers-text {
+    position: relative !important;
+}
+
+
+.containers-text-wrapper {
+    width: 100%;
+    position: relative;
+    margin: 3px !important;
+}
+
 .containers-text.active-element {
     word-break: break-all;
     /*font-size: 26px;*/
-    color: #fff;
+    color: var(--color-white);
 }
+
+/*.containers-text {*/
+/*    top: 0 !important;*/
+/*}*/
 
 /**/
 

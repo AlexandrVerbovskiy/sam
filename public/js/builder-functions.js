@@ -1,43 +1,6 @@
-// $(".ui-draggable-handle").draggable({
-//     containment: ".block-drag",
-// });
-
-// $(window).on("resize", function() {
-//     if($('.imageWrapper').length > 0){
-//         updateImageWrapperPosition();
-//        // updateChildElementSize($(".imageWrapper"))
-//     }
-//
-//     if($('.containers-text').length > 0) {
-//         updateContainersTextPosition($(".containers-text"));
-//       //  updateChildElementSize($(".containers-text"));
-//       //  updateElementPositionInPercentage($(".containers-text"));
-//     }
-//     if($('.containers-button').length > 0) {
-//         updateContainersTextPosition($(".containers-button"));
-//        // updateChildElementSize($(".containers-button"));
-//       //  updateElementPositionInPercentage($(".containers-button"));
-//     }
-//
-//     if($('.html-block-content').length > 0) {
-//         updateContainersTextPosition($(".html-block-content"));
-//        // updateChildElementSize($(".html-block-content"));
-//        // updateElementPositionInPercentage($(".html-block-content"));
-//     }
-//
-//     if($('.isREsizable').length > 0) {
-//         updateChildElementSize($(".isREsizable"))
-//        // updateElementPositionInPercentage($(".isREsizable"));
-//     }
-// });
-
-// if($('.imageWrapper').length > 0){
-//     updateImageWrapperPosition();
+// if ($('.containers-text').length > 0) {
+//     updateContainersTextPosition($(".containers-text"))
 // }
-
-if ($('.containers-text').length > 0) {
-    updateContainersTextPosition($(".containers-text"))
-}
 if ($('.containers-button').length > 0) {
     updateContainersTextPosition($(".containers-button"));
 }
@@ -109,7 +72,6 @@ function getOpenTabs(tabsNav, tabContent) {
 
 
 function rangeSlideWidth(value) {
-    console.log(value, +value / 10);
     $('#widthValue').text(`${value}px`);
     document.getElementById('slider_line').style.width = +(value - 8) / 10 + '%';
 }
@@ -128,10 +90,9 @@ function removeActiveClass(className) {
 
 function dropRow() {
     if (dragRow === true) {
-        // if (rowCount === 5) {
-        //     return false;
-        // }
-        console.log('APPEND ROW', dragRow);
+        // console.log('APPEND ROW', dragRow);
+        $('#settings-row').show();
+        $('#settings-column').hide();
         let rows = `<div class="build-row1 block-drag" data-row=${rowCount}>
                     <span class="temp-span"> Row ${rowCount}</span>
                 </div>`;
@@ -156,12 +117,13 @@ function dropRow() {
 
         rowCount++;
         dragRow = false;
+
     }
 }
 
 function dropColumn() {
     if (dragColumn == true) {
-        console.log('APPEND Column', columnCount);
+      //  console.log('APPEND Column', columnCount);
         if ($('.build-column').length) {
             removeActiveClass('.build-column2')
             removeActiveClass('.build-column1')
@@ -257,15 +219,17 @@ function hexToRgb(hex) {
 
 function rgbToHex(rgb) {
     // Разбиваем строку на значения R, G и B
-    var values = rgb.substring(rgb.indexOf('(') + 1, rgb.indexOf(')')).split(',');
-    var r = parseInt(values[0].trim());
-    var g = parseInt(values[1].trim());
-    var b = parseInt(values[2].trim());
+    if(rgb) {
+        var values = rgb.substring(rgb.indexOf('(') + 1, rgb.indexOf(')')).split(',');
+        var r = parseInt(values[0].trim());
+        var g = parseInt(values[1].trim());
+        var b = parseInt(values[2].trim());
 
-    // Конвертируем значения R, G и B в шестнадцатеричный формат
-    var hexValue = "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+        // Конвертируем значения R, G и B в шестнадцатеричный формат
+        var hexValue = "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
 
-    return hexValue;
+        return hexValue;
+    }
 }
 
 function getNumbersOfMarginOrPadding(paddingString, styleCss, block) {
@@ -426,12 +390,30 @@ function backgroundImagePosition(classBlock, classElem) {
 }
 
 function colorOverlay(classBlock, classElem) {
-    $(`${classBlock} #shape-color-overlay`).on('change', function () {
+    $(`${classBlock} #shape-color-overlay`).on('change', function (e) {
+        e.preventDefault();
         var opacity = 1;
         var colorHex = $(this).val();
         var colorRGB = hexToRgb(colorHex);
         var colorRGBA = `rgba(${colorRGB.r}, ${colorRGB.g}, ${colorRGB.b}, ${opacity})`;
         var gradientValue = `linear-gradient(to bottom, ${colorRGBA}, rgb(49, 49, 49))`;
+        $(`${classElem}`).attr('style', `background-image: ${gradientValue}`);
+    });
+}
+
+function colorOverlayCard(classBlock, classElem) {
+    $(`${classBlock} #shape-color-overlay1, ${classBlock} #shape-color-overlay2`).on('change', function (e) {
+        e.preventDefault();
+        var opacity = 1;
+        var shapeColorHex = $(`${classBlock} #shape-color-overlay1`).val();
+        var shapeColorRGB = hexToRgb(shapeColorHex);
+        var shapeColorRGBA = `rgba(${shapeColorRGB.r}, ${shapeColorRGB.g}, ${shapeColorRGB.b}, ${opacity})`;
+
+        var textColorHex = $(`${classBlock} #shape-color-overlay2`).val();
+        var textColorRGB = hexToRgb(textColorHex);
+        var textColorRGBA = `rgba(${textColorRGB.r}, ${textColorRGB.g}, ${textColorRGB.b}, ${opacity})`;
+
+        var gradientValue = `linear-gradient(to bottom, ${shapeColorRGBA}, ${textColorRGBA})`;
         $(`${classElem}`).attr('style', `background-image: ${gradientValue}`);
     });
 }
@@ -489,7 +471,7 @@ function borderDown(classBlock, classElem) {
 function borderColor(classBlock, classElem) {
     $(`${classBlock} #shape-color-border`).on('change', function () {
         colorBorder = $(this).val();
-        console.log(colorBorder)
+      //  console.log(colorBorder)
         $(`${classElem}`).css("border-color", colorBorder)
     });
 }
@@ -498,7 +480,7 @@ function borderColor(classBlock, classElem) {
 function colorText(classBlock, classElem) {
     $(`${classBlock}`).on('change', function () {
         colorText = $(this).val();
-        console.log(colorText)
+      //  console.log(colorText)
         $(`${classElem}`).css("color", colorText)
     });
 }
@@ -510,33 +492,6 @@ function objectFitImg(classBlock, classElem) {
         $(`${classElem}.active-element`).find('img').css('object-fit', `${position}`);
     });
 }
-
-// function updateBorderColor(styleString) {
-//
-//     var parts = styleString.split(" ");
-//
-//     var colorPart = parts[parts.length - 1];
-//
-//     var rgbValues = colorPart.match(/\d+/g);
-//
-//     var newColor = "rgb(" + rgbValues.join(", ") + ")";
-//
-//     $("#shape-color-border").val(newColor);
-// }
-//
-
-// var widthImgSize = 80;
-// var heightImgSize = 80;
-
-// function widthImgUp(classBlock, classElem) {
-//     $(document).on('mousedown click', `${classBlock} .width-up`, function () {
-//         console.log('titittu')
-//         $(`${classBlock} .width-img-result`).text(`${widthImgSize}`);
-//         $(`${classElem}.active-element`).css("width", `${widthImgSize}px`)
-//         widthImgSize+=5;
-//     })
-// }
-
 
 var borderTextRadiusCount = 1;
 
@@ -656,7 +611,7 @@ function textLeftUp(classBlock, classElem) {
         $(`${classBlock} .left-texteditor-result`).text(`${textLeftCount}%`);
         $(`${classElem}.active-element`).css("left", `${textLeftCount}%`);
         let wElem = Math.ceil(parseInt($('.containers-text.active-element').css('width')) / parseInt($('.containers-text.active-element').parent().css('width')) * 100);
-        console.log(wElem)
+       // console.log(wElem)
         if (textLeftCount >= (100 - wElem)) {
             textLeftCount = (100 - wElem);
         } else {
@@ -709,12 +664,12 @@ function textTopUp(classBlock, classElem) {
     });
 
     function increaseBorderUp() {
-        $('#text-center').prop('checked', false);
-        $(`.containers-text.active-element`).css("margin", `0`);
+       // $('#text-center').prop('checked', false);
+        // $(`.containers-text.active-element`).css("margin", `0`);
         $(`${classBlock} .top-texteditor-result`).text(`${textTopCount}%`);
         $(`${classElem}.active-element`).css("top", `${textTopCount}%`);
         let hElem = Math.ceil(parseInt($('.containers-text.active-element').css('height')) / parseInt($('.containers-text.active-element').parent().css('height')) * 100);
-        console.log(hElem)
+    //    console.log(hElem)
         if (textTopCount >= (100 - hElem)) {
             textTopCount = 100 - hElem
         }
@@ -737,8 +692,8 @@ function textTopDown(classBlock, classElem) {
     });
 
     function increaseBorderDown() {
-        $('#text-center').prop('checked', false);
-        $(`.containers-text.active-element`).css("margin", `0`);
+      //  $('#text-center').prop('checked', false);
+        // $(`.containers-text.active-element`).css("margin", `0`);
         if (textTopCount <= 1) {
             textTopCount = 1;
         }
@@ -752,14 +707,15 @@ function textTopDown(classBlock, classElem) {
 $('#text-center').click(function () {
     if ($(this).is(':checked')) {
         $(this).prop('checked', true);
-        $(`.containers-text.active-element`).css("margin", `5px auto`);
+        $(`.containers-text.active-element`).css("margin-left", `auto`);
+        $(`.containers-text.active-element`).css("margin-right", `auto`);
         $(`.containers-text.active-element`).css("left", `0`);
         $(`#settings-text .left-texteditor-result`).text(`0%`);
         // $(`#settings-text .top-texteditor-result`).text(`0%`);
-        textTopCount = 0;
+       // textTopCount = 0;
         //  textLeftCount = 0;
     } else {
-        $(`.containers-text.active-element`).css("margin", `0`);
+         $(`.containers-text.active-element`).css("margin", `0`);
         $(this).prop('checked', false);
     }
 });
@@ -856,7 +812,7 @@ function buttonLeftUp(classBlock, classElem) {
         $(`${classBlock} .left-button-result`).text(`${buttonLeftCount}%`);
         $(`${classElem}.active-element`).css("left", `${buttonLeftCount}%`);
         let wElem = Math.ceil(parseInt($('.containers-button.active-element').css('width')) / parseInt($('.containers-button.active-element').parent().css('width')) * 100);
-        console.log(wElem)
+      //  console.log(wElem)
         if (buttonLeftCount >= (100 - wElem)) {
             buttonLeftCount = (100 - wElem);
         } else {
@@ -911,7 +867,7 @@ function buttonTopUp(classBlock, classElem) {
         $(`${classBlock} .top-button-result`).text(`${buttonTopCount}%`);
         $(`${classElem}.active-element`).css("top", `${buttonTopCount}%`);
         let hElem = Math.ceil(parseInt($('.containers-button.active-element').css('height')) / parseInt($('.containers-button.active-element').parent().css('height')) * 100);
-        console.log(hElem)
+      //  console.log(hElem)
         if (buttonTopCount >= (100 - hElem)) {
             buttonTopCount = 100 - hElem
         }
@@ -954,32 +910,32 @@ $(`#tab2-button-style #padding-item`).on('change', function () {
     $(`#tab2-button-style #padding-left`).trigger("input");
     $(`#tab2-button-style #padding-right`).trigger("input");
     $(`#tab2-button-style #padding-bottom`).trigger("input");
-    console.log('TOP', $(`#tab2-button-style #padding-top`).val())
-    console.log('left', $(`#tab2-button-style #padding-left`).val())
-    console.log('right', $(`#tab2-button-style #padding-right`).val())
-    console.log('bottom', $(`#tab2-button-style #padding-bottom`).val())
+    // console.log('TOP', $(`#tab2-button-style #padding-top`).val())
+    // console.log('left', $(`#tab2-button-style #padding-left`).val())
+    // console.log('right', $(`#tab2-button-style #padding-right`).val())
+    // console.log('bottom', $(`#tab2-button-style #padding-bottom`).val())
 })
 
 $(`#tab2-button-style .margin-number-wrapper input`).on('input', function () {
 
     if ($(this).attr('id') == 'padding-top') {
-        console.log('TOP', $(`#tab2-button-style #padding-top`).val());
+      //  console.log('TOP', $(`#tab2-button-style #padding-top`).val());
         btnPaddingTop = $(`#tab2-button-style #padding-top`).val();
         $('.containers-button.active-element .button-btn').css('padding-top', `${btnPaddingTop}${btnPaddingUnit}`);
     }
     if ($(this).attr('id') == 'padding-left') {
         btnPaddingLeft = $(`#tab2-button-style #padding-left`).val();
-        console.log('left', btnPaddingLeft);
+      //  console.log('left', btnPaddingLeft);
         $('.containers-button.active-element .button-btn').css('padding-left', `${btnPaddingLeft}${btnPaddingUnit}`);
     }
     if ($(this).attr('id') == 'padding-right') {
         btnPaddingRight = $(`#tab2-button-style #padding-right`).val();
-        console.log('Right', btnPaddingRight);
+       // console.log('Right', btnPaddingRight);
         $('.containers-button.active-element .button-btn').css('padding-right', `${btnPaddingRight}${btnPaddingUnit}`);
     }
     if ($(this).attr('id') == 'padding-bottom') {
         btnPaddingBottom = $(`#tab2-button-style #padding-bottom`).val()
-        console.log('Button', btnPaddingBottom);
+      //  console.log('Button', btnPaddingBottom);
         $('.containers-button.active-element .button-btn').css('padding-bottom', `${btnPaddingBottom}${btnPaddingUnit}`);
     }
 })
@@ -1011,13 +967,13 @@ $(`#tab2-button-style .font-size-input-btn`).on('input', function () {
     var vwValue = pxToVw(size, screenWidth);
     // $('.containers-button.active-element .button-btn').css('font-size', vwValue + 'vw')
     btnFontSize = vwValue + 'vw';
-    console.log(btnFontSize);
+   // console.log(btnFontSize);
     $('.containers-button.active-element .button-btn').css("font-size", `${btnFontSize}`);
 });
 
 $(`#tab1-button-layout .text-btn-input`).on('input', function () {
     textBtn = $(this).val();
-    console.log(textBtn);
+  //  console.log(textBtn);
     $('.containers-button.active-element .button-btn').val(textBtn);
 });
 
@@ -1074,8 +1030,6 @@ document.addEventListener('DOMContentLoaded', () => {
 if (blocksContainer) {
     blocksContainer.addEventListener('click', e => {
         const block = e.target.closest('.block-drag.active-element');
-        console.log(block)
-
         if (e.target.classList.contains('move-down') && block.nextElementSibling) {
             const nextBlock = block.nextElementSibling;
             const textElement = block.querySelector('.containers-text');
@@ -1117,7 +1071,6 @@ moveCardsDown('.move-card-down');
 
 function moveElementUp(btn, elem) {
     $(`${btn}`).on('click', function () {
-        console.log('UP')
         const activeElement = $(`${elem}.active-element`);
         const prevElement = activeElement.prev();
 
@@ -1129,7 +1082,6 @@ function moveElementUp(btn, elem) {
 
 function moveElementDown(btn, elem) {
     $(`${btn}`).on('click', function () {
-        console.log('DOWN')
         const activeElement = $(`${elem}.active-element`);
         const nextElement = activeElement.next();
         if (nextElement.length > 0) {
@@ -1141,10 +1093,8 @@ function moveElementDown(btn, elem) {
 function moveImgUp(btn) {
 
     $(`${btn}`).on('click', function () {
-        console.log('UP')
         const activeElement = $('.imageWrapper.active-element').parent();
         const prevElement = activeElement.prev();
-        console.log(prevElement)
 
         if (prevElement.length > 0) {
             activeElement.insertBefore(prevElement);
@@ -1154,10 +1104,8 @@ function moveImgUp(btn) {
 
 function moveImgDown(btn) {
     $(`${btn}`).on('click', function () {
-        console.log('DOWN')
         const activeElement = $('.imageWrapper.active-element').parent();
         const nextElement = activeElement.next();
-        console.log(nextElement)
         if (nextElement.length > 0) {
             activeElement.insertAfter(nextElement);
         }
@@ -1167,10 +1115,8 @@ function moveImgDown(btn) {
 function moveColUp(btn) {
 
     $(`${btn}`).on('click', function () {
-        console.log('UP')
         const activeElement = $('.column-elem.active-element').parent();
         const prevElement = activeElement.prev();
-        console.log(prevElement)
 
         if (prevElement.length > 0) {
             activeElement.insertBefore(prevElement);
@@ -1180,10 +1126,8 @@ function moveColUp(btn) {
 
 function moveColDown(btn) {
     $(`${btn}`).on('click', function () {
-        console.log('DOWN')
         const activeElement = $('.column-elem.active-element').parent();
         const nextElement = activeElement.next();
-        console.log(nextElement)
         if (nextElement.length > 0) {
             activeElement.insertAfter(nextElement);
         }
@@ -1192,7 +1136,6 @@ function moveColDown(btn) {
 
 function moveCardsUp(btn) {
     $(`${btn}`).on('click', function () {
-        console.log('UP')
         const activeElement = $('.containers-card-wrapper.active-element');
         const prevElement = activeElement.prev();
         if (prevElement.length > 0) {
@@ -1203,7 +1146,6 @@ function moveCardsUp(btn) {
 
 function moveCardsDown(btn) {
     $(`${btn}`).on('click', function () {
-        console.log('DOWN')
         const activeElement = $('.containers-card-wrapper.active-element');
         const nextElement = activeElement.next();
         if (nextElement.length > 0) {
@@ -1243,15 +1185,11 @@ function getHeightElements() {
         // }
     });
     if (maxHeight > parseInt($('.block-drag.active-element').css('height'))) {
-        console.log('HTHTHTHTHT')
         $('.block-drag.active-element').css('height', 'auto')
         if($('.block-drag.active-element').hasClass('column-elem')) {
-            console.log('COLCOLOCOLO')
             $('.column-elem.active-element').parent().css('height', 'auto');
         }
     }
-
-    console.log('maxHeight', maxHeight);
 }
 
 

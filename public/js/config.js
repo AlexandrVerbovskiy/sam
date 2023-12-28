@@ -1,2 +1,2 @@
-const dataByApi = false;
-const urlApi = "";
+var dataByApi = false;
+var urlApi = "";

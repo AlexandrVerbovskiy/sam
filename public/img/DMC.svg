@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488.26 500.02">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #ff783e;
+      }
+
+      .cls-2 {
+        fill: #ea5724;
+      }
+    </style>
+  </defs>
+  <g id="Text_Layers" data-name="Text Layers">
+    <g>
+      <polygon class="cls-1" points="488.26 0 488.26 340.8 329.01 340.8 239.52 251.33 488.26 0"/>
+      <polygon points="329.01 340.8 147.4 340.8 239.52 251.33 329.01 340.8"/>
+      <polygon class="cls-2" points="488.26 500.02 0 500.02 0 11.84 239.52 251.33 147.4 340.8 329.01 340.8 488.26 500.02"/>
+    </g>
+  </g>
+</svg>

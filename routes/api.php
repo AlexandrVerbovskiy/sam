@@ -17,3 +17,11 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+Route::group(['middleware' => ['auth:api']], function () {
+    Route::get('/dashboard', [App\Http\Controllers\BuilderController::class, 'getApiBuilder']);
+    Route::post('/dashboard/element', [App\Http\Controllers\BuilderController::class, 'setApiElement']);
+});
+Route::post('/get-token', [App\Http\Controllers\UserController::class, 'getToken']);
+Route::get('/dashboard/tenant', [App\Http\Controllers\BuilderController::class, 'getBuilderByTenant']);
+
+

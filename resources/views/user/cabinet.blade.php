@@ -171,7 +171,9 @@
                             <td data-label="Status" class="text-center">
                                 {{$company->active ? "+" : "-"}}
                             </td>
-                            <td class="text-center companies-btn-table user-table-cabinet">
+                            <td class="text-center companies-btn-table user-table-cabinet"
+                            style="display: flex; align-items: center;
+                                   justify-content: center; flex-wrap: wrap; row-gap: 5px;">
                                 @if($user->id == $company->company_admin)
                                     @if($company->active)
                                         <a href="{{route("view_company", ['companyId' => $company->id, "userId" => $user->id])}}"

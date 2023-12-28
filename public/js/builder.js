@@ -1,7 +1,27 @@
 var datasetChart;
 var labelsChart;
 var typeChart;
+var myChart;
+var imgObj = [];
+var myChartInstances = {};
+
+var saveJson = [];
+
+var builderId = '';
+
+if (window.location.href.indexOf('/update-builder') !== -1) {
+    if (builderJson) {
+        builderId = $('.build-main-field').attr('data-id');
+
+        if (builderId) {
+            $('.info-id-block').text(`Block: ${builderId}`)
+        }
+    }
+}
+
+
 $(document).ready(function () {
+    var myChart;
     if ((window.location.href.indexOf('/builder') !== -1) || (window.location.href.indexOf('/update') !== -1)) {
         $('.area-eclipses').hide();
         $('#html-code-input').val("");
@@ -12,7 +32,11 @@ $(document).ready(function () {
 
         if (localStorage.getItem('data')) {
             $('.build-main-field .drop-wrapper').html(localStorage.getItem('data'));
-            localStorage.removeItem('data')
+            builderJson = JSON.parse(localStorage.getItem('data-obj'));
+            // changeClassFromBuilderJson(JSON.parse(builderJson));
+            builderJson = JSON.parse(builderJson);
+            localStorage.removeItem('data-obj');
+            localStorage.removeItem('data');
         }
     }
 
@@ -45,88 +69,361 @@ $(document).ready(function () {
             $(this).attr("draggable", true);
         });
     }
-    // build Chart from Base
-    if ($('.chart-container canvas').length > 0) {
-        var canvas = document.querySelectorAll('.chart-container canvas');
-        $('.chart-container canvas').each(function () {
-            let canvas = $(this)[0];
-            let ctx = canvas.getContext('2d');
-            let configString = canvas.getAttribute('data-chart-config');
-            let labelsString = canvas.getAttribute('data-chart-labels');
-            let typeString = canvas.getAttribute('data-chart-type');
-            let config = JSON.parse(configString);
-            let labels = labelsString.replaceAll('"', '').split(',');
-            let titleCh = canvas.getAttribute('data-chart-title');
-            let isDatasetLabels = canvas.getAttribute('data-datasets-labels') === "true"
-            let title = titleCh ? JSON.parse(titleCh) : {display: false, text: ""};
 
-            console.log(isDatasetLabels);
-
-            datasetChart = configString;
-            labelsChart = labelsString;
-            typeChart = typeString;
-
-
-            myChart = new Chart(canvas, {
-                type: typeString,
-                data: {
-                    labels: labels,
-                    datasets: config
+    $(document).on('change', '#tenant', function() {
+        let tenant = $(this).val();
+        console.log(tenant);
+        $('.box-builder').removeClass('loader-hidden');
+        if (tenant !== '0') {
+            $.ajax({
+                url: `/api/dashboard/tenant?id=${builderId}&tenant=${tenant}`,
+                method: 'GET',
+                success: function(response) {
+                    console.log(response);
+                    $('.box-builder').addClass('loader-hidden');
+                    if (response.error == false) {
+                        $('#notif').text(`Tenant - ${tenant} loaded`);
+                        $('#notif').addClass('visible-notif');
+                        renderingBuilder(response.data.json);
+                        $('#download-html').hide();
+                        $('.update-btn-block').hide();
+                    }
                 },
-                // plugins: [ChartDataLabels],
-                options: {
-                    plugins: {
-                        legend: {
-                            display: () => {
-                                    return isDatasetLabels;
-                                },
-                        },
-                        title: {
-                            display: title.display,
-                            text: title.text,
-                        }
+                error: function(xhr, status, error) {
+                    if (xhr.status == 500) {
+                        $('#notif').text(error)
+                        $('#notif').addClass('visible-notif');
+                    } else {
+                        $('#notif').text(error)
+                        $('#notif').addClass('visible-notif');
                     }
                 }
             });
-            console.log($(this).attr('id'))
-            myChartInstances[$(this).attr('id')] = myChart
+        } else {
+            window.location.href=`/update-builder/${builderId}`
+        }
 
-        })
+
+    })
+
+    if (builderJson) {
+        renderingBuilder(builderJson)
+    }
+
+    function createCardHTML(cardData) {
+        return `
+        <div class="containers-card" id="${cardData.id}">
+            <div class="card-content">
+                <div class="card-title">${cardData.header ? cardData.header.trim() : ""}</div>
+                <div class="card-text">${cardData.text ? cardData.text.trim() : ""}</div>
+            </div>
+            <a class="card-btn" href="${
+            cardData.link ? cardData.link.trim() : ""
+        }" style="background: ${cardData.colorBtn}">
+                <svg width="800px" height="800px" viewBox="0 0 1024 1024" fill="#fff" class="icon" version="1.1" xmlns="http://www.w3.org/2000/svg" stroke="#fff">
+                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                    <g id="SVGRepo_iconCarrier">
+                        <path d="M642.174 504.594c7.99 7.241 7.897 17.58-0.334 24.782L332.62 799.945c-8.867 7.759-9.766 21.236-2.007 30.103 7.758 8.867 21.236 9.766 30.103 2.007l309.221-270.569c27.429-24 27.792-64.127 0.89-88.507L360.992 192.192c-8.73-7.912-22.221-7.248-30.133 1.482-7.912 8.73-7.248 22.222 1.482 30.134l309.833 280.786z" fill=""></path>
+                    </g>
+                </svg>
+            </a>
+        </div>`;
+    }
+
+    function renderingBuilder(builderJson) {
+        console.log('renderingBuilder', builderJson);
+        if (builderJson && builderJson.dataCharts && builderJson.dataCharts.length) {
+
+            // Create an array to store existing chart canvas IDs
+            const existingChartIds = [];
+            const blocksCharts = document.querySelectorAll('.isResizable canvas');
+
+            // Loop through existing chart canvases and populate the array
+            blocksCharts.forEach(item => {
+                const canvasId = item.getAttribute('id');
+                existingChartIds.push(canvasId);
+            });
+
+            builderJson.dataCharts.forEach((chartData) => {
+                const canvasId = chartData.id;
+                const canvas = document.getElementById(canvasId);
+
+                const ctx = canvas.getContext("2d");
+                if (chartData.labels) {
+                    const config = {
+                        type: chartData.type,
+                        data: {
+                            labels: chartData.labels,
+                            datasets: chartData.datasets,
+                        },
+                        options: {
+                            plugins: {
+                                legend: {
+                                    display: chartData.showDatasetLabels,
+                                },
+                                title: {
+                                    display: chartData.titleChart.display,
+                                    text: chartData.titleChart.text,
+                                },
+                            },
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            aspectRatio: 2,
+                        },
+                    };
+
+                    // Check if a chart instance already exists for this canvas
+                    if (myChartInstances[canvasId]) {
+                        myChartInstances[canvasId].destroy();
+                    }
+
+                    let myChart = new Chart(ctx, config);
+                    myChartInstances[canvasId] = myChart;
+                } else {
+                    console.error(`chartData.labels is undefined for canvas with id ${canvasId}.`);
+                }
+
+                // Remove the canvas ID from the existingChartIds array
+                const index = existingChartIds.indexOf(canvasId);
+                if (index !== -1) {
+                    existingChartIds.splice(index, 1);
+                }
+
+                const chartContainer = canvas.closest(".isResizable");
+                const table = chartContainer.querySelector(".chart-table");
+
+                if (table) {
+                    const tbody = table.querySelector("tbody");
+                    const datasets = chartData.datasets;
+
+                    const rows = tbody.querySelectorAll("tr:not(:first-child)");
+
+                    rows.forEach((row, rowIndex) => {
+                        const cells = row.querySelectorAll("td, th");
+
+                        if (rowIndex < datasets.length) {
+                            const dataset = datasets[rowIndex];
+
+                            const labelCell = cells[0];
+                            labelCell.textContent = dataset.label;
+
+                            cells.forEach((cell, cellIndex) => {
+                                if (cellIndex < dataset.data.length) {
+                                    if (cellIndex > 0) {
+                                        cell.textContent = dataset.data[cellIndex - 1];
+                                    }
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+            existingChartIds.forEach((canvasId) => {
+                const canvasToRemove = document.getElementById(canvasId);
+                if (canvasToRemove) {
+                   let parent =  canvasToRemove.closest('.isResizable');
+                    canvasToRemove.remove();
+                    parent.remove();
+                }
+            });
+        } else {
+            let blocksCharts = document.querySelectorAll('.isResizable');
+            if (blocksCharts) {
+                blocksCharts.forEach(item => item.innerHTML = "");
+            }
+        }
+
+
+        if (builderJson.dataTables) {
+            let tables = document.querySelectorAll(".build-table");
+            if (tables) {
+                tables.forEach(item => {
+                    let id = item.getAttribute("id");
+                    let tmp = false;
+                    builderJson.dataTables.forEach(item2 => {
+                        if (id == item2.id) {
+                            tmp = true;
+                        }
+                    });
+                    if (!tmp) {
+                        let otherElements = item.parentElement;
+                        console.log(otherElements);
+                        otherElements.nextElementSibling.remove();
+                        item.innerHTML = "";
+                    }
+                })
+            }
+            builderJson.dataTables.forEach((tableData) => {
+                const tableId = tableData.id;
+                const tableDataArray = tableData.table;
+                console.log(tableData.perPage)
+                const perPage = +tableData.perPage;
+
+                const tableElement = document.getElementById(tableId);
+                let pagBlock = tableElement.closest('.build-table-wrapper').nextElementSibling;
+                let block = tableElement.closest('.build-table-wrapper');
+                pagTableId = pagBlock.getAttribute('id');
+                block.setAttribute('data-perpage', perPage);
+                let tableRows = [];
+
+                if (tableElement) {
+                    const tbody = tableElement.querySelector('tbody');
+
+                    if (tbody) {
+                        tbody.innerHTML = '';
+                        tableDataArray.forEach((rowData) => {
+                            const row = document.createElement('tr');
+
+                            Object.keys(rowData).forEach((cellKey) => {
+                                const cell = document.createElement('th');
+                                cell.textContent = rowData[cellKey];
+                                row.appendChild(cell);
+                            });
+
+                            tbody.appendChild(row);
+                            tableRows.push(row);
+                        });
+
+                        updateTableDisplay(tableRows, 1, perPage, pagTableId, 0)
+                    } else {
+                        console.error(`Table body not found in table with id '${tableId}'.`);
+                    }
+                } else {
+                    console.error(`Table with id '${tableId}' not found.`);
+                }
+                setupPagination(tableId, tableDataArray.length, pagTableId, perPage, 0,  tableDataArray);
+            });
+            sortTable();
+        }
+
+        if (builderJson && builderJson.textEditor && builderJson.textEditor.length) {
+            let blocksText = document.querySelectorAll('.containers-text');
+            console.log(blocksText)
+            if (blocksText) {
+                blocksText.forEach(item => {
+                    let id = item.getAttribute("id");
+                    let found = false;
+                    builderJson.textEditor.forEach(item2 => {
+                        if (id == item2.id) {
+                            item.style.color = "grey";
+                            item.innerHTML = item2.text;
+                            found = true;
+                        }
+                    });
+                    if (!found) {
+                        item.innerHTML = "";
+                    }
+                });
+            }
+        } else {
+            let blocksText = document.querySelectorAll('.containers-text');
+            if (blocksText) {
+                blocksText.forEach(item => item.innerHTML = "");
+            }
+        }
+
+
+        if (builderJson.cards && builderJson.cards.length) {
+            let parentContainers = {};
+            let parentContainer = document.querySelectorAll('.containers-card-wrapper');
+            parentContainer = Array.from(parentContainer);
+
+            let containerCardExists = {};
+
+            builderJson.cards.forEach((cardData) => {
+                let parentID = cardData.parentID;
+
+                if (!parentContainers[parentID]) {
+                    parentContainers[parentID] = [];
+                }
+
+                parentContainer.forEach(container => {
+                    let id = container.getAttribute('id');
+                    if (id === parentID) {
+                        let cardHTML = createCardHTML(cardData);
+                        parentContainers[parentID].push(cardHTML);
+                        containerCardExists[parentID] = true;
+                    }
+                });
+            });
+
+            for (let parentID in parentContainers) {
+                let parentContainer = document.querySelector(`.containers-card-wrapper[id="${parentID}"]`);
+                if (parentContainer) {
+                    parentContainer.innerHTML = parentContainers[parentID].join('');
+                }
+            }
+
+            parentContainer.forEach(container => {
+                let id = container.getAttribute('id');
+                if (!containerCardExists[id]) {
+                    container.remove();
+                }
+            });
+        } else {
+            let blocksCards = document.querySelectorAll('.containers-card-wrapper');
+            blocksCards.forEach(item => item.remove());
+        }
+
+        if (builderJson && builderJson.images && builderJson.images.length) {
+            let blocksImg = document.querySelectorAll('.containers-img .image');
+            if (blocksImg) {
+                blocksImg.forEach(item => {
+                    let id = item.getAttribute("id");
+                    builderJson.images.forEach((imageBlock) => {
+                        if (id == imageBlock.id) {
+                            let imageBlockId = imageBlock.id;
+                            item.src = imageBlock.src;
+                        } else {
+                            item.innerHTML = "";
+                        }
+                    });
+                });
+            }
+        } else {
+            let blocksImg = document.querySelectorAll('.containers-img');
+            if (blocksImg) {
+                blocksImg.forEach(item => item.innerHTML = "");
+            }
+        }
     }
 
     if ($('.html-block-content').length > 0) {
         $('.html-block-content').each(function () {
-            console.log('tut', $(this).attr('data-style'));
             $('<style></style>').append($(this).attr('data-style')).appendTo('head');
         });
     }
 
-    if($('.build-table').length > 0) {
-        sortTable();
-    }
 
-    if($('.containers-card').length > 0) {
-        $('.containers-card').each(function() {
-            let id = $(this).attr('id');
-            let header = $(this).find('.card-title').text().trim();
-            let text = $(this).find('.card-text').text().trim();
-            let link = $(this).find('.card-btn').attr('href').trim();
-            let parentId = $(this).parent().attr('id');
-            let obj = {
-                "parentID": parentId,
-                "id": id,
-                "header": header,
-                "text": text,
-                "link": link
-            }
+    const blockColumn = document.querySelectorAll('.build-column');
+    const blockRow = document.querySelectorAll('.build-row1');
 
-            cards.push(obj);
-        })
+    blockColumn.forEach(item => {
+        if (isBlockEmpty(item)) {
+            item.remove();
+        }
+    })
+    blockRow.forEach(item => {
+        if (isBlockEmpty(item)) {
+            item.remove();
+        }
+    })
 
-        console.log('CARDS STRAT', cards)
-    }
+
 
 });
+
+function isBlockEmpty(element) {
+    if (element.children.length > 0) {
+        return false;
+    }
+    const textContent = element.textContent.trim();
+    if (textContent.length > 0) {
+        return false;
+    }
+    return true;
+}
 
 var columns;
 var contentWidth;
@@ -289,10 +586,12 @@ $(document).on('drag', '.column-build', function (e) {
     dragChart = false;
     dragTable = false;
     dragCard = false;
+    dragRow = false;
+    dragText = false;
+    dragButton = false;
 
     $('.active-element').removeClass('active-element')
 
-    // console.log('DRAG', dragclass)
 });
 
 $(document).on('dragstart', '.column-build', function (e) {
@@ -300,29 +599,25 @@ $(document).on('dragstart', '.column-build', function (e) {
 });
 
 $(document).on('dragend', '.column-build', function (e) {
-    console.log('END');
-    $('#settings-column').show();
-    $('#settings-row').hide();
     columns = $('.build-column .column-elem.active-element').parent().find('.column-elem').length;
     $('.column-result').text(columns);
-    console.log('Columns', columns)
+    if(columns > 0) {
+        $('#settings-column').show();
+        $('#settings-row').hide();
+    }
 });
 
 // add remove columns from element
 $(document).on('click', '#settings-column .column-up', function () {
-    console.log(columns);
     columns++;
     $('.column-elem.active-element').parent().append(`
         <div class="build-column1 column-elem block-drag" data-attr="${columns}"><span class="temp-span">Col ${columns}</span></div>
     `);
 
     $('.column-result').text(columns);
-    console.log(columns)
-
 });
 
 $(document).on('click', '#settings-column .column-down', function () {
-    console.log(columns)
     $('.active-element').parent().find('.column-elem[data-attr="' + columns + '"]').remove();
     columns--;
     if (columns <= 2) {
@@ -334,7 +629,6 @@ $(document).on('click', '#settings-column .column-down', function () {
 
 // add remove card from element
 $(document).on('click', '#settings-card .card-up', function () {
-    console.log(cardCount);
     cardCount = $('.containers-card-wrapper.active-element .containers-card').length;
     let parentID = $('.containers-card-wrapper.active-element').attr('id');
     cardCount++;
@@ -372,15 +666,11 @@ $(document).on('click', '#settings-card .card-up', function () {
     }
     cards.push(obj);
 
-    console.log('CARD UP', cards)
 });
 
 $(document).on('click', '#settings-card .card-down', function () {
     let item = cards.pop();
-    console.log(item)
     cards = cards.filter(card => card.id !== item.id);
-
-    console.log('CARDS_DOWN', cards);
     cardCount = $('.containers-card-wrapper.active-element .containers-card').length;
 
     $('.containers-card-wrapper.active-element').find('.containers-card[data-attr="' + cardCount + '"]').remove();
@@ -413,20 +703,19 @@ $(document).on('click', '.column-elem', function (e) {
     var styleAttribute = $(this).attr("style");
     var heightValue = "";
 
-    // Парсим значение height из строки атрибута style
-    var styleProperties = styleAttribute.split(";");
-    for (var i = 0; i < styleProperties.length; i++) {
-        var property = styleProperties[i].trim();
-        if (property.indexOf("height:") === 0) {
-            heightValue = property.split(":")[1].trim();
-            break;
+    if(styleAttribute) {
+        // Парсим значение height из строки атрибута style
+        var styleProperties = styleAttribute.split(";");
+        for (var i = 0; i < styleProperties.length; i++) {
+            var property = styleProperties[i].trim();
+            if (property.indexOf("height:") === 0) {
+                heightValue = property.split(":")[1].trim();
+                break;
+            }
         }
+
+        $('.height-col').val(heightValue);
     }
-
-    // Теперь у нас есть значение height
-    console.log("Значение height: " + heightValue);
-
-    $('.height-col').val(heightValue);
 
 
     // $(this).parent().attr('style', 'height: 100%');
@@ -441,7 +730,6 @@ $(document).on('click', '.column-elem', function (e) {
 
     if (displayCol == "flex") {
         $('.extra-block-setting-col').show("slow");
-        console.log(flexDirectionCol, justifyContentCol, alignItemCol)
         flexDirectionCol = $(this).css('flex-direction');
         justifyContentCol = $(this).css('justify-content');
         alignItemCol = $(this).css('align-items');
@@ -514,18 +802,21 @@ $(document).on('drag', '.row-build', function (e) {
 });
 
 $(document).on('dragstart', '.row-build', function (e) {
-    e.dataTransfer.setDragImage(e.target, 0, 0);
+   // e.dataTransfer.setDragImage(e.target, 0, 0);
     let dropTarget = e.target;
     dragclass = dropTarget.className;
     dragChart = false;
     dragTable = false;
     dragCard = false;
+    dragText = false;
+    dragButton = false;
+    dragColumn = false;
 
 });
 
 $(document).on('dragend', '.row-build', function (e) {
-    $('#settings-row').show();
-    $('#settings-column').hide();
+    let row = $('.build-row1.block-drag').length;
+
 });
 
 $(document).on('dragover', '.block-drag', function (e) {
@@ -607,10 +898,18 @@ $(document).on('drop', '.build-main-field', function (e) {
 
 // CARD ELEMENT
 $(document).on('dragstart', '.card-build', function (e) {
-    e.dataTransfer.setData('id', e.target)
-    e.preventDefault();
+    var dt = e.originalEvent.dataTransfer;
+    if (dt) {
+        dt.setData('text', 'Data to drag');
+    }
     dragRow = false;
     dragColumn = false;
+    dragImage = false;
+    dragChart = false;
+    dragButton = false;
+    dragText = false;
+    dragTable = false;
+    dragHTML = false;
 })
 
 $(document).on('drag', '.card-build', function (e) {
@@ -620,6 +919,8 @@ $(document).on('drag', '.card-build', function (e) {
     dragText = false;
     dragTable = false;
     dragHTML = false;
+    dragColumn = false;
+    dragRow = false;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     // Check if the target element is '.block-drag'
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
@@ -631,6 +932,7 @@ $(document).on('drag', '.card-build', function (e) {
 });
 
 $(document).on('dragend', '.card-build', function (e) {
+    e.preventDefault();
     $('#settings-image').hide();
     $('#settings-text').hide();
     $('#settings-chart').hide();
@@ -662,9 +964,12 @@ $(document).on('dragend', '.card-build', function (e) {
 // CHART Element
 
 $(document).on('dragstart', '.chart-build', function (e) {
-    e.dataTransfer.setData('id', e.target)
-    e.preventDefault();
+    var dt = e.originalEvent.dataTransfer;
+    if (dt) {
+        dt.setData('text', 'Data to drag');
+    }
 })
+
 $(document).on('drag', '.chart-build', function (e) {
     dragImage = false;
     dragChart = true;
@@ -673,6 +978,8 @@ $(document).on('drag', '.chart-build', function (e) {
     dragText = false;
     dragTable = false;
     dragCard = false;
+    dragColumn = false;
+    dragRow = false;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     // Check if the target element is '.block-drag'
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
@@ -684,13 +991,22 @@ $(document).on('drag', '.chart-build', function (e) {
 });
 
 $(document).on('dragend', '.chart-build', function (e) {
+    e.preventDefault();
     // $('#settings-chart').show();
     $('#settings-image').hide();
     $('#settings-html').hide();
+    $('#settings-text').hide();
+    $('#settings-chart').hide();
+    $('#settings-table').hide();
+    $('#settings-button').hide();
     dragImage = false;
     dragTable = false;
     dragCard = false;
     dragChart = true;
+    dragColumn = false;
+    dragRow = false;
+    dragButton = false;
+    dragText = false;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     let parentElement = targetElement;
     let hasBlockDragParent = false;
@@ -720,8 +1036,10 @@ $(document).on('dragend', '.chart-build', function (e) {
 // HTML Element
 var dragHTML = false;
 $(document).on('dragstart', '.html-build', function (e) {
-    e.dataTransfer.setData('id', e.target)
-    e.preventDefault();
+    var dt = e.originalEvent.dataTransfer;
+    if (dt) {
+        dt.setData('text', 'Data to drag');
+    }
     dragImage = false;
     dragChart = false;
     dragText = false;
@@ -729,6 +1047,8 @@ $(document).on('dragstart', '.html-build', function (e) {
     dragTable = false;
     dragHTML = true;
     dragCard = false;
+    dragRow = false;
+    dragColumn = false;
 })
 
 $(document).on('drag', '.html-build', function (e) {
@@ -738,6 +1058,8 @@ $(document).on('drag', '.html-build', function (e) {
     dragButton = false;
     dragTable = false;
     dragCard = false;
+    dragRow = false;
+    dragColumn = false;
     // dragHTML = true;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     // Check if the target element is '.block-drag'
@@ -750,12 +1072,15 @@ $(document).on('drag', '.html-build', function (e) {
 });
 
 $(document).on('dragend', '.html-build', function (e) {
+    e.preventDefault();
     dragImage = false;
     dragChart = false;
     dragText = false;
     dragButton = false;
     dragTable = false;
     dragCard = false;
+    dragColumn = false;
+    dragRow = false;
    // dragHTML = true;
     $('.block-drag.active-element .temp-span').remove();
     $('#html-code-input').val('');
@@ -794,48 +1119,60 @@ $(document).on('dragend', '.html-build', function (e) {
 
 // IMAGE Element
 $(document).on('dragstart', '.image-build', function (e) {
-    $('#settings-image').show();
-    $('#settings-html').hide();
-    $('#settings-button').hide();
-    $('#settings-chart').hide();
-    $('#settings-text').hide();
-    $('#settings-card').hide();
-    e.dataTransfer.setData('id', e.target)
-    e.preventDefault();
+    var dt = e.originalEvent.dataTransfer;
+    if (dt) {
+        dt.setData('text', 'Data to drag');
+    }
+    dragImage = true;
+
     dragRow = false;
     dragColumn = false;
     dragChart = false;
     dragTable = false;
     dragCard = false;
+    dragButton = false;
+    dragText = false;
+    dragHTML = false;
+
 })
 
 $(document).on('drag', '.image-build', function (e) {
-    // dragImage = true;
+    dragImage = true;
     dragChart = false;
     dragText = false;
     dragButton = false;
     dragHTML = false;
     dragTable = false;
     dragCard = false;
+    dragColumn = false;
+    dragRow = false;
 
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     // Check if the target element is '.block-drag'
-    if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
-        dragImage = true;
-        // $('#settings-text').show();
-    } else {
-        dragImage = false;
-    }
+    // if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+    //     dragImage = true;
+    //     // $('#settings-text').show();
+    // } else {
+    //     dragImage = false;
+    // }
 });
 
 $(document).on('dragend', '.image-build', function (e) {
     // $('#settings-image').show();
+    e.preventDefault();
     $('#settings-html').hide();
     $('#settings-button').hide();
     $('#settings-table').hide();
     $('#settings-text').hide();
     $('#settings-chart').hide();
     $('#settings-card').hide();
+
+
+    $('.imageWrapper').each(function () {
+        $(this).removeClass('active-element');
+    });
+    $('#settings-image').show();
+
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     // Check if the target element is '.block-drag'
 
@@ -859,13 +1196,22 @@ $(document).on('dragend', '.image-build', function (e) {
         $('#settings-image').hide();
         dragImage = false;
     }
+    dragImage = false;
+
+    imgObj.push({
+        'id': $('.imageWrapper.active-element img').attr('id'),
+        'src': ''
+    })
+
 })
 
 // TEXT Element
 var dragText = false;
 $(document).on('dragstart', '.text-build', function (e) {
-    e.dataTransfer.setData('id', e.target)
-    e.preventDefault();
+    var dt = e.originalEvent.dataTransfer;
+    if (dt) {
+        dt.setData('text', 'Data to drag');
+    }
     dragRow = false;
     dragColumn = false;
     dragButton = false;
@@ -883,6 +1229,8 @@ $(document).on('drag', '.text-build', function (e) {
     dragTable = false;
     dragHTML = false;
     dragCard = false;
+    dragColumn = false;
+    dragRow = false;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     // Check if the target element is '.block-drag'
 
@@ -906,6 +1254,7 @@ $(document).on('drag', '.text-build', function (e) {
 });
 
 $(document).on('dragend', '.text-build', function (e) {
+    e.preventDefault();
     $('#settings-image').hide();
     $('#settings-chart').hide();
     $('#settings-html').hide();
@@ -938,11 +1287,17 @@ $(document).on('dragend', '.text-build', function (e) {
 // BUTTON Element
 var dragButton = false;
 $(document).on('dragstart', '.button-build', function (e) {
-    e.dataTransfer.setData('id', e.target)
-    e.preventDefault();
+    var dt = e.originalEvent.dataTransfer;
+    if (dt) {
+        dt.setData('text', 'Data to drag');
+    }
     dragRow = false;
     dragColumn = false;
     dragCard = false;
+    dragTable = false;
+    dragText = false;
+    dragImage = false;
+    dragChart = false;
 })
 
 $(document).on('drag', '.button-build', function (e) {
@@ -951,6 +1306,8 @@ $(document).on('drag', '.button-build', function (e) {
     dragText = false;
     dragTable = false;
     dragCard = false;
+    dragColumn = false;
+    dragRow = false;
     // dragButton = true;
     dragHTML = false;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
@@ -964,6 +1321,7 @@ $(document).on('drag', '.button-build', function (e) {
 });
 
 $(document).on('dragend', '.button-build', function (e) {
+    e.preventDefault();
     $('#settings-image').hide();
     $('#settings-text').hide();
     $('#settings-chart').hide();
@@ -995,6 +1353,10 @@ $(document).on('dragend', '.button-build', function (e) {
 
 // Table Element
 $(document).on('dragstart', '.table-build', function (e) {
+    var dt = e.originalEvent.dataTransfer;
+    if (dt) {
+        dt.setData('text', 'Data to drag');
+    }
     $('#settings-image').hide();
     $('#settings-html').hide();
     $('#settings-button').hide();
@@ -1002,8 +1364,6 @@ $(document).on('dragstart', '.table-build', function (e) {
     $('#settings-text').hide();
     $('#settings-table').hide();
     $('#settings-card').hide();
-    e.dataTransfer.setData('id', e.target)
-    e.preventDefault();
     dragRow = false;
     dragColumn = false;
     dragChart = false;
@@ -1043,6 +1403,10 @@ $(document).on('drag', '.table-build', function (e) {
 });
 
 $(document).on('dragend', '.table-build', function (e) {
+    var dt = e.originalEvent.dataTransfer;
+    if (dt) {
+        dt.setData('text', 'Data to drag');
+    }
     $('#settings-image').hide();
     $('#settings-html').hide();
     $('#settings-button').hide();
@@ -1060,8 +1424,9 @@ $(document).on('dragend', '.table-build', function (e) {
 
 $(document).on('drop', '.block-drag', function (e) {
     if (dragHTML == true) {
+        let htmlId = 'html-' + Math.random().toString(16).slice(2);
         $('.block-drag').children().removeClass('active-element');
-        let html = `<div class="html-block-content active-element">
+        let html = `<div class="html-block-content active-element" id="${htmlId}">
                        HTML code here
                    </div>`;
         $(this).append(html);
@@ -1071,10 +1436,10 @@ $(document).on('drop', '.block-drag', function (e) {
     }
 
     if (dragText == true) {
+        let textId = 'text-' + Math.random().toString(16).slice(2);
         $('.editor').text('text');
-
         $('.block-drag').children().removeClass('active-element');
-        let text = `<div class="containers-text active-element" style="font-size: 16px;">
+        let text = `<div class="containers-text active-element" style="font-size: 16px; left: 1%; top: 1%" id="${textId}">
                        text
                    </div>`;
         $(this).append(text);
@@ -1083,13 +1448,15 @@ $(document).on('drop', '.block-drag', function (e) {
         $('.sp-preview-inner').attr('style', "background-color: rgb(0, 0, 0)");
         $('.toolbar-text #fonts').val('Arial').prop('selected', true);
         dragText = false;
+        textLeftCount = 1;
+        textTopCount = 1;
     }
     if (dragChart == true) {
         $('.block-drag').children().removeClass('active-element');
         indexChart++;
 
         $('.settings-chart').show();
-        let chartId = 'myChart' + Date.now();
+        let chartId = 'myChart-' + Date.now();
         let count = indexChart + 1;
 
         let chart = `<div class="isResizable" style="height: max-content">
@@ -1111,10 +1478,11 @@ $(document).on('drop', '.block-drag', function (e) {
         dragChart = false;
     }
     if (dragButton == true) {
+        let btnId = 'button-' + Math.random().toString(16).slice(2);
         $('.block-drag').children().removeClass('active-element');
 
         let btn = `<div class="containers-button active-element">
-                       <input type="button" class="button-btn" value="Button">
+                       <input type="button" class="button-btn" value="Button" id="${btnId}">
                    </div>`;
         $(this).append(btn);
         $('.block-drag.active-element .temp-span').remove();
@@ -1126,12 +1494,11 @@ $(document).on('drop', '.block-drag', function (e) {
     }
 
     if (dragTable == true) {
-
         $('.block-drag').children().removeClass('active-element');
-
+        let tableId = 'table-' + Math.random().toString(16).slice(2);
         var tableBlockContent =
-            $(`<div class="build-table-wrapper active-element">
-    <table class="build-table">
+            $(`<div class="build-table-wrapper active-element" data-perpage="5">
+        <table class="build-table" id="${tableId}">
         <thead>
         <tr>
             <th><span contenteditable="true">&nbsp; Header 1</span>&nbsp; <i class="fa fa-sort fa-lg "></i></th>
@@ -1141,57 +1508,68 @@ $(document).on('drop', '.block-drag', function (e) {
             <th><span contenteditable="true">&nbsp; Header 5</span>&nbsp; <i class="fa fa-sort fa-lg"></i></th>
         </tr>
         </thead>
-        <tbody>
-        <tr>
-            <th contenteditable="true"></th>
-            <th contenteditable="true"></th>
-            <th contenteditable="true"></th>
-            <th contenteditable="true"></th>
-            <th contenteditable="true"></th>
-        </tr>
-        <tr>
-            <th contenteditable="true"></th>
-            <th contenteditable="true"></th>
-            <th contenteditable="true"></th>
-            <th contenteditable="true"></th>
-            <th contenteditable="true"></th>
-        </tr>
-        <tr>
-            <th contenteditable="true"></th>
-            <th contenteditable="true"></th>
-            <th contenteditable="true"></th>
-            <th contenteditable="true"></th>
-            <th contenteditable="true"></th>
-        </tr>
-        <tbody>
+<tbody>
+    <tr>
+        <th contenteditable="true"></th>
+        <th contenteditable="true"></th>
+        <th contenteditable="true"></th>
+        <th contenteditable="true"></th>
+        <th contenteditable="true"></th>
+    </tr>
+    <tr>
+        <th contenteditable="true"></th>
+        <th contenteditable="true"></th>
+        <th contenteditable="true"></th>
+        <th contenteditable="true"></th>
+        <th contenteditable="true"></th>
+    </tr>
+    <tr>
+        <th contenteditable="true"></th>
+        <th contenteditable="true"></th>
+        <th contenteditable="true"></th>
+        <th contenteditable="true"></th>
+        <th contenteditable="true"></th>
+    </tr>
+</tbody>
     </table>
-</div>`);
+</div>
+  <div class="ydc-control-table-block" id="p-${tableId}" data-table-id="${tableId}">
+        <div class="ydc-rows-count"></div>
+        <div class="ydc-pagination-block">
+          <ul class="ydc-pagination"></ul>
+        </div>
+      </div>`);
         $('.block-drag.active-element .temp-span').remove();
         $('.block-drag.active-element').append(tableBlockContent);
 
         dragTable = false;
 
+        $('#per-page-table').val(5);
+
         sortTable()
 }
 
     if (dragImage == true) {
+        let imgId = 'img-' + Date.now();
         let img = `<div class="containers-img">
       <div class="imageWrapper active-element">
-        <img class="image" src="./img/add-img.jpg">
+        <img class="image" src="./img/add-img.jpg" id="${imgId}">
       </div>
     </div>`;
         $('.block-drag.active-element .temp-span').remove();
-        $('.block-drag.active-element').append(img);
+
+        $(this).append(img);
 
         dragImage = false;
         dragChart = false;
-
+        dragTable = false;
+        dragCard = false;
     }
 
     if (dragCard == true) {
         $('.block-drag').children().removeClass('active-element');
 
-        let id = `card-${Date.now()}`;
+        let id = `card-${Math.random().toString(16).slice(2)}`;
         let parentID = `cardBlock-${Date.now()}-1`;
         cards = [{
             "parentID": parentID,
@@ -1260,9 +1638,40 @@ $(document).on('click', '.containers-card', function(e) {
     $('.save-card-info').text('Save');
 })
 
+$(document).on('click', '.containers-card', function(e) {
+    e.preventDefault();
+    let infoId = $(this).attr('id');
+    $('.info-id-text').text(`ID: ${infoId}`);
+    let parentId = $('.containers-card-wrapper.active-element').attr('id');
+    $('.info-id-parent-block').text(`ParentID: ${parentId}`);
+    let colors = $('.containers-card.active-element .card-btn').css('background-image');
+
+    let colorValues = colors.match(/rgba?\([^)]+\)/g);
+
+    if (colorValues && colorValues.length >= 2) {
+        $('#shape-color-overlay1').val(rgbToHexColorCard(colorValues[0]));
+        $('#shape-color-overlay2').val(rgbToHexColorCard(colorValues[1]));
+    }
+})
+function rgbToHexColorCard(rgb) {
+    let values = rgb.match(/\d+/g);
+    if (values && values.length === 3) {
+        return '#' + values.map(val => {
+            let hex = parseInt(val).toString(16);
+            return hex.length === 1 ? '0' + hex : hex;
+        }).join('');
+    }
+    return '';
+}
+
 $(document).on('click', '.containers-card-wrapper', function(e) {
     e.preventDefault();
-    removeActiveClassElement($(this))
+    removeActiveClassElement($(this));
+    let infoId = $(this).attr('id');
+    $('.info-id-text').text(`ID: ${infoId}`);
+    let parentId = $('.containers-card-wrapper.active-element').attr('id');
+    $('.info-id-parent-block').text(`ParentID: ${parentId}`);
+
     $(this).parent().addClass('active-element');
     $('.card-result').text(`${$(this).find('.containers-card').length}`);
 
@@ -1285,8 +1694,6 @@ $(document).on('click', '.containers-card-wrapper', function(e) {
     $('#settings-button').hide();
     $('#settings-card').show();
 })
-
-
 
 $(document).on('click', '.containers-button', function () {
     removeActiveClassElement($(this))
@@ -1342,57 +1749,57 @@ $(document).on('click', '.containers-button', function () {
 });
 
 $(document).on('click', '.containers-text', function () {
-    removeActiveClassElement($(this))
+    removeActiveClassElement($(this));
+    let infoId = $(this).attr('id');
+    $('.info-id-text').text(`ID: ${infoId}`);
 
     textLeftCount = Math.floor(parseInt($(this).css('left')) / parseInt($(this).parent().css('width')) * 100);
-    textTopCount = Math.floor(parseInt($(this).css('top')) / parseInt($(this).parent().css('height')) * 100);
+    textTopCount = Math.floor(parseInt($(this).css('top')) / parseInt($(this).parent().css('height')) * 100) + 1;
+
+    console.log(textLeftCount, parseInt($(this).css('margin-left')), parseInt($(this).css('margin-right')));
+
+    if ((parseInt($(this).css('margin-left')) >= 20) && (parseInt($(this).css('margin-right')) >= 20)) {
+        $('.containers-text.active-element').css('margin-left', 'auto');
+        $('.containers-text.active-element').css('margin-right', 'auto');
+    }
+
     $('.left-texteditor-result').text(textLeftCount + '%');
     $('.top-texteditor-result').text(textTopCount + '%');
 
-    let sizeValue = $(this).find('.text-span').last().attr('style');
+    // // Сохраните текущие стили элемента
+    // var currentStyles = $(this).attr('style') || '';
 
+    // Установите новые значения для font-size, left и top
+    var newStyles = 'font-size: 16px; left: ' + textLeftCount + '% !important; top: ' + textTopCount + '%;';
 
-    if(sizeValue) {
-        let size = sizeValue.split(';')[0];
-        let match = size.match(/(\d+\.\d+)/);
-        if(match) {
-            let number = vwToPx(+parseFloat(match[0]));
-            $('.toolbar-text #size').val(`${Math.floor(number)}`).prop('selected', true);
-        }
-    } else {
-        // let size = parseInt($(this).css('font-size'));
-        $(this).attr('style', 'font-size:16px;');
-        $('.toolbar-text #size').val('16').prop('selected', true);
+    // Получите текущий background-color
+    var currentBackgroundColor = $(this).css('background-color');
+
+    // Если background-color есть, добавьте его к новым стилям
+    if (currentBackgroundColor) {
+        newStyles += ' background-color: ' + currentBackgroundColor + ';';
     }
 
-    let fontColor = $(this).find('font').last().attr('color');
+    // // Объедините текущие и новые стили
+    // var combinedStyles = currentStyles + newStyles;
 
+    // Установите комбинированные стили обратно элементу
+    $(this).attr('style', newStyles);
+
+    let fontColor = $(this).find('font').last().attr('color');
     let fontFace = $(this).find('font').last().attr('face');
 
-    if(fontColor) {
+    if (fontColor) {
         $('.sp-preview-inner').attr('style', `background-color: ${fontColor}`);
     } else {
-        $('.sp-preview-inner').attr('style', `background-color: #fff`);    }
+        $('.sp-preview-inner').attr('style', `background-color: #fff`);
+    }
 
-
-    if(fontFace) {
+    if (fontFace) {
         $('.toolbar-text #fonts').val(fontFace).prop('selected', true);
     } else {
         $('.toolbar-text #fonts').val('Arial').prop('selected', true);
     }
-
-
-    // if(isNaN(sizeValue)) {
-    //     sizeValue = parseInt($(this).css('font-size'))
-    //     console.log('sizeValue', sizeValue);
-    // } else {
-    //     console.log('RRRRRRRRR', vwToPx(sizeValue));
-    // }
-
-    // $('.toolbar-text #size').val(`${Math.floor(parseInt($('.containers-text.active-element').css('font-size')))}`).prop('selected', true);
-    // $('.sp-preview-inner').attr('style', "background-color: rgb(0, 0, 0)");
-    // $('.toolbar-text #fonts').val('Arial').prop('selected', true);
-
 
     if ($(this).css('margin').length > 4) {
         $('#text-center').prop('checked', true);
@@ -1400,20 +1807,14 @@ $(document).on('click', '.containers-text', function () {
         $('#text-center').prop('checked', false);
     }
 
-    if ($(this).hasClass('active-element')) {
-    } else {
-        $('.active-element').each(function () {
-            $(this).removeClass('active-element');
-        });
-
+    if (!$(this).hasClass('active-element')) {
+        $('.active-element').removeClass('active-element');
         $(this).addClass('active-element');
         let draggableContainer = $(this).parent();
-
         var parentWidth = draggableContainer.width();
         var elementWidth = $(this).width();
         var widthPercentage = (elementWidth / parentWidth) * 100;
         $('#tab2-text-style .width-text').val(Math.floor(widthPercentage) + '%');
-        //   });
     }
 
     $('.editor').html($(this).html());
@@ -1425,8 +1826,8 @@ $(document).on('click', '.containers-text', function () {
     $('#settings-card').hide();
 });
 
-
 $(document).on('click', '.html-block-content', function () {
+
     removeActiveClassElement($(this));
     // $(".html-block-content").draggable({ disabled: true });
     // let draggableContainer = $(this).parent();
@@ -1469,13 +1870,12 @@ $(document).on('click', '.chart-container.active-element', function () {
 });
 
 $(document).on('click', '.isResizable', function () {
-    console.log('CLICK CHART')
-
     removeActiveClassElement($(this));
     $(this).find('canvas').addClass('active-element');
+    let infoId = $(this).find('canvas').attr('id')
+    $('.info-id-text').text(`ID: ${infoId}`);
+
     $(this).addClass('active-element');
-    // widthChart = $(this).css('width');
-    // console.log('widthChart', widthChart)
     chartLeftCount = Math.floor(parseInt($(this).css('left')) / parseInt($(this).parent().css('width')) * 100);
     chartTopCount = Math.floor(parseInt($(this).css('top')) / parseInt($(this).parent().css('height')) * 100);
 
@@ -1503,6 +1903,7 @@ $(document).on('click', '.isResizable', function () {
     $('#settings-image').hide();
     $('#settings-text').hide();
     $('#settings-chart').show();
+    $('#settings-table').hide();
     // $('#settings-html').hide();
     $('#settings-button').hide();
     $('#settings-card').hide();
@@ -1510,15 +1911,9 @@ $(document).on('click', '.isResizable', function () {
 
 $(document).on('click', '.imageWrapper', function () {
     removeActiveClassElement($(this))
-    // console.log('WIDTH IMAGE', Math.floor(parseInt($(this).parent().css('width'))
-    //     / parseInt($(this).parent().parent().css('width')) * 100), parseInt($(this).parent().css('width')));
-    // console.log('height IMAGE', Math.floor(parseInt($(this).parent().css('height'))
-    //     / parseInt($(this).parent().parent().css('height')) * 100), parseInt($(this).parent().css('height')));
-// let unitW = $(this).parent().css('width').split(' ');
-// let unitH = $(this).parent().css('height').split(' ');
-// console.log(unitW, unitH)
 
-    // console.log(unitWidthHeight)
+    let infoId = $(this).find('img').attr('id');
+    $('.info-id-text').text(`ID: ${infoId}`);
 
     if (unitWidthHeight == "px") {
         widthImgSize = parseInt($(this).parent().css('width'));
@@ -1530,9 +1925,6 @@ $(document).on('click', '.imageWrapper', function () {
         heightImgSize = Math.floor(parseInt($(this).parent().css('height'))
             / parseInt($(this).parent().parent().css('height')) * 100);
     }
-
-    console.log(heightImgSize, widthImgSize)
-
 
     $(`#settings-image .width-img-result`).text(`${widthImgSize}${unitWidthHeight}`);
     $(`#settings-image .height-img-result`).text(`${heightImgSize}${unitWidthHeight}`);
@@ -1546,14 +1938,9 @@ $(document).on('click', '.imageWrapper', function () {
     $('#settings-html').hide();
     $('#settings-text').hide();
     $('#settings-chart').hide();
+    $('#settings-table').hide();
     $('#settings-button').hide();
     $('#settings-card').hide();
-
-    // console.log('Left', Math.round(parseInt($(this).parent().css('left'))
-    //     / parseInt($(this).parent().parent().css('width')) * 100))
-    //
-    // console.log('Top', Math.round(parseInt($(this).parent().css('left'))
-    //     / parseInt($(this).parent().parent().css('width')) * 100))
 
     leftImgCount = Math.round(parseInt($(this).parent().css('left'))
         / parseInt($(this).parent().parent().css('width')) * 100);
@@ -1576,22 +1963,12 @@ $(document).on('click', '.build-main-field', function (event) {
 
     if (clickedElement.hasClass('block-drag') || clickedElement.hasClass('temp-span')
         || clickedElement.hasClass('column-elem')) {
-        // $(this).children().each(function () {
-        //     $(this).attr('dragable', false);
-        //     $(this).removeClass('active-element');
-        // });
-        $('.block-drag').each(function () {
-            // console.log('tut dragable elem')
-            // $(this).children().removeAttr("draggable")
-            // $(this).children().removeClass('ui-draggable')
-            // $(this).children().removeClass('ui-draggable-handle')
-            // $(this).children().removeClass('active-element');
 
+        $('.block-drag').each(function () {
             if ($('canvas').length > 0) {
                 $('canvas').removeClass('active-element');
-                // $('canvas').attr('draggable', false);
             }
-
+            $('#settings-table').hide();
             $('#settings-image').hide();
             $('#settings-html').hide();
             $('#settings-text').hide();
@@ -1674,12 +2051,6 @@ $(document).on('click', '.apply-btn-html', function () {
             cssCode = $('#css-code-input').val();
             $('.html-block-content').attr('data-style', cssCode);
             let blockClass = generateBlockClass();
-            // var htmlBlockContent =
-            //     $(`<div class="html-block-content" data-style='${cssCode}' style="display: inline-block;"
-            //     draggable="true"></div>`).html(htmlCode);
-            // $(this).append(htmlBlockContent);
-            //
-            // console.log(htmlCode.includes('isResizable'))
 
             $('.html-block-content').attr('data-style', cssCode)
             $('.html-block-content').html(htmlCode);
@@ -1745,17 +2116,33 @@ $(document).on('change', '#html-code-input', function () {
 
 //
 $('.img-file-input').change(function (e) {
-
     const reader = new FileReader();
     const inputTarget = e.target;
     const file = inputTarget.files[0];
-    console.log(file)
+    const imgElement = $('.imageWrapper.active-element .image');
+    const imgId = imgElement.attr('id');
+
     reader.addEventListener("load", function (e) {
         const readerTarget = e.target;
-        $('.imageWrapper.active-element .image').attr('src', readerTarget.result);
+        imgElement.attr('src', readerTarget.result);
+        if(imgObj.length) {
+            for (let i = 0; i < imgObj.length; i++) {
+                if (imgObj[i].id === imgId) {
+                    imgObj[i].src = readerTarget.result;
+                    break;
+                }
+            }
+        } else {
+            imgObj.push({
+                'id': imgId,
+                'src': readerTarget.result
+            })
+        }
     });
+
     reader.readAsDataURL(file);
 });
+
 
 
 //DELETE ELEMENTS
@@ -1767,9 +2154,12 @@ $(document).on('click', '.delete-html', function () {
 })
 
 $(document).on('click', '.delete-image', function () {
+    let id = $('.imageWrapper.active-element img').attr('id');
+    imgObj = imgObj.filter(item => item.id !== id);
+    
     $('.imageWrapper.active-element').parent().remove();
     $('#settings-image').hide();
-})
+});
 
 $(document).on('click', '.delete-button', function () {
     $('.containers-button.active-element').remove();
@@ -1827,7 +2217,7 @@ backgroundColor('#settings-button', '.containers-button.active-element .button-b
 colorOverlay('#settings-column', '.column-elem');
 colorOverlay('#settings-row', '.build-row1');
 
-colorOverlay('#settings-card', '.containers-card .card-btn');
+colorOverlayCard('#settings-card', '.containers-card .card-btn');
 
 resetOverlay('#settings-column', '.column-elem');
 resetOverlay('#settings-row', '.build-row1');

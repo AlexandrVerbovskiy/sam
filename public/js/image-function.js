@@ -19,16 +19,16 @@ $(`#tab1-image-layout #margin-item`).on('change', function () {
     if(unitWidthHeight == "px") {
         widthImgSize = +parseInt($('.imageWrapper.active-element').parent().css('width'));
         heightImgSize = +parseInt($('.imageWrapper.active-element').parent().css('height'));
-        console.log('widthImgSize', widthImgSize)
-        console.log('heightImgSize', heightImgSize)
+        // console.log('widthImgSize', widthImgSize)
+        // console.log('heightImgSize', heightImgSize)
     } else {
         widthImgSize = +Math.floor(parseInt($('.imageWrapper.active-element').parent().css('width'))
             /parseInt($('.imageWrapper.active-element').parent().parent().css('width')) *100);
 
         heightImgSize = +Math.floor(parseInt($('.imageWrapper.active-element').parent().css('height'))
             /parseInt($('.imageWrapper.active-element').parent().parent().css('height')) *100);
-        console.log('widthImgSize', widthImgSize)
-        console.log('heightImgSize', heightImgSize)
+        // console.log('widthImgSize', widthImgSize)
+        // console.log('heightImgSize', heightImgSize)
     }
 
     $(`#settings-image .width-img-result`).text(`${widthImgSize}${unitWidthHeight}`);
@@ -51,7 +51,7 @@ function widthImgUp(classBlock, classElem) {
     });
     $(document).on('click', `${classBlock} .width-up`, function () {
         increaseWidth();
-        console.log(parseInt(widthImgSize), widthImgSize)
+        // console.log(parseInt(widthImgSize), widthImgSize)
     });
 
     function increaseWidth() {
@@ -76,7 +76,6 @@ function widthImgDown(classBlock, classElem) {
 
     $(document).on('click', `${classBlock} .width-down`, function () {
         increaseWidthDown();
-        console.log(widthImgSize)
     });
 
     function increaseWidthDown() {
@@ -103,7 +102,6 @@ function heightImgUp(classBlock, classElem) {
 
     $(document).on('click', `${classBlock} .height-up`, function () {
         increaseHeightUp();
-        console.log(heightImgSize)
     });
 
     function increaseHeightUp() {
@@ -127,7 +125,7 @@ function heightImgDown(classBlock, classElem) {
 
     $(document).on('click', `${classBlock} .height-down`, function () {
         increaseHeightDown();
-        console.log(heightImgSize)
+       // console.log(heightImgSize)
     });
 
     function increaseHeightDown() {
@@ -359,3 +357,14 @@ function imgTopDown(classBlock, classElem) {
         $(`.imageWrapper.active-element`).parent().css("top", `${imgTopCount}%`)
     }
 }
+
+
+$('.left-img-result').on('input', function() {
+    leftImgCount = parseInt($(this).text())
+    $(`.imageWrapper.active-element`).parent().attr('style', 'margin: px; left: ' + leftImgCount + '%; top: ' + topImgCount + '%;');
+});
+
+$('.top-img-result').on('input', function() {
+    topImgCount = parseInt($(this).text())
+    $(`.imageWrapper.active-element`).parent().attr('style', 'margin: px; left: ' + leftImgCount + '%; top: ' + topImgCount + '%;');
+});

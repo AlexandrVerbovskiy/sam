@@ -19,7 +19,6 @@
             <div class="form" style="margin-top: -20px">
                 <form method="POST" action="{{ route('register') }}" class="reg-form">
                     @csrf
-
                     <div class="row mt-0">
                         {{--                        <label for="name" class="col-md-2 col-form-label text-md-end"></label>--}}
 
@@ -27,81 +26,20 @@
                             <input id="name" type="text" class="field @error('name') is-invalid @enderror"
                                    name="name" value="{{ old('name') }}" required autocomplete="name" autofocus
                                    placeholder="Name">
-
                             @error('name')
                             <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
                                     </span>
                             @enderror
                         </div>
+
                     </div>
-{{--                    <div class="row mt-0">--}}
-{{--                        --}}{{--                        <label for="vat" class="col-md-2 col-form-label text-md-end"></label>--}}
-
-{{--                        <div class="col-md-10 input-wrapper-reg" style="display: flex;--}}
-{{--    margin: auto;">--}}
-{{--                            <input id="vat" type="text" class="field @error('vat') is-invalid @enderror"--}}
-{{--                                   name="vat" value="{{ old('vat') }}" required placeholder="VAT Number">--}}
-
-{{--                            @error('vat')--}}
-{{--                            <span class="invalid-feedback" role="alert">--}}
-{{--                                        <strong>{{ $message }}</strong>--}}
-{{--                                    </span>--}}
-{{--                            @enderror--}}
-{{--                        </div>--}}
-{{--                    </div>--}}
-{{--                    <div class="row">--}}
-{{--                        --}}{{--                        <label for="address" class="col-md-2 col-form-label text-md-end"></label>--}}
-
-{{--                        <div class="col-md-10 input-wrapper-reg" style="display: flex;--}}
-{{--    margin: auto;">--}}
-{{--                            <input id="address" type="text" class="field @error('address') is-invalid @enderror"--}}
-{{--                                   name="address" value="{{ old('address') }}" required placeholder="Address">--}}
-{{--                            @error('address')--}}
-{{--                            <span class="invalid-feedback" role="alert">--}}
-{{--                                        <strong>{{ $message }}</strong>--}}
-{{--                                    </span>--}}
-{{--                            @enderror--}}
-{{--                        </div>--}}
-{{--                    </div>--}}
-{{--                    <div class="row ms-4 col-md-10 small-input-reg-wrapper" style="display: flex;--}}
-{{--    margin: auto;">--}}
-{{--                        <div class="row mt-0 col-6 p-0 input-city">--}}
-{{--                            --}}{{--                            <label for="address" class="col-md-2 col-form-label text-md-end"></label>--}}
-
-{{--                            <div class="col-md-10">--}}
-{{--                                <input id="city" type="text" class="field @error('city') is-invalid @enderror ms-3"--}}
-{{--                                       name="city" value="{{ old('city') }}" required placeholder="City">--}}
-{{--                                @error('city')--}}
-{{--                                <span class="invalid-feedback" role="alert">--}}
-{{--                                        <strong>{{ $message }}</strong>--}}
-{{--                                    </span>--}}
-{{--                                @enderror--}}
-{{--                            </div>--}}
-{{--                        </div>--}}
-{{--                        <div class="row mt-0 col-6 p-0 input-zip">--}}
-{{--                            <div class="col-md-10 me-1">--}}
-{{--                                <input id="zipcode" type="text" class="field @error('zipcode') is-invalid @enderror"--}}
-{{--                                       name="zipcode" value="{{ old('zipcode') }}" required placeholder="Zipcode"--}}
-{{--                                       style="width: 100%;">--}}
-{{--                                @error('zipcode')--}}
-{{--                                <span class="invalid-feedback" role="alert">--}}
-{{--                                        <strong>{{ $message }}</strong>--}}
-{{--                                    </span>--}}
-{{--                                @enderror--}}
-{{--                            </div>--}}
-{{--                        </div>--}}
-{{--                    </div>--}}
-
                     <div class="row mt-0">
                         {{--                        <label for="email" class="col-md-2 col-form-label text-md-end"></label>--}}
-
-                        <div class="col-md-10 input-wrapper-reg" style="display: flex;
-    margin: auto;">
+                        <div class="col-md-10 input-wrapper-reg" style="display: flex; flex-direction: column; margin: auto;">
                             <input id="email" type="email" class="field @error('email') is-invalid @enderror"
                                    name="email" value="{{ old('email') }}" required autocomplete="email"
-                                   placeholder="Email">
-
+                                   placeholder="Email" style="margin: auto">
                             @error('email')
                             <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -120,13 +58,13 @@
                             <input id="password" type="password"
                                    class="field @error('password') is-invalid @enderror" name="password" required
                                    autocomplete="new-password" placeholder="Password">
-
-                            @error('password')
-                            <span class="invalid-feedback" role="alert" style="display: block">
+                            <i class="toggle-password fa-regular fa-eye-slash"></i>
+                        </div>
+                        @error('password')
+                        <span class="invalid-feedback" role="alert" style="display: block">
                                         <strong>{{ $message }}</strong>
                                     </span>
-                            @enderror
-                        </div>
+                        @enderror
                     </div>
 
                     <div class="row mt-0">
@@ -138,14 +76,58 @@
                             <input id="password-confirm" type="password" class="field"
                                    name="password_confirmation"
                                    required autocomplete="new-password" placeholder="Confirm Password">
+                            <i class="toggle-password fa-regular fa-eye-slash"></i>
                         </div>
+
+{{--                    <div class="row mt-1">--}}
+{{--                        <label for="remember-me" class="label-input-reg">--}}
+{{--                            <input type="checkbox" id="remember-me" class="settings-checkbox-reg" name="remember">--}}
+{{--                            <span class="label-reg">Remember me</span>--}}
+{{--                        </label>--}}
+{{--                    </div>--}}
+            </div>
+                    <ul id="password-validator">
+                        <li data-val-regex="^.{8,20}$">
+                            <i class="fa-solid fa-check"></i>
+                            Between 8 and 20 characters long.
+                        </li>
+                        <li data-val-regex="[A-Z]">
+                            <i class="fa-solid fa-check"></i>
+                            Contain at least one uppercase letter.
+                        </li>
+                        <li data-val-regex="[a-z]">
+                            <i class="fa-solid fa-check"></i>
+                            Contain at least one lowercase letter.
+                        </li>
+                        <li data-val-regex="[0-9]">
+                            <i class="fa-solid fa-check"></i>
+                            Contain at least one number.
+                        </li>
+                        <li data-val-regex="[^A-Za-z0-9_]">
+                            <i class="fa-solid fa-check"></i>
+                            Contain at least one special character.
+                        </li>
+                    </ul>
+                    <div class="row">
+                        <label for="terms" class="label-input-reg justify-content-start label-input-terms">
+                            <input type="checkbox" id="terms" class="settings-checkbox-reg" name="checkbox-group" value="false">
+                            <span class="label-reg">I agree to the
+                                <a class="reg-link" href="/terms-and-conditions">Terms and conditions</a>
+                            </span>
+                        </label>
+                        <label for="privacy-policy" class="label-input-reg justify-content-start label-input-terms">
+                            <input type="checkbox" id="privacy-policy" class="settings-checkbox-reg" name="checkbox-group" value="false">
+                            <span class="label-reg">I accept all
+                                <a class="reg-link" href="/privacy-policy">Privacy policy</a>
+                            </span>
+                        </label>
                     </div>
                     <div class="row mb-0">
                         <div class="col-md-10 sign-up-block" style="display: flex;
     margin: auto;     justify-content: center;
   width: 84%;
     margin-left: 36px;">
-                            <button type="submit" class="btn reg">
+                            <button type="submit" class="btn reg reg-disabled">
                                 {{ __('Sign up') }}
                             </button>
                         </div>

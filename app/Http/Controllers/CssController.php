@@ -42,6 +42,33 @@ class CssController extends Controller
         return response($cssContent)->header('Content-Type', 'text/css');
     }
 
+    public function readCssApi()
+    {
+        $cssFiles = [
+            'css/libs/all.min.css',
+            'css/libs/libs_font-awesome_5.15.3_css_all.min.css',
+            'css/all.min.css',
+            'css/html.css',
+            'css/table.css',
+            'css/chart.css',
+            'css/builder.css',
+            'css/app.css',
+            'css/builder.css',
+            'css/text-button-editor.css',
+        ];
+        $cssContent = '';
+
+        foreach ($cssFiles as $cssFile) {
+            $cssPath = public_path($cssFile);
+
+            if (file_exists($cssPath)) {
+                $cssContent .= file_get_contents($cssPath);
+            }
+        }
+
+        return $cssContent;
+    }
+
     public function readJs()
     {
         $jsFiles = [

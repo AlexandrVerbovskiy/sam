@@ -95,7 +95,7 @@ $('.left-chart-result').on('input', function() {
     $(`.isResizable.active-element`).css("left", `${chartLeftCount}%`);
 
     let wElem = Math.ceil(parseInt($('.isResizable.active-element').css('width'))/ parseInt($('.isResizable.active-element').parent().css('width'))*100);
-    console.log(wElem)
+    // console.log(wElem)
     if (chartLeftCount >= (100-wElem)) {
         chartLeftCount = (100-wElem);
         $(this).text(`${chartLeftCount} %`);
@@ -122,7 +122,7 @@ function chartLeftUp(classBlock, classElem) {
         $(`${classBlock} .left-chart-result`).text(`${chartLeftCount}%`);
         $(`${classElem}.active-element`).css("left", `${chartLeftCount}%`);
         let wElem = Math.ceil(parseInt($('.isResizable.active-element').css('width'))/ parseInt($('.isResizable.active-element').parent().css('width'))*100);
-        console.log(wElem)
+        // console.log(wElem)
         if (chartLeftCount >= (100-wElem)) {
             chartLeftCount = (100-wElem);
         } else {
@@ -253,7 +253,7 @@ $('.top-chart-result').on('input', function() {
     $(`.isResizable.active-element`).css("top", `${chartTopCount}%`);
 
     let hElem = Math.ceil(parseInt($('.isResizable.active-element').css('height'))/ parseInt($('.isResizable.active-element').parent().css('height'))*100);
-    console.log(hElem)
+    // console.log(hElem)
     if(chartTopCount >= (100-hElem)) {
         chartTopCount = 100-hElem;
         $(this).text(`${chartTopCount} %`);
@@ -280,7 +280,7 @@ function chartTopUp(classBlock, classElem) {
         $(`${classBlock} .top-chart-result`).text(`${chartTopCount}%`);
         $(`${classElem}.active-element`).css("top", `${chartTopCount}%`);
         let hElem = Math.ceil(parseInt($('.isResizable.active-element').css('height'))/ parseInt($('.isResizable.active-element').parent().css('height'))*100);
-        console.log(hElem)
+        // console.log(hElem)
         if(chartTopCount >= (100-hElem)) {
             chartTopCount = 100-hElem
         } else {

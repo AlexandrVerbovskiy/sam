@@ -102,16 +102,8 @@
                 <div class="select-title">Left</div>
                 <div class="btn-style-item global-color-wrapper" style="display: flex;justify-content: space-between;">
                     <div class="left-text-up"></div>
-                    <div class="select-title left-texteditor-result">1</div>
+                    <div class="select-title left-texteditor-result" contenteditable="true">1</div>
                     <div class="left-text-down"></div>
-                </div>
-            </div>
-            <div class="select-block">
-                <div class="select-title">Top</div>
-                <div class="btn-style-item global-color-wrapper" style="display: flex;justify-content: space-between;">
-                    <div class="top-text-up"></div>
-                    <div class="select-title top-texteditor-result">1</div>
-                    <div class="top-text-down"></div>
                 </div>
             </div>
             <div class="select-block"style="justify-content: flex-end">
@@ -120,6 +112,15 @@
                     <span class="label-center-text">Center block horizontally</span>
                 </label>
             </div>
+            <div class="select-block">
+                <div class="select-title">Top</div>
+                <div class="btn-style-item global-color-wrapper" style="display: flex;justify-content: space-between;">
+                    <div class="top-text-up"></div>
+                    <div class="select-title top-texteditor-result" contenteditable="true">1</div>
+                    <div class="top-text-down"></div>
+                </div>
+            </div>
+
             <div class="select-block">
                 <div class="select-title">Border</div>
                 <div class="btn-style-item global-color-wrapper" style="display: flex;justify-content: space-between;">

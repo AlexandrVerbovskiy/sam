@@ -9,14 +9,14 @@
 .dataset-block,
 .extra-data-block {
     width: 100%;
-    border: 1px solid #ffffff59;
+    border: 1px solid var(--color-white);
     padding: 4px;
     border-radius: 5px;
 }
 
-.extra-data-block {
-    background-color: #21212138;
-}
+/*.extra-data-block {*/
+/*    background-color: #21212138;*/
+/*}*/
 
 .select-block-chart {
     flex-direction: column;
@@ -64,16 +64,18 @@
 
 .chart-container {
     position: relative;
-    height: auto;
     width: 100%;
     display: flex;
     align-items: center;
+    height: inherit;
+    max-height: inherit;
+    /*width: max-content !important;*/
 }
 
 .chart-container canvas {
     background-color: #fff;
-    /*min-width: 390px !important;*/
-    /*min-height: 200px !important;*/
+    /*min-width: 300px !important;*/
+    /*min-height: 260px !important;*/
     /*max-height: max-content !important;*/
     /*max-width: max-content;*/
     padding: 5px;
@@ -83,9 +85,9 @@
 
 /*Resizeable*/
 .isResizable {
-    background-color: #ffffff;
+    background-color: #fff;
     padding: 5px;
-    border: 1px solid #d8d8d8;
+    /*border: 1px solid #d8d8d8;*/
     overflow: visible;
     /* Not usable in IE */
     /* resize: both; */
@@ -122,19 +124,20 @@
     position: relative;
     width: 80%;
     height: 38px;
-    background: var(--color-builderBtn);
-    border: 1px solid #fff;
+    background: transparent;
+    border: 1px solid var(--color-white);
     line-height: 1;
     border-radius: 5px;
     padding: 5px 4px;
-    color: #fff;
+    color: var(--color-white);
     text-align: center;
     margin: auto;
     transition: all 0.3s ease;
 }
+
 .file-upload:hover {
-    border-color: #4461f2;
-    color: #4461f2;
+    border-color: var(--color-btn-active);
+    color: var(--color-btn-active);
 }
 .file-upload input[type="file"]{
     display: none;
@@ -153,8 +156,7 @@
 }
 
 .output {
-    color: #fff;
-    color: #fff;
+    color: var(--color-white);
     overflow: scroll;
     /*min-width: max-content;*/
     min-height: max-content;
@@ -168,16 +170,17 @@
 }
 
 .output table tr td {
-    border: 1px solid #fff;
+    border: 1px solid var(--color-white);
     padding: 3px;
+    color: var(--color-white);
 }
 
 #loadDataFromTable {
     display: none;
-    color: #fff;
+    color: var(--color-white);
     padding: 7px 30px;
-    background: #404349;
-    border: 1px solid #404349;
+    background: var(--color-builderItems);
+    border: 1px solid var(--color-builderItems);
     border-radius: 5px;
     margin: auto;
     cursor: pointer;
@@ -203,6 +206,15 @@
     box-sizing: content-box;
     overflow: hidden;
 }
+.settings-checkbox-reg {
+    position: relative !important;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    margin: 2px 6px;
+    box-sizing: content-box;
+    overflow: hidden;
+}
 .settings-checkbox:before {
     content: '';
     display: block;
@@ -212,12 +224,29 @@
     border: 2px solid #ccc;
     transition: 0.2s border-color ease;
 }
+.settings-checkbox-reg:before {
+    content: '';
+    display: block;
+    box-sizing: content-box;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #ccc;
+    transition: 0.2s border-color ease;
+}
 
 .settings-checkbox:checked:before {
-    border-color: #4461f2;
+    border-color: var(--color-btn-active);
+    transition: 0.5s border-color ease;
+}
+.settings-checkbox-reg:checked:before {
+    border-color: var(--color-btn-active);
     transition: 0.5s border-color ease;
 }
 .settings-checkbox:disabled:before {
+    border-color: #ccc;
+    background-color: #ccc;
+}
+.settings-checkbox-reg:disabled:before {
     border-color: #ccc;
     background-color: #ccc;
 }
@@ -229,14 +258,32 @@
     top: 50%;
     left: 50%;
     transform-origin: 50% 50%;
-    background-color: #4461f2;
+    background-color: var(--color-btn-active);
     width: 16px;
     height: 16px;
     border-radius: 100vh;
     transform: translate(-50%, -50%) scale(0);
 }
 
+.settings-checkbox-reg:after {
+    width: 12px !important;
+    height: 12px !important;
+    content: '';
+    display: block;
+    position: absolute;
+    box-sizing: content-box;
+    top: 50%;
+    left: 50%;
+    transform-origin: 50% 50%;
+    background-color: var(--color-btn-active);
+    border-radius: 100vh;
+    transform: translate(-50%, -50%) scale(0);
+}
+
 .settings-checkbox:before {
+    border-radius: 4px;
+}
+.settings-checkbox-reg:before {
     border-radius: 4px;
 }
 .settings-checkbox:after {
@@ -245,9 +292,22 @@
     border-radius: 0;
     transform: translate(-50%, -85%) scale(0) rotate(45deg);
     background-color: transparent;
-    box-shadow: 4px 4px 0px 0px #4461f2;
+    box-shadow: 4px 4px 0px 0px var(--color-btn-active);
 }
+.settings-checkbox-reg:after {
+    width: 8px !important;
+    height: 13px !important;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: 3px 3px 0px 0px var(--color-btn-active) !important;
+}
+
 .settings-checkbox:checked:after {
+    -webkit-animation: toggleOnCheckbox 0.2s ease forwards;
+    animation: toggleOnCheckbox 0.2s ease forwards;
+}
+
+.settings-checkbox-reg:checked:after {
     -webkit-animation: toggleOnCheckbox 0.2s ease forwards;
     animation: toggleOnCheckbox 0.2s ease forwards;
 }
@@ -255,10 +315,22 @@
     border-radius: 4px;
     transition: 0.2s border-color ease, 0.2s background-color ease;
 }
+
+.settings-checkbox-reg.filled:before {
+    border-radius: 4px;
+    transition: 0.2s border-color ease, 0.2s background-color ease;
+}
 .settings-checkbox.filled:checked:not(:disabled):before {
-    background-color: #4461f2;
+    background-color: var(--color-btn-active);
+}
+.settings-checkbox-reg.filled:checked:not(:disabled):before {
+    background-color: var(--color-btn-active);
 }
 .settings-checkbox.filled:not(:disabled):after {
+    box-shadow: 4px 4px 0px 0px white;
+}
+
+.settings-checkbox-reg.filled:not(:disabled):after {
     box-shadow: 4px 4px 0px 0px white;
 }
 
@@ -267,12 +339,30 @@
     align-items: center;
 }
 
+.label-input-terms {
+    padding-left: 70px;
+    margin-bottom: 5px;
+}
+
+.label-input-reg {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 50px;
+    font-size: 12px;
+}
+
 .label-full-width,
 .label-chart-title,
 .label-show-datasets,
 .label-center-text {
-    color: #fff;
+    color: var(--color-white);
 }
+
+.label-reg {
+    color: var(--color-gray);
+}
+
 .chart-title-field {
     display: none;
 }
@@ -316,12 +406,12 @@
 }
 
 .extra-info-y-axis {
-    color: #fff;
+    color: var(--color-white);
     cursor: pointer;
 }
 
 .extra-info-y-axis.active {
-    color: #4461f2;
+    color: var(--color-btn-active);
 }
 
 .x-axis-block span {

@@ -3,6 +3,8 @@ var builderName = "";
 var companyId = "";
 var link;
 
+var saveJson = [];
+
     $(document).on('input', '.name-builder', function () {
         builderName = $(this).val();
         if (($(this).val().length > 0) && (companyId.length > 0) && (companyId !== "choose company")) {
@@ -21,135 +23,12 @@ var link;
         }
     })
 
-//     $('.save-btn-builder-form').click(function () {
-//         console.log('rerererererere')
-//        // console.log('CLICK', $('.build-main-field .drop-wrapper').closest('.build-table'))
-//         var buildMainField = $('.build-main-field .drop-wrapper');
-//         var tempContainer = $('<div>');
-//         buildMainField.children().each(function () {
-//             tempContainer.append($(this).clone());
-//         });
-//
-//
-//         var fullHtmlCode = tempContainer.html();
-//
-//
-//      //  console.log(fullHtmlCode);
-// // screenshort
-//         var containerElement = $('.drop-wrapper')[0];
-//         $('.drop-wrapper').css('min-height', 'max-content');
-//         $('.drop-wrapper').children().removeClass('.active-element')
-//
-//         var canvas = document.createElement('canvas');
-//         var context = canvas.getContext('2d');
-//
-//         // color canvas
-//         // context.fillStyle = 'lightblue';
-//         // context.fillRect(0, 0, canvas.width, canvas.height);
-//
-//         canvas.width = containerElement.offsetWidth;
-//         canvas.height = containerElement.offsetHeight;
-//
-//
-// //end screenshort
-//         html2canvas(containerElement).then(function (canvas) {
-//             link = document.createElement('img');
-//             link.src = canvas.toDataURL('image/jpeg');
-//
-//             return new Promise((resolve) => {
-//                 link.onload = resolve;
-//             });
-//         }).then(async () => {
-//             await addData(fullHtmlCode);
-//             var zip = await getZipFile(fullHtmlCode);
-//             console.log('THEN', zip);
-//
-//             var formData = new FormData();
-//             formData.append('name', name);
-//             formData.append('data', fullHtmlCode.replaceAll('active-element', ''));
-//             formData.append('company_id', companyId);
-//             formData.append('preview', link.src);
-//             formData.append('zip', new Blob([await zip.generateAsync()], { type: 'application/zip' }), 'my_archive.zip');
-//             $.ajax({
-//                 url: '/builder',
-//                 method: 'POST',
-//                 data: formData,
-//                 processData: false, // Не обрабатывать данные FormData
-//                 contentType: false, // Не устанавливать Content-Type (автоматически установится multipart/form-data)
-//                 // data: {
-//                 //     'name': builderName,
-//                 //     'data': fullHtmlCode.replaceAll('active-element', ''),
-//                 //     "company_id": companyId,
-//                 //     "preview": link.src,
-//                 // },
-//                 success: function (response) {
-//                   console.log(response);
-//                     $('#notif').text('Block was saved')
-//                     $('#notif').addClass('visible-notif');
-//                     setTimeout(() => {
-//                         $('#notif').removeClass('visible-notif');
-//                     }, 3500);
-//                 },
-//                 error: function (xhr, status, error) {
-//                 }
-//             });
-//
-//         })
-//     });
-
-// // Screenshort
-//     $('.save-btn-header-screenshot').on('click', function() {
-//         var containerElement = $('.drop-wrapper')[0];
-//
-//         // Создаем новый холст (canvas)
-//         var canvas = document.createElement('canvas');
-//         var context = canvas.getContext('2d');
-//
-//         // Устанавливаем размеры холста, соответствующие размерам элемента
-//         canvas.width = containerElement.offsetWidth;
-//         canvas.height = containerElement.offsetHeight;
-//
-//         // Отрисовываем содержимое элемента на холсте
-//         html2canvas(containerElement).then(function(canvas) {
-//             // Создаем ссылку для скачивания
-//             var link = document.createElement('a');
-//             link.href = canvas.toDataURL('image/jpeg');
-//             link.download = 'builder_snapshot.jpg'; // Имя файла
-//
-//             // Симулируем клик по ссылке для скачивания
-//             // link.click();
-//
-//             // // Создаем объект FormData
-//             // var formData = new FormData();
-//             // formData.append('image', imageData);
-//             //
-//             // // Отправляем POST-запрос с данными изображения
-//             // $.ajax({
-//             //     url: 'your_api_endpoint',
-//             //     type: 'POST',
-//             //     data: formData,
-//             //     contentType: false,
-//             //     processData: false,
-//             //     success: function(response) {
-//             //         // Обработка успешного ответа
-//             //         console.log('Image uploaded successfully');
-//             //         console.log(response);
-//             //     },
-//             //     error: function(xhr, status, error) {
-//             //         // Обработка ошибки
-//             //         console.error('Image upload failed');
-//             //         console.error(xhr, status, error);
-//             //     }
-//             // });
-//
-//         });
-//     });
-
-
 // Parse Style from block
 var collectedStyles = '';
 var zip;
-$(document).on('click', '.save-btn-builder-form', async function () {
+$(document).off('click', '.save-btn-builder-form').on('click', '.save-btn-builder-form', async function () {
+    $('.box-builder').removeClass('loader-hidden');
+
     var buildMainField = $('.build-main-field .drop-wrapper');
     var tempContainer = $('<div>');
     buildMainField.children().each(function () {
@@ -179,13 +58,15 @@ $(document).on('click', '.save-btn-builder-form', async function () {
         await addData(fullHtmlCode);
 
         getZipFile(fullHtmlCode, async function(zipe) {
-            console.log('THEN', zipe);
 
             var formData = new FormData();
             formData.append('name', builderName);
             formData.append('data', fullHtmlCode.replaceAll('active-element', ''));
             formData.append('company_id', companyId);
             formData.append('preview', link.src);
+
+            var dataObjString = JSON.stringify(builderJson);
+            formData.append('data_obj', dataObjString);
 
             var zipBlob = new Blob([await zipe.generateAsync({ type: 'blob' })], { type: 'application/zip' });
             formData.append('zip', zipBlob, `${builderName}.zip`);
@@ -197,15 +78,29 @@ $(document).on('click', '.save-btn-builder-form', async function () {
                 processData: false,
                 contentType: false,
                 success: function (response) {
-                    console.log(response);
-                    $('#notif').text('Block was saved')
+                    // console.log('RESPONSE', response);
+                    let builder = response.data.builder.json;
+                    let id = response.data.builder.id;
+                    $('.box-builder').addClass('loader-hidden');
+                    // renderingBuilderUpdate(builder);
+                    setTimeout(() => {
+                        window.location.href=`/update-builder/${id}`
+                    },200)
+                    $('#notif').text('Dashboard was saved')
                     $('#notif').addClass('visible-notif');
                     setTimeout(() => {
                         $('#notif').removeClass('visible-notif');
+                        window.location.href=`/update-builder/${id}`
                     }, 3500);
                 },
                 error: function (xhr, status, error) {
                     console.error(error);
+                    console.error('Error', error);
+                    $('#notif').text('Something went wrong');
+                    $('#notif').addClass('visible-notif');
+                    setTimeout(() => {
+                        $('#notif').removeClass('visible-notif');
+                    }, 3500);
                 }
             });
         });
@@ -228,7 +123,7 @@ $(document).on('click', '#delete-builder', function () {
         },
         success: function (response) {
            // console.log(response);
-            $('#notif').text('Block was deleted')
+            $('#notif').text('Dashboard was deleted')
             $('#notif').addClass('visible-notif');
             setTimeout(() => {
                 $('#notif').removeClass('visible-notif');
@@ -241,94 +136,198 @@ $(document).on('click', '#delete-builder', function () {
     });
 })
 
-$(document).on('click', '.update-btn-block', function () {
 
-    var buildMainField = $('.build-main-field .drop-wrapper');
-    var tempContainer = $('<div>');
+// Update
+$(document).off('click', '.update-btn-block').on('click', '.update-btn-block', async function () {
+    try {
+        $('.box-builder').removeClass('loader-hidden');
+        const id = $(this).attr('data-id');
+
+        const fullHtmlCode = await generateFullHtmlCode();
+      //  console.log('fullHTML', fullHtmlCode)
+
+        const cleanedHtmlCode = fullHtmlCode.replaceAll('active-element', '');
+
+        await updatePreviewAndSendData(id, cleanedHtmlCode);
+
+    } catch (error) {
+        handleError(error);
+    }
+});
+
+async function generateFullHtmlCode() {
+    const buildMainField = $('.build-main-field .drop-wrapper');
+    const tempContainer = $('<div>');
+
     buildMainField.children().each(function () {
         tempContainer.append($(this).clone());
     });
-    let fullHtmlCode = tempContainer.html();
-    let id = $(this).attr('data-id')
 
-    // console.log('datasetChart', datasetChart),
-    // console.log('labelsChart', labelsChart);
-    // console.log('typeChart',  typeChart);
+    return tempContainer.html();
+}
 
-    var savedChartCode = fullHtmlCode;
-    $('#other-container').html(savedChartCode);
-    addData(fullHtmlCode);
-    getZipFile(fullHtmlCode);
+async function updatePreviewAndSendData(id, fullHtmlCode) {
+    $('#other-container').html(fullHtmlCode);
 
-    // screenshort
-    var containerElement = $('.drop-wrapper')[0];
+    await addData(fullHtmlCode);
+
+    const containerElement = $('.drop-wrapper')[0];
     $('.drop-wrapper').css('min-height', 'max-content');
-    $('.drop-wrapper').children().removeClass('.active-element')
+    $('.drop-wrapper').children().removeClass('active-element');
 
-    var canvas = document.createElement('canvas');
-    var context = canvas.getContext('2d');
-
+    const canvas = document.createElement('canvas');
     canvas.width = containerElement.offsetWidth;
     canvas.height = containerElement.offsetHeight;
 
-    html2canvas(containerElement).then(function (canvas) {
-        link = document.createElement('img');
-        link.src = canvas.toDataURL('image/jpeg');
+    try {
+        const link = await html2canvas(containerElement);
 
-        return new Promise((resolve) => {
-            link.onload = resolve;
+        const zipe = await getZipFileUpdate(fullHtmlCode);
+        const zipBlob = await new Blob([await zipe.generateAsync({ type: 'blob' })], { type: 'application/zip' });
+
+        const formData = new FormData();
+        formData.append('id', id);
+        formData.append('data', fullHtmlCode);
+        formData.append('preview', link.toDataURL('image/jpeg'));
+        formData.append('zip', zipBlob);
+        const dataObjString = JSON.stringify(builderJson);
+        formData.append('data_obj', dataObjString);
+
+        await sendUpdateRequest(formData, id);
+
+    } catch (error) {
+        throw error;
+    }
+}
+
+async function sendUpdateRequest(formData, id) {
+    try {
+        const response = await $.ajax({
+            url: '/update-builder',
+            method: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false
         });
-    }).then(async () => {
-        await addData(fullHtmlCode);
 
-        getZipFile(fullHtmlCode, async function(zipe) {
-            console.log('THEN', zipe);
+      //  console.log('Response Update', response);
+        $('.box-builder').addClass('loader-hidden');
+        setTimeout(() => {
+            window.location.href = `/update-builder/${id}`;
+        }, 200);
+        $('#notif').text('Dashboard was updated');
+        $('#notif').addClass('visible-notif');
+        setTimeout(() => {
+            $('#notif').removeClass('visible-notif');
+        }, 3500);
+    } catch (error) {
+        throw error;
+    }
+}
 
-            var zipBlob = new Blob([await zipe.generateAsync({type: 'blob'})], {type: 'application/zip'});
+function handleError(error) {
+    console.error('Error', error);
+    $('#notif').text('Something went wrong');
+    $('#notif').addClass('visible-notif');
+    $('.box-builder').addClass('loader-hidden');
+    setTimeout(() => {
+        $('#notif').removeClass('visible-notif');
+    }, 3500);
+}
 
-            // var zipBlob = new Blob([await zipe.generateAsync({ type: 'blob' })], { type: 'application/zip' });
-
-
-            // FormData and add zip
-            var formData = new FormData();
-            formData.append('id', id);
-            formData.append('data', fullHtmlCode.replaceAll('active-element', ''));
-            formData.append('preview', link.src);
-            // formData.append('zip', new Blob([zip.generateAsync()], {type: 'application/zip'}));
-            formData.append('zip', zipBlob);
-            // console.log(formData)
-            // console.log('ZIP', zip)
-
-            await $.ajax({
-                url: '/update-builder',
-                method: 'POST',
-                // data: {
-                //     'id': id,
-                //     'data': fullHtmlCode.replaceAll('active-element', ''),
-                //     "preview": link.src,
-                // },
-                method: 'POST',
-                data: formData,
-                processData: false, // Не обрабатывать данные FormData
-                contentType: false, // Не устанавливать Content-Type (автоматически установится multipart/form-data)
-                success: function (response) {
-                    //  extractImagesPaths(fullHtmlCode)
-                    // console.log(response);
-                    $('#notif').text('Block was updated')
-                    $('#notif').addClass('visible-notif');
-                    setTimeout(() => {
-                        $('#notif').removeClass('visible-notif');
-                    }, 3500);
-                },
-                error: function (xhr, status, error) {
-                }
-            });
-        });
-    });
-})
+// End Update
+// $(document).on('click', '.update-btn-block', async function () {
+//     $('.box-builder').removeClass('loader-hidden');
+//     var buildMainField = $('.build-main-field .drop-wrapper');
+//     var tempContainer = $('<div>');
+//     buildMainField.children().each(function () {
+//         tempContainer.append($(this).clone());
+//     });
+//     let fullHtmlCode = tempContainer.html();
+//     let id = $(this).attr('data-id')
+//
+//     var savedChartCode = fullHtmlCode;
+//     $('#other-container').html(savedChartCode);
+//
+//     await addData(fullHtmlCode);
+//
+//     var containerElement = $('.drop-wrapper')[0];
+//     $('.drop-wrapper').css('min-height', 'max-content');
+//     $('.drop-wrapper').children().removeClass('.active-element')
+//
+//     var canvas = document.createElement('canvas');
+//     var context = canvas.getContext('2d');
+//
+//     canvas.width = containerElement.offsetWidth;
+//     canvas.height = containerElement.offsetHeight;
+//
+//     var link;
+//
+//     try {
+//         link = await html2canvas(containerElement);
+//     } catch (error) {
+//         console.error('Error', error);
+//             console.error(error);
+//             console.error('Error', error);
+//             $('#notif').text('Something went wrong');
+//             $('#notif').addClass('visible-notif');
+//             setTimeout(() => {
+//                 $('#notif').removeClass('visible-notif');
+//             }, 3500);
+//
+//         return;
+//     }
+//
+//     try {
+//         var zipe = await getZipFileUpdate(fullHtmlCode);
+//         var zipBlob = await new Blob([await zipe.generateAsync({ type: 'blob' })], { type: 'application/zip' });
+//
+//         var formData = new FormData();
+//         formData.append('id', id);
+//         formData.append('data', fullHtmlCode.replaceAll('active-element', ''));
+//         formData.append('preview', link.toDataURL('image/jpeg'));
+//         formData.append('zip', zipBlob);
+//         var dataObjString = JSON.stringify(builderJson);
+//         formData.append('data_obj', dataObjString);
+//
+//         await $.ajax({
+//                 url: '/update-builder',
+//                 method: 'POST',
+//                 method: 'POST',
+//                 data: formData,
+//                 processData: false,
+//                 contentType: false,
+//                 success: function (response) {
+//                     //  extractImagesPaths(fullHtmlCode)
+//                     console.log('REsponse Update', response);
+//                     let builder = response.data.builder.json;
+//                     $('.box-builder').addClass('loader-hidden');
+//                     setTimeout(() => {
+//                         window.location.href=`/update-builder/${id}`
+//                     },200)
+//                     $('#notif').text('Dashboard was updated');
+//                     $('#notif').addClass('visible-notif');
+//                     setTimeout(() => {
+//                         $('#notif').removeClass('visible-notif');
+//                     }, 3500);
+//                 },
+//                 error: function (xhr, status, error) {
+//                 }
+//             });
+//     } catch (error) {
+//         console.error('Error', error);
+//         $('#notif').text('Something went wrong');
+//         $('#notif').addClass('visible-notif');
+//         $('.box-builder').addClass('loader-hidden');
+//         setTimeout(() => {
+//             $('#notif').removeClass('visible-notif');
+//         }, 3500);
+//     }
+// });
 
 $(document).on('click', '#download-html', function() {
     var buildMainField = $('.build-main-field .drop-wrapper');
+
     var tempContainer = $('<div>');
     buildMainField.children().each(function () {
         tempContainer.append($(this).clone());
@@ -345,7 +344,6 @@ $(document).on('click', '#download-html', function() {
             collectedStyles += dataStyle + '\n';
         }
 
-        // Собираем стили для элементов с инлайн стилями
         if (inlineStyle !== undefined && inlineStyle.trim() !== '' && !/\.\s*\./.test(getSelector($this))) {
             var selector = getSelector($this);
 
@@ -356,7 +354,6 @@ $(document).on('click', '#download-html', function() {
 
         if(elementClasses == undefined && inlineStyle) {
             if((tagName == 'th' || tagName == 'tr') && $this.parent().prop('tagName') !== 'TBODY') {
-             //   console.log('TABLE', $this.parent().prop('tagName'))
                 var thIndex = $this.index() + 1;
                 tagName = tagName + ':nth-child(' + thIndex + ')';
             }
@@ -365,13 +362,14 @@ $(document).on('click', '#download-html', function() {
 
     });
 
+    fullHtmlCode += '<script>var builderJson = ' + JSON.stringify(builderJson) + ';</script>';
+
     // console.log('CODE HTML', fullHtmlCode);
     // END parse style
     $.get("/read-css", function(data) {
         collectedStyles += data;
 
         $.get("/read-html-js", function(data) {
-            // console.log(data)
             collectedJS = htmlDecode(data);
             var generatedHtmlPage = getHtmlPage(fullHtmlCode, collectedJS, collectedStyles);
             saveHtmlToFile(generatedHtmlPage, "dashboard_page.html");
@@ -379,11 +377,12 @@ $(document).on('click', '#download-html', function() {
     });
 })
 
-
 $(document).on('click', '.btn-copy', function () {
     let design = $(this).attr('data-design');
+    let obj = $(this).attr('data-obj');
    // console.log(design)
     localStorage.setItem('data', design);
+    localStorage.setItem('data-obj', JSON.stringify(obj));
     $('#notif').text('Design was copied')
     $('#notif').addClass('visible-notif');
     setTimeout(() => {
@@ -401,7 +400,6 @@ $(document).on('click', '.preview-img-block', function () {
 
 $(document).on('click', '.close-preview', function (e) {
     e.stopPropagation();
-    console.log('CLICKK')
     $(this).parent().removeClass('preview-img-open');
     $(this).parent().find('.preview-img').removeClass('preview-img-visible');
     $(this).parent().find('.download-preview').hide();
@@ -445,7 +443,6 @@ function getSelector($element) {
     return selector;
 }
 
-
 function getHtmlPage(fullHtmlCode, collectedJS, collectedStyles) {
     var charsetMeta = '<meta charset="utf-8">';
     var viewportMeta = '<meta name="viewport" content="width=device-width, initial-scale=1">';
@@ -476,6 +473,7 @@ function getHtmlPage(fullHtmlCode, collectedJS, collectedStyles) {
     htmlElement.append(headElement);
 
     var bodyElement = $('<body>');
+    bodyElement.attr('data-id', builderId);
 
     bodyElement.html(fullHtmlCode);
 
@@ -483,11 +481,9 @@ function getHtmlPage(fullHtmlCode, collectedJS, collectedStyles) {
     scriptElement.html(collectedJS.replaceAll('&lt;', '>'));
     bodyElement.append(scriptElement);
 
-
     htmlElement.append(bodyElement);
 
     var fullHtmlPage = "<!DOCTYPE html>\n" + htmlElement[0].outerHTML;
-   // console.log(fullHtmlPage);
     return fullHtmlPage;
 }
 
@@ -499,8 +495,6 @@ function saveHtmlToFile(htmlContent, fileName) {
     link.download = fileName;
     link.href = url;
     link.style.display = "none";
-
-    console.log(link.href)
 
     document.body.appendChild(link);
     link.click();
@@ -528,47 +522,18 @@ function htmlDecode(input) {
 // }
 
 var dataTables = [];
-var dataCharts = []
-// function getTableData(table, count) {
-//     let data = [];
-//     let keys = [];
-//     table.find('thead th').each(function () {
-//         let key = $(this).text().trim();
-//         if(key.length == 0) {
-//             key = 0;
-//         }
-//         keys.push(key);
-//     });
-//
-//     table.find('tbody tr').each(function () {
-//         var values = [];
-//         $(this).find('th').each(function () {
-//             let val = $(this).text().trim()
-//             values.push(val);
-//         });
-//
-//         var entry = {};
-//         for (var i = 0; i < keys.length; i++) {
-//             entry[keys[i]] = values[i];
-//         }
-//         data.push(entry);
-//     });
-//
-//     var jsonData = JSON.stringify(data);
-//    // console.log(jsonData);
-//     table.attr('data-table', `table${count}: ${jsonData.replace(/['\\"]/g, '')}`);
-//
-//     var tables = {};
-//     tables[`table${count}`] = JSON.parse(jsonData);
-//     dataTables.push(tables);
-//     //console.log('dataTables', dataTables);
-// }
+var dataCharts = [];
+var textEditor = [];
 
-function getTableData(table, count) {
+
+
+function getTableData(table, count, id, perPage, colorTable) {
     let data = [];
     let keys = [];
+
     table.find('thead th').each(function () {
         let key = $(this).text().trim();
+
         if (key.length == 0) {
             key = 0;
         }
@@ -578,6 +543,7 @@ function getTableData(table, count) {
     table.find('tbody tr').each(function () {
         var values = [];
         $(this).find('th').each(function () {
+
             let val = $(this).text().trim()
             values.push(val);
         });
@@ -590,69 +556,195 @@ function getTableData(table, count) {
     });
 
     var jsonData = JSON.stringify(data);
-    // console.log(jsonData);
 
-    // Проверяем, существует ли таблица с таким именем
     let tableName = `table${count}`;
     if (!dataTables.some(table => table.hasOwnProperty(tableName))) {
-        table.attr('data-table', `${tableName}: ${jsonData.replace(/['\\"]/g, '')}`);
+        // table.attr('data-table', `${tableName}: ${jsonData.replace(/['\\"]/g, '')}`);
 
         var tables = {};
         tables[tableName] = JSON.parse(jsonData);
-        dataTables.push(tables);
-        console.log('dataTables', dataTables);
+        dataTables.push({'id': id, 'table': JSON.parse(jsonData), 'perPage': perPage, 'colorTable': colorTable});
+      //  console.log('dataTables', dataTables);
     }
+    // saveJson.push(dataTables);
+    // console.log('SAVEJSON-Table', saveJson);
 }
 
 async  function addData(designHtml) {
    // await getZipFile(designHtml);
   if($('.build-table').length > 0) {
         $('.build-table').each(function(index) {
-            getTableData($(this), index+1);
+            let id = $(this).attr('id');
+            let perPage = $(this).parent().attr('data-perpage');
+            console.log('rrr', $(this).find('thead th:nth-child(even)').css('background-color'),
+                $(this).find('thead th:nth-child(even)').css('color'));
+            let colorEven = $(this).find('thead th:nth-child(even)').css('color');
+            let backgroundColorEven = $(this).find('thead th:nth-child(even)').css('background-color');
+            let colorOdd = $(this).find('thead th:nth-child(odd)').css('color');
+            let backgroundColorOdd = $(this).find('thead th:nth-child(odd)').css('background-color');
+            let colorTable = {
+                'colorOdd': colorOdd,
+                'colorEven': colorEven,
+                'backgroundColorEven': backgroundColorEven,
+                'backgroundColorOdd': backgroundColorOdd,
+            }
+
+            getTableData($(this), index+1, id, perPage, colorTable);
         })
     }
 
     if ($('.chart-container').length > 0) {
-        console.log('CHart')
-
         $('.chart-container').each(function () {
             let id = $(this).find('canvas').attr('id');
-            let datasets = $(this).find('canvas').attr('data-chart-config');
-            let datalabel = $(this).find('canvas').attr('data-chart-labels');
-            let type = $(this).find('canvas').attr('data-chart-type');
-
-            let getExtraX = $(this).find('canvas').attr('data-extrax');
-            let getExtraY = $(this).find('canvas').attr('data-extray');
-            let extraX = getExtraX ? JSON.parse(getExtraX) : [];
-            let extraY = getExtraY ? JSON.parse(getExtraY) : [];
-
-            let titleChart = $(this).find('canvas').attr('data-chart-title');
-            let title = titleChart ? JSON.parse(titleChart) : {
-                display: false, text: "",
+        //   console.log('builderJson.dataCharts', builderJson.dataCharts, id);
+            let chart = []
+            if (builderJson.dataCharts) {
+                chart = builderJson.dataCharts.filter(item => item.id == id);
             }
 
-            let isDatasetsLabels = $(this).find('canvas').attr('data-datasets-labels');
+           // console.log(chart, myData)
+            chart = chart && chart.length > 0 ? chart[0] : myData;
+            if(chart) {
 
-            console.log('LABELS IS', isDatasetsLabels)
+                let datasets = chart.datasets;
+                let datalabel = chart.labels;
+                let type = chart.type;
 
-            if (type && datasets && datalabel) {
-                const existingChart = dataCharts.find(chart => chart.id === id);
-                if (!existingChart) {
-                    dataCharts.push({
-                        'id': id,
-                        'type': type,
-                        'labels': JSON.parse(datalabel),
-                        'datasets': JSON.parse(datasets),
-                        'extraX': extraX,
-                        'extraY': extraY,
-                        'chartTitle': title,
-                        'datasetsLabels': isDatasetsLabels,
-                    });
+                let extraX = chart.extraX;
+                let extraY = chart.extraY;
+                // let extraX = getExtraX ? JSON.parse(getExtraX) : [];
+                // let extraY = getExtraY ? JSON.parse(getExtraY) : [];
+
+                let titleChart = chart.titleChart;
+                let title = titleChart ? titleChart : {
+                    display: false, text: "",
+                }
+
+                let isDatasetsLabels = chart.showDatasetLabels;
+
+                // console.log('LABELS IS', isDatasetsLabels)
+
+                if (type && datasets && datalabel) {
+                    const existingChart = dataCharts.find(chart => chart.id === id);
+                    if (!existingChart) {
+                        dataCharts.push({
+                            'id': id,
+                            'type': type,
+                            'labels': datalabel,
+                            'datasets': datasets,
+                            'extraX': extraX,
+                            'extraY': extraY,
+                            'titleChart': title,
+                            'datasetsLabels': isDatasetsLabels,
+                        });
+                    }
                 }
             }
+
         });
 
-        console.log('dataCharts', dataCharts);
+      //  console.log('dataCharts', dataCharts);
+    }
+
+    if($('.imageWrapper img').length > 0) {
+        $('.imageWrapper img').each(function () {
+            let id = $(this).attr('id');
+            let src = $(this).attr('src');
+            imgObj.push({
+                'id': id,
+                'src': src,
+            })
+        })
+    }
+
+    if($('.containers-text').length > 0) {
+        $('.containers-text').each(function () {
+            let id = $(this).attr('id');
+            let text = $(this).html();
+            textEditor.push({
+                'id': id,
+                'text': text,
+            })
+        })
+    }
+
+    if ($('.containers-card').length > 0) {
+        $('.containers-card').each(function() {
+            let id = $(this).attr('id');
+            let header = $(this).find('.card-title').text();
+            let text = $(this).find('.card-text').text();
+            let link = $(this).find('.card-btn').attr('href');
+            let parent_id = $(this).parent().attr('id');
+            let colorBtn = $(this).find('.card-btn').css('background-image');
+            cards.push({
+                "parentID": parent_id,
+                'id': id,
+                'header': header,
+                'text': text,
+                'link': link,
+                'colorBtn': colorBtn,
+            })
+        })
+    }
+    saveJson = [];
+
+    saveJson.push({"dataTables": dataTables});
+    saveJson.push({"dataCharts": dataCharts});
+    saveJson.push({"cards": cards});
+    saveJson.push({"textEditor": textEditor});
+    saveJson.push({'images': imgObj})
+
+    builderJson = saveJson;
+
+   // console.log('SAveJSOUPDATE', builderJson);
+}
+
+async function getZipFileUpdate(designHtml) {
+    try {
+        const cssData = await $.get("/read-css");
+        const dataStyleRegex = /data-style=['"]([^'"]+)['"]/;
+        const dataStyleMatch = designHtml.match(dataStyleRegex);
+        const dataStyleValue = dataStyleMatch ? dataStyleMatch[1].replace('data-style', '') : '';
+
+        const style = dataStyleValue + cssData;
+
+        const js = await $.get("/read-js");
+
+        const config = await $.get("/read-config");
+
+        const readme = await $.get("/readme-file");
+
+        const excelStyle = await $.get("/excel-js-style");
+
+        const excel = await $.get("/excel-js");
+
+        const zip = new JSZip();
+
+        const html = getHtmlForZip(designHtml, 'styles.css', 'script.js', 'config.js', 'data.js', 'excel.js', 'excelStyle.js', style, js, config, readme, excelStyle, excel);
+        zip.file('index.html', html);
+        const combinedData = {
+            'dataCharts': dataCharts,
+            'dataTables': dataTables,
+            'textEditor': textEditor,
+            'cards': cards,
+            'images': imgObj
+        };
+
+        let combinedDataJsonString = JSON.stringify(combinedData, null, 4);
+        let combinedDataJson = `const dataByJson = ${combinedDataJsonString};`;
+
+        zip.file('env/styles.css', style);
+        zip.file('env/script.js', js);
+        zip.file('env/config.js', config);
+        zip.file('env/data.js', combinedDataJson);
+        zip.file('env/readme.md', readme);
+        zip.file('env/excelStyle.js', excelStyle);
+        zip.file('env/excel.js', excel);
+
+        return zip;
+    } catch (error) {
+        console.error('Error ZIP-file:', error);
+        throw error;
     }
 }
 
@@ -665,53 +757,38 @@ function getZipFile(designHtml, callback) {
         dataStyleValue = dataStyleMatch[1].replace('data-style', '');
     }
 
-    var textEditor = [];
-
-    if ($('.containers-text').length > 0) {
-        $('.containers-text').each(function(index, textElement) {
-            let $textElement = $(textElement);
-            let t = {
-                id: $textElement.attr('id'),
-                text: $textElement.attr('data-text')
-            }
-
-            textEditor.push(t);
-        })
-    }
-
     var style = '';
     var dataJson={};
 
-    // Получаем CSS-стили асинхронно
     var cssPromise = $.get("/read-css", function(data) {
         style = dataStyleValue + data;
     });
 
     var js = '';
-    // Получаем JS-код асинхронно
+
     var jsPromise = $.get("/read-js", function(data) {
         js = data;
     });
 
     var config = '';
-    // Получаем JS-код асинхронно
+
     var configPromise = $.get("/read-config", function(data) {
         config = data;
     });
     var readme = '';
-    // Получаем JS-код асинхронно
+
     var readmePromise = $.get("/readme-file", function(data) {
         readme = data;
     });
 
     var excelStyle = '';
-    // Получаем JS-код асинхронно
+
     var excelStylePromise = $.get("/excel-js-style", function(data) {
         excelStyle = data;
     });
 
     var excel = '';
-    // Получаем JS-код асинхронно
+
     var excelPromise = $.get("/excel-js", function(data) {
         excel = data;
     });
@@ -736,6 +813,7 @@ function getZipFile(designHtml, callback) {
             'dataTables': dataTables,
             'textEditor': textEditor,
             'cards': cards,
+            'images': imgObj
         };
 
         let combinedDataJsonString = JSON.stringify(combinedData, null, 4);
@@ -744,7 +822,6 @@ function getZipFile(designHtml, callback) {
         // create zip file
         zip = new JSZip();
         let html = getHtmlForZip(designHtml, 'styles.css', 'script.js', 'config.js', 'data.js', 'excel.js', 'excelStyle.js');
-        console.log(config)
         zip.file('index.html', html);
         zip.file('env/styles.css', style);
         zip.file('env/script.js', js);
@@ -788,6 +865,7 @@ function getHtmlForZip(fullHtmlCode, style, js, config, data, excelStyle, excel)
     var htmlElement = $('<html>');
     var headElement = $('<head>');
     var bodyElement = $('<body>');
+    bodyElement.attr('data-id', builderId);
 
     headElement.append(charsetMeta);
     headElement.append(viewportMeta);

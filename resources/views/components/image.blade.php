@@ -49,7 +49,7 @@
                 <div class="select-title">Left</div>
                 <div class="btn-style-item global-color-wrapper" style="display: flex;justify-content: space-between;">
                     <div class="left-img-up"></div>
-                    <div class="select-title left-img-result">0%</div>
+                    <div class="select-title left-img-result" contenteditable="true">0%</div>
                     <div class="left-img-down"></div>
                 </div>
             </div>
@@ -57,7 +57,7 @@
                 <div class="select-title">Top</div>
                 <div class="btn-style-item global-color-wrapper" style="display: flex;justify-content: space-between;">
                     <div class="top-img-up"></div>
-                    <div class="select-title top-img-result">0%</div>
+                    <div class="select-title top-img-result" contenteditable="true">0%</div>
                     <div class="top-img-down"></div>
                 </div>
             </div>

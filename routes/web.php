@@ -15,7 +15,7 @@ use Laravel\Socialite\Facades\Socialite;
 |
 */
 
-Route::middleware(['auth', 'blocked'])->group(function () {
+Route::middleware(['auth', 'blocked', 'verified'])->group(function () {
     Route::get('/', function () {
         if (auth()->user()->role == "admin")
             return redirect(route("admin"));
@@ -66,7 +66,7 @@ Route::middleware(['auth', 'blocked'])->group(function () {
     });
 });
 
-Route::middleware(['auth', 'blocked'])->group(function () {
+Route::middleware(['auth', 'blocked', 'verified'])->group(function () {
     Route::get('/builder', [App\Http\Controllers\BuilderController::class, 'index'])->name('builder')->middleware("has_company");
     Route::post('/builder', [App\Http\Controllers\BuilderController::class, 'create']);
     Route::get('/delete-builder', [App\Http\Controllers\BuilderController::class, 'delete']);
@@ -77,7 +77,7 @@ Route::middleware(['auth', 'blocked'])->group(function () {
 });
 
 
-Auth::routes();
+Auth::routes(['verify' => true]);
 
 
 Route::get('/auth/google/callback', [App\Http\Controllers\Auth\AuthController::class, 'google']);
@@ -98,3 +98,6 @@ Route::get('/excel-js-style', [App\Http\Controllers\CssController::class, 'excel
 
 Route::get('/open-dashboard', [App\Http\Controllers\TestController::class, 'open']);
 Route::get('/get-data', [App\Http\Controllers\TestController::class, 'index']);
+
+Route::get('/terms-and-conditions', [App\Http\Controllers\Controller::class, 'termsAndConditions'])->name('termsAndConditions');
+Route::get('/privacy-policy', [App\Http\Controllers\Controller::class, 'privacyPolicy'])->name('privacyPolicy');

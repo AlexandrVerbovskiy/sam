@@ -44,7 +44,7 @@
                             <input id="password" type="password"
                                    class="field @error('password') is-invalid @enderror" name="password" required
                                    autocomplete="new-password" placeholder="Password">
-
+                            <i class="toggle-password fa-regular fa-eye-slash"></i>
                             @error('password')
                             <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -59,6 +59,7 @@
                             <input id="password-confirm" type="password" class="field"
                                    name="password_confirmation" required autocomplete="new-password"
                             placeholder="Confirm Password">
+                            <i class="toggle-password fa-regular fa-eye-slash"></i>
                         </div>
                     </div>
 

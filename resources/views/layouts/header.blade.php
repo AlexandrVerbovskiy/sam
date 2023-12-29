@@ -14,18 +14,20 @@
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css"
-          rel="stylesheet" integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+          rel="stylesheet" integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ"
+          crossorigin="anonymous">
 
     <script src="{{asset("plugins/jquery/jquery.min.js")}}"></script>
     <script src="{{asset("plugins/bootstrap/js/bootstrap.bundle.min.js")}}"></script>
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
     <script src="{{ asset('/js/libs/chartJS.js') }}" defer></script>
 
     <!-- Scripts -->
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe" crossorigin="anonymous"></script>
+            integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
+            crossorigin="anonymous"></script>
     <script src="{{ asset('/js/libs/html2canvas.min.js') }}" defer></script>
 
     <link href="{{asset('css/app.css')}}" rel="stylesheet">
@@ -35,21 +37,21 @@
     <link href="{{asset('css/dashboard.css')}}" rel="stylesheet">
     <link href="{{asset('css/builder.css')}}" rel="stylesheet">
     <link href="{{asset('css/request-blocks.css')}}" rel="stylesheet">
-{{--    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>--}}
-{{--    <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>--}}
+    {{--    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>--}}
+    {{--    <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>--}}
 
-{{--    <script src="https://code.jquery.com/ui/1.11.1/jquery-ui.min.js"></script>--}}
+    {{--    <script src="https://code.jquery.com/ui/1.11.1/jquery-ui.min.js"></script>--}}
 
     <script src="{{ asset('/js/dashboard.js') }}" defer></script>
     <script src="{{ asset('/js/libs/code.jquery.com_jquery-3.6.0.min.js') }}" defer></script>
     <script src="{{ asset('/js/libs/code.jquery.com_ui_1.12.1_jquery-ui.js') }}" defer></script>
     <script src="{{ asset('/js/libs/all.min.js') }}" defer></script>
     <script src="{{ asset('/js/libs/spectrum.min.js') }}" defer></script>
-{{--    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>--}}
-{{--    <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>--}}
+    {{--    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>--}}
+    {{--    <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>--}}
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.0/themes/base/jquery-ui.css">
     <link href="{{asset('css/libs/spectrum.min.css')}}" rel="stylesheet">
-{{--    <link href="{{asset('css/libs/all.min.css')}}" rel="stylesheet">--}}
+    {{--    <link href="{{asset('css/libs/all.min.css')}}" rel="stylesheet">--}}
     <script src="{{ asset('/js/main.js') }}" defer></script>
     <script src="{{ asset('/js/card-elem.js') }}" defer></script>
     <script src="{{ asset('/js/dashboard.js') }}" defer></script>
@@ -57,7 +59,7 @@
     <script src="{{ asset('/js/chart-function.js') }}" defer></script>
     <script src="{{ asset('/js/image-function.js') }}" defer></script>
     <script src="{{ asset('/js/table-function.js') }}" defer></script>
-{{--    <script src="{{ asset('/js/builder.js') }}" defer></script>--}}
+    {{--    <script src="{{ asset('/js/builder.js') }}" defer></script>--}}
     <script src="{{ asset('/js/text-button-editor.js') }}" defer></script>
     <script src="{{ asset('/js/chart-elem.js') }}" defer></script>
     <script src="{{ asset('/js/save-builder.js') }}" defer></script>
@@ -92,7 +94,9 @@
                 </div>
             </a>
             <div>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
@@ -107,22 +111,26 @@
                                 {{ Auth::user()->name }}
                             </a>
 
-                            <div class="dropdown-menu dropdown-menu-end dropdown-menu-block" aria-labelledby="navbarDropdown">
+                            <div class="dropdown-menu dropdown-menu-end dropdown-menu-block"
+                                 aria-labelledby="navbarDropdown">
 
                                 <a class="dropdown-item" href="/cabinet/{{ Auth::user()->id }}">
                                     My companies
                                 </a>
 
-{{--                                <a class="dropdown-item" href="/dashboard">--}}
-{{--                                    Companies Blocks--}}
-{{--                                </a>--}}
+                                {{--                                <a class="dropdown-item" href="/dashboard">--}}
+                                {{--                                    Companies Blocks--}}
+                                {{--                                </a>--}}
 
                                 <a class="dropdown-item" href="/companies">
                                     All companies
                                 </a>
-                                <a class="dropdown-item" href="/builder">
-                                    Builder
-                                </a>
+                                @php $company = new \App\Models\Company();@endphp
+                                @if(count($company->getUserCompanies(auth()->id())))
+                                    <a class="dropdown-item" href="/builder">
+                                        Builder
+                                    </a>
+                                @endif
                                 <a class="dropdown-item" href="/my_builder">
                                     Available Dashboards
                                 </a>
@@ -146,8 +154,10 @@
                         <li class="setting-block-item">
                             <a id="navbarDropdown-setting" class="nav-link" href="#" role="button"
                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                                    <g id="SVGRepo_iconCarrier">
                                         <path fill-rule="evenodd" clip-rule="evenodd" d="M12 8.25C9.92894 8.25 8.25 9.92893 8.25 12C8.25 14.0711 9.92894
                                     15.75 12 15.75C14.0711 15.75 15.75 14.0711 15.75 12C15.75 9.92893 14.0711 8.25 12 8.25ZM9.75 12C9.75 10.7574 10.7574
                                     9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75
@@ -204,7 +214,8 @@
                                     5.40636 5.85133 5.73504 5.8946C5.83873 5.90825 5.98576 5.95483 6.30173 6.12184C7.00273 6.49235 7.86791 6.51962 8.59394
                                     6.10045C9.31998 5.68128 9.72896 4.91837 9.75859 4.12602C9.77195 3.76889
                                     9.80512 3.61827 9.84514 3.52165C9.97201 3.21536 10.2154 2.97202 10.5216 2.84515Z">
-                                        </path> </g>
+                                        </path>
+                                    </g>
                                 </svg>
                             </a>
 
@@ -213,7 +224,8 @@
                                 <div class="switch-wrapper">
                                     <div class="style-switch-label">Dark theme</div>
                                     <label class="toggler-wrapper style-switch">
-                                        <input type="checkbox" name="input-switch" checked class="input-switch-theme" value="Dark theme" />
+                                        <input type="checkbox" name="input-switch" checked class="input-switch-theme"
+                                               value="Dark theme"/>
                                         <div class="toggler-slider">
                                             <div class="toggler-knob"></div>
                                         </div>

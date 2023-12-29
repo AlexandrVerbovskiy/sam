@@ -15,13 +15,17 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::create([
-            'name' => 'admin',
-            'email' => env("EMAIL_ADMIN"),
-            'password' => Hash::make(env("PASSWORD_ADMIN")),
-            'role' => "admin",
-            'status' => "active",
-            'email_verified_at' => "2023-11-08 12:45:21"
-        ]);
+        if (env('PASSWORD_ADMIN') && env('PASSWORD_ADMIN') != "" && env('EMAIL_ADMIN') && env('EMAIL_ADMIN') != "") {
+            if (!User::where('email', env('EMAIL_ADMIN'))->exists()) {
+                User::create([
+                    'name' => 'admin',
+                    'email' => env("EMAIL_ADMIN"),
+                    'password' => Hash::make(env("PASSWORD_ADMIN")),
+                    'role' => "admin",
+                    'status' => "active",
+                    'email_verified_at' => "2023-11-08 12:45:21"
+                ]);
+            }
+        }
     }
 }

@@ -114,7 +114,7 @@
                     </td>
                     <td data-label="Download" class="align-middle">
                         <a
-                                href="storage/{{$builder->zip}}"
+                                href="/storage/{{$builder->zip}}"
                                 target="_blank"
                                 class="btn btn-edit"
                                 id="downloadZip"

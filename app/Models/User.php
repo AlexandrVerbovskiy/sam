@@ -81,7 +81,6 @@ class User extends Authenticatable implements MustVerifyEmail, JWTSubject
     {
         $this->where("id", $id)->update([
             "name" => $fields->name,
-            "email" => $fields->email
         ]);
     }
 

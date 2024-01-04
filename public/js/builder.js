@@ -374,7 +374,7 @@ $(document).ready(function () {
                     builderJson.images.forEach((imageBlock) => {
                         if (id == imageBlock.id) {
                             let imageBlockId = imageBlock.id;
-                            item.src = imageBlock.src;
+                            item.src = "/" + imageBlock.src;
                         } else {
                             item.innerHTML = "";
                         }
@@ -657,14 +657,14 @@ $(document).on('click', '#settings-card .card-up', function () {
     `);
 
     $('.card-result').text(cardCount);
-    let obj = {
-        "parentID": parentID,
-        "id": id,
-        "header": "",
-        "text": "",
-        "link": ""
-    }
-    cards.push(obj);
+    // let obj = {
+    //     "parentID": parentID,
+    //     "id": id,
+    //     "header": "",
+    //     "text": "",
+    //     "link": ""
+    // }
+    // cards.push(obj);
 
 });
 
@@ -1198,10 +1198,10 @@ $(document).on('dragend', '.image-build', function (e) {
     }
     dragImage = false;
 
-    imgObj.push({
-        'id': $('.imageWrapper.active-element img').attr('id'),
-        'src': ''
-    })
+    // imgObj.push({
+    //     'id': $('.imageWrapper img').attr('id'),
+    //     'src': ''
+    // })
 
 })
 
@@ -2132,12 +2132,13 @@ $('.img-file-input').change(function (e) {
                     break;
                 }
             }
-        } else {
-            imgObj.push({
-                'id': imgId,
-                'src': readerTarget.result
-            })
         }
+        // else {
+        //     imgObj.push({
+        //         'id': imgId,
+        //         'src': readerTarget.result
+        //     })
+        // }
     });
 
     reader.readAsDataURL(file);

@@ -82,6 +82,7 @@
     line-height: 21px;
     letter-spacing: 0.09em;
     color: var(--color-white);
+    text-align: center;
 }
 
 .card-user-header {

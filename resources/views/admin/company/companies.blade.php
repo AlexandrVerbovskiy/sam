@@ -102,7 +102,8 @@
                     {{$company->zipcode}}
                 </td>
                 <td data-label="Company Admin" class="align-middle">
-                    @php  $us = new App\Models\User(); echo $us->getUser($company->company_admin)->email @endphp
+                    @php  $us = new App\Models\User(); echo $us->getUser($company->company_admin)
+                    ? $us->getUser($company->company_admin)->email : "" @endphp
                 </td>
                 <td data-label="Status" class="align-middle">
                     {{$company->active ? "+" : "-"}}

@@ -53,7 +53,7 @@
                                     <form action="{{ route("kick_user", ['userId' => $userId, 'companyId' => $company->id, "user" => $user->id]) }}">
                                         @csrf
                                         @method('GET')
-                                        <button type="submit" class="btn btn-disable">Leave company</button>
+                                        <button type="submit" class="btn btn-disable">Remove from company</button>
                                     </form>
                                 </div>
                             </div>
@@ -73,7 +73,7 @@
                         <td class="align-middle companies-btn-table">
                             <button data-bs-toggle="modal" data-bs-target="#leave_{{$company->id}}"
                                     style="width: max-content"
-                                    class="btn btn-disable" type="button">Leave company
+                                    class="btn btn-disable" type="button">Remove from company
                             </button>
                         </td>
                     </tr>

@@ -3,7 +3,7 @@
     Create User
 @endsection
 @section('content')
-    <div class="container add-user-form-block">
+    <div class="container add-user-form-block reg-form">
         <form method="POST" action="{{ route('add_user') }}" style="width: 90%;
     margin: auto;">
             @csrf
@@ -41,7 +41,29 @@
             @error("password_confirmation")
             <p class="text-red">{{$message}}</p>
             @enderror
-            <button type="submit" class="btn btn-view user-add-form-btn">{{__("Add")}}</button>
+            <ul id="password-validator">
+                <li data-val-regex="^.{8,20}$">
+                    <i class="fa-solid fa-check"></i>
+                    Between 8 and 20 characters long.
+                </li>
+                <li data-val-regex="[A-Z]">
+                    <i class="fa-solid fa-check"></i>
+                    Contain at least one uppercase letter.
+                </li>
+                <li data-val-regex="[a-z]">
+                    <i class="fa-solid fa-check"></i>
+                    Contain at least one lowercase letter.
+                </li>
+                <li data-val-regex="[0-9]">
+                    <i class="fa-solid fa-check"></i>
+                    Contain at least one number.
+                </li>
+                <li data-val-regex="[^A-Za-z0-9_]">
+                    <i class="fa-solid fa-check"></i>
+                    Contain at least one special character.
+                </li>
+            </ul>
+            <button type="submit" class="btn btn-view user-add-form-btn reg-disabled">{{__("Add")}}</button>
 
         </form>
     </div>

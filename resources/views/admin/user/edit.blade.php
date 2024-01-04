@@ -15,7 +15,8 @@
             @enderror
             <div class="mb-3">
                 <label for="email" class="form-label">{{__("Email")}}</label>
-                <input class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{$userEdit->email}}" required>
+                <input disabled class="form-control @error('email') is-invalid @enderror"
+                       id="email" name="email" value="{{$userEdit->email}}">
             </div>
             @error("email")
             <p class="text-red">{{$message}}</p>

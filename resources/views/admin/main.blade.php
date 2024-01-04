@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="{{asset("plugins/fontawesome-free/css/all.min.css")}}">
+
     <link href="{{asset('css/app.css')}}" rel="stylesheet">
     <link href="{{asset('css/admin-block.css')}}" rel="stylesheet">
     <link href="{{asset('css/mobile.css')}}" rel="stylesheet">
@@ -22,6 +23,7 @@
     <!-- Theme style -->
     <link rel="stylesheet" href="{{asset("dist/css/adminlte.css")}}">
     <script src="{{asset("plugins/jquery/jquery.min.js")}}"></script>
+
     <!-- Bootstrap -->
     <script src="{{asset("plugins/bootstrap/js/bootstrap.bundle.min.js")}}"></script>
     <script src="{{ asset('/js/main.js') }}" defer></script>
@@ -29,6 +31,7 @@
     <script src="{{asset("plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js")}}"></script>
     <!-- AdminLTE App -->
     <script src="{{asset("dist/js/adminlte.js")}}"></script>
+    <script src="{{ asset('/js/libs/all.min.js') }}" defer></script>
 
     <!-- PAGE PLUGINS -->
     <!-- jQuery Mapael -->

@@ -21,6 +21,7 @@
 }
 
 .companies-btn-table {
+    min-height: 50px;
 }
 
 .companies-btn-table a,

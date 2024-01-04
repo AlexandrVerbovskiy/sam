@@ -123,18 +123,15 @@
                         </label>
                     </div>
                     <div class="row mb-0">
-                        <div class="col-md-10 sign-up-block" style="display: flex;
-    margin: auto;     justify-content: center;
-  width: 84%;
-    margin-left: 36px;">
+                        <div class="col-md-10 sign-up-block"
+                             style="display: flex;margin: auto;justify-content: center;width: 84%;margin-left: 36px;">
                             <button type="submit" class="btn reg reg-disabled">
                                 {{ __('Sign up') }}
                             </button>
                         </div>
                     </div>
                     <div class="row mt-1">
-                        <div class="col-md-10" style="display: flex;
-    margin: auto;">
+                        <div class="col-md-10" style="display: flex;margin: auto;">
                             <div class="or">OR</div>
                         </div>
                     </div>

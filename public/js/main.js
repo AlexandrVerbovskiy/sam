@@ -62,25 +62,31 @@ $(document).on("input", ".reg-form #password", function () {
     });
 
     if(($('.valid').length >= 4) && flagReq && ($('#terms').is(':checked')) && ($('#privacy-policy').is(':checked'))) {
-        $('.reg').removeClass('reg-disabled')
+        $('.reg').removeClass('reg-disabled');
     } else {
-        $('.reg').addClass('reg-disabled')
+        $('.reg').addClass('reg-disabled');
+    }
+
+    if(($('.valid').length >= 4)) {
+        $('.user-add-form-btn').removeClass('reg-disabled');
+    } else {
+        $('.user-add-form-btn').addClass('reg-disabled');
     }
 });
 
 $(document).on('click', '#terms', function() {
     if($('.valid').length >= 4 && flagReq && ($(this).is(':checked')) && ($('#privacy-policy').is(':checked'))) {
-        $('.reg').removeClass('reg-disabled')
+        $('.reg').removeClass('reg-disabled');
     } else {
-        $('.reg').addClass('reg-disabled')
+        $('.reg').addClass('reg-disabled');
     }
 })
 
 $(document).on('click', '#privacy-policy', function (){
     if($('.valid').length >= 4 && flagReq && $(this).is(':checked') && $('#terms').is(':checked')) {
-        $('.reg').removeClass('reg-disabled')
+        $('.reg').removeClass('reg-disabled');
     } else {
-        $('.reg').addClass('reg-disabled')
+        $('.reg').addClass('reg-disabled');
     }
 })
 

@@ -37,7 +37,7 @@
             </div>
 
             <div class="card-user">
-                <div class="card-user-header" style="margin-top: 25px;">
+                <div class="card-user-header" style="margin-top: 15px;">
                     <h3 class="card-user-name">
                         <span style="font-size: 13px; font-weight: 600;">Name:</span> {{$company->name}}</h3>
                     <p class="card-user-name" style="overflow-wrap: break-word;">
@@ -70,7 +70,7 @@
                     @if (!$request->checkRequest($company->id, $userId))
                         <button
                                 data-bs-toggle="modal" data-bs-target="#apply_{{$company->id}}"
-                                class="btn btn-view mb-2" type="button"
+                                class="btn btn-view mb-1" type="button"
                                 style="white-space: nowrap; width: 65%">{{__("Apply to company")}}
                         </button>
 
@@ -84,7 +84,7 @@
                         </span>
                         <button
                                 data-bs-toggle="modal" data-bs-target="#apply_{{$company->id}}"
-                                class="btn btn-view mb-2" type="button"
+                                class="btn btn-view mb-1" type="button"
                                 style="white-space: nowrap; width: 65%">{{__("Apply to company")}}</button>
                     @else
                         <span class="request-sent">

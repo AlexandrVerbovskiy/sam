@@ -172,14 +172,13 @@
                                 {{$company->active ? "+" : "-"}}
                             </td>
                             <td class="text-center companies-btn-table user-table-cabinet"
-                            style="display: flex; align-items: center;
-                                   justify-content: center; flex-wrap: wrap; row-gap: 5px;">
+                            style="vertical-align: middle;">
                                 @if($user->id == $company->company_admin)
                                     @if($company->active)
                                         <a href="{{route("view_company", ['companyId' => $company->id, "userId" => $user->id])}}"
-                                           class="btn mx-2 btn-view" type="button">{{__("View")}}</a>
+                                           class="btn mx-2 btn-view mb-1" type="button">{{__("View")}}</a>
                                         <a href="{{route("form_edit_company_cabinet", ['id' => $company->id, "userId" => $user->id])}}"
-                                           class="btn btn-edit mx-2" type="button">{{__("Edit")}}</a>
+                                           class="btn btn-edit mx-2 mb-1" type="button">{{__("Edit")}}</a>
                                         <button data-bs-toggle="modal" data-bs-target="#disable_{{$company->id}}"
                                                 class="btn btn-disable"
                                                 type="button">{{__("Disable")}}</button>

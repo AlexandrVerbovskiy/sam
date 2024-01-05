@@ -18,7 +18,7 @@
     position: relative;
     z-index: 10000;
     height: calc(100vh - 80px);
-    overflow-y: scroll;
+    overflow-y: auto;
     overflow-x: hidden;
 }
 .text-other-page {

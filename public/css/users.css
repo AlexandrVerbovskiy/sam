@@ -29,7 +29,7 @@
     margin: 0 auto;
     z-index: 1000;
     height: 580px;
-    overflow-y: scroll;
+    overflow-y: auto;
     overflow-x: hidden;
     margin-top: 40px;
 }
@@ -58,7 +58,8 @@
     background-color: var(--color-blockCard);
     border-radius: 10px;
     width: 295px;
-    height: 267px;
+    min-height: 267px;
+    padding-bottom: 10px;
     transform: scale(0);
     animation: moveBlock 0.6s ease forwards;
     animation-delay: 1.6s;

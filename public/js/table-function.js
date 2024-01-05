@@ -96,21 +96,21 @@ $(document).on('click', '#settings-table .column-table-down', function () {
 });
 
 function addRowsToTable() {
-        var table = $(".build-table-wrapper.active-element .build-table");
-        let hTable = parseInt($(".build-table-wrapper.active-element table").css('height'));
-        let hTableParent = parseInt($(".build-table-wrapper.active-element").parent().css('height'));
+    var table = $(".build-table-wrapper.active-element .build-table");
+    let hTable = parseInt($(".build-table-wrapper.active-element table").css('height'));
+    let hTableParent = parseInt($(".build-table-wrapper.active-element").parent().css('height'));
 
-        if(hTable > hTableParent) {
-            $(".build-table-wrapper.active-element").parent().css('height', `${hTable + 10}px`)
-        }
+    if (hTable > hTableParent) {
+        $(".build-table-wrapper.active-element").parent().css('height', `${hTable + 10}px`)
+    }
 
-        var newRow = $("<tr></tr>");
-        for (var i = 0; i < tableColumnCount; i++) {
-            newRow.append("<th contenteditable='true'></th>");
-        }
+    var newRow = $("<tr></tr>");
+    for (var i = 0; i < tableColumnCount; i++) {
+        newRow.append("<th contenteditable='true'></th>");
+    }
 
-        table.find("tbody").append(newRow);
-        rowsAdded = true;
+    table.find("tbody").append(newRow);
+    rowsAdded = true;
 }
 
 
@@ -155,8 +155,8 @@ $("#fileTableUpload").on("change", function () {
     var file = $(this)[0].files[0];
     var fileExtension = file.name.split('.').pop().toLowerCase();
     var headerRow = null;
-    var tableId  = $('.build-table-wrapper.active-element table').attr('id');
-   // tableActive.attr('data-perPage', $('#per-page-table').val())
+    var tableId = $('.build-table-wrapper.active-element table').attr('id');
+    // tableActive.attr('data-perPage', $('#per-page-table').val())
     var pagTableId = `p-${tableId}`;
     var tbody;
     var thead;
@@ -174,7 +174,6 @@ $("#fileTableUpload").on("change", function () {
                 // CSV or TXT
                 if (fileExtension === 'csv' || fileExtension === 'txt') {
                     var rows = data.split("\n");
-
 
 
                     // Check if the length of rows is less than 2
@@ -204,7 +203,7 @@ $("#fileTableUpload").on("change", function () {
 
                         if (i === 0) {
                             headerRow = row;
-                            headerRow.find('th').each(function(index) {
+                            headerRow.find('th').each(function (index) {
                                 $(this).text('').click(sortTable)
                                     .append($('<span >&nbsp;</span>&nbsp; <i class="fa fa-sort">').text(cells[index].trim()));
                             });
@@ -232,12 +231,12 @@ $("#fileTableUpload").on("change", function () {
                         var worksheet = workbook.Sheets[sheetName];
                         var range = XLSX.utils.decode_range(worksheet['!ref']);
 
-                        if(range.e.r === 0) {
+                        if (range.e.r === 0) {
                             range.e.r += 1;
                         }
 
-                        if(worksheet['A1'] && typeof worksheet['B1'] === 'undefined' && worksheet['B2']) {
-                            for (var R = range.s.r+1; R <= range.e.r; ++R) {
+                        if (worksheet['A1'] && typeof worksheet['B1'] === 'undefined' && worksheet['B2']) {
+                            for (var R = range.s.r + 1; R <= range.e.r; ++R) {
                                 var row = $("<tr />");
                                 for (var C = range.s.c; C <= range.e.c; ++C) {
                                     var cellAddress = {c: C, r: R};
@@ -249,7 +248,7 @@ $("#fileTableUpload").on("change", function () {
                                     row.append(cellElement);
                                 }
 
-                                if (R === range.s.r+1) {
+                                if (R === range.s.r + 1) {
                                     headerRow = row;
 
                                     headerRow.find('th').each(function (index) {
@@ -260,8 +259,7 @@ $("#fileTableUpload").on("change", function () {
                                     });
 
                                     thead.append(headerRow);
-                                }
-                                else {
+                                } else {
                                     tbody.append(row);
                                 }
                             }
@@ -288,8 +286,7 @@ $("#fileTableUpload").on("change", function () {
                                     });
 
                                     thead.append(headerRow);
-                                }
-                                else {
+                                } else {
                                     tbody.append(row);
                                 }
                             }
@@ -325,7 +322,6 @@ $("#fileTableUpload").on("change", function () {
                 }, 100)
 
 
-
                 let hTable = parseInt($(".build-table-wrapper.active-element table").css('height'));
                 let hTableParent = parseInt($(".build-table-wrapper.active-element").parent().css('height'));
 
@@ -336,8 +332,7 @@ $("#fileTableUpload").on("change", function () {
 
             if (fileExtension === 'csv' || fileExtension === 'txt') {
                 reader.readAsText(file);
-            }
-            else if (fileExtension === 'xlsx') {
+            } else if (fileExtension === 'xlsx') {
                 reader.readAsBinaryString(file);
             }
 
@@ -366,17 +361,17 @@ $("#per-page-table").on("change", function () {
 
 function setupPagination(tableId, totalRows, pagTableId, perPage, columnIndex, tableRows) {
     let maxRows;
-    if(!perPage) {
-      let maxRowsSelect = document.getElementById('per-page-table')
+    if (!perPage) {
+        let maxRowsSelect = document.getElementById('per-page-table')
         maxRows = parseInt(maxRowsSelect.value);
     } else {
         maxRows = perPage;
     }
 
-        const tablePaginationBlock = document.getElementById(`${pagTableId}`);
-        const paginationList = tablePaginationBlock.querySelector('.ydc-pagination');
+    const tablePaginationBlock = document.getElementById(`${pagTableId}`);
+    const paginationList = tablePaginationBlock.querySelector('.ydc-pagination');
 
-        let currentPage = 1;
+    let currentPage = 1;
 
     updateTableDisplay(tableRows, currentPage, maxRows, pagTableId, columnIndex);
     updatePagination(paginationList, totalRows, maxRows, currentPage, pagTableId);
@@ -460,7 +455,7 @@ function updatePagination(paginationList, totalRows, maxRows, currentPage, pagTa
     paginationList.querySelectorAll('li').forEach((pageItem) => {
         pageItem.addEventListener('click', function (e) {
 
-            if(e.target.innerHTML == "...") {
+            if (e.target.innerHTML == "...") {
                 return;
             } else {
                 const pageNum = parseInt(this.getAttribute('data-page'));
@@ -476,8 +471,8 @@ function updatePagination(paginationList, totalRows, maxRows, currentPage, pagTa
             }
         });
     });
-   getActivePage(currentPage, pagTableId)
-   // updateTableDisplay(tableRows, currentPage, maxRows, pagTableId, columnIndex);
+    getActivePage(currentPage, pagTableId)
+    // updateTableDisplay(tableRows, currentPage, maxRows, pagTableId, columnIndex);
     showRowCount(maxRows, currentPage, activeTableRows.length, pagTableId)
 };
 
@@ -486,7 +481,7 @@ function showRowCount(maxRows, currentPage, totalRows, pagTableId) {
 
     let end_index = currentPage * maxRows;
 
-    if(end_index > totalRows) {
+    if (end_index > totalRows) {
         end_index = totalRows;
     }
     const tablePaginationBlock = document.getElementById(`${pagTableId}`);
@@ -500,24 +495,24 @@ function showRowCount(maxRows, currentPage, totalRows, pagTableId) {
 
 function sortTable() {
     $('.build-table thead th').off('click');
-    $('.build-table thead th').on('click', function(e) {
+    $('.build-table thead th').on('click', function (e) {
         let $table = $(this).closest('.build-table');
         let columnIndex = $(this).index();
         let $tbody = $table.find('tbody');
         let rows = $tbody.find('tr').toArray();
 
-        let visibilityState = rows.map(function(row) {
+        let visibilityState = rows.map(function (row) {
             return $(row).css('display');
         });
 
-        rows.forEach(function(row) {
+        rows.forEach(function (row) {
             $(row).css('display', 'block');
         });
 
         let currentDirection = $(this).attr('data-sort-direction') || 'asc';
         let newDirection = currentDirection === 'asc' ? 'desc' : 'asc';
 
-        rows.sort(function(a, b) {
+        rows.sort(function (a, b) {
             var aValue = $(a).find('th').eq(columnIndex).text().trim();
             var bValue = $(b).find('th').eq(columnIndex).text().trim();
 
@@ -542,7 +537,7 @@ function sortTable() {
         $tbody.remove();
         $table.append($('<tbody>'));
 
-        rows.forEach(function(row, index) {
+        rows.forEach(function (row, index) {
             $(row).css('display', visibilityState[index]);
         });
 
@@ -569,6 +564,7 @@ function getActivePage(currentPage, pagTableId) {
         li.classList.add('active');
     }
 }
+
 // function sortTable() {
 //     $('.build-table thead th').off('click');
 //     $('.build-table thead th').on('click', function(e) {
@@ -620,6 +616,7 @@ function getActivePage(currentPage, pagTableId) {
 // }
 
 sortTable();
+
 function getJsonDataFromTable() {
     var data = [];
     var keys = [];
@@ -685,26 +682,26 @@ function getJsonDataFromTable() {
 // }
 
 //STYLE
-    $('.header-color-even #shape-color-back').change(function () {
-        backColorHeaderEven =  $(this).val();
-        $('.build-table-wrapper.active-element .build-table thead th:nth-child(even)').css('background-color', $(this).val());
-        $(`.header-color-even .back-size`).hide();
-    })
+$('.header-color-even #shape-color-back').change(function () {
+    backColorHeaderEven = $(this).val();
+    $('.build-table-wrapper.active-element .build-table thead th:nth-child(even)').css('background-color', $(this).val());
+    $(`.header-color-even .back-size`).hide();
+})
 
-    $('.header-color-odd #shape-color-back').change(function () {
-        backColorHeaderOdd =  $(this).val();
-        $('.build-table-wrapper.active-element .build-table thead th:nth-child(odd)').css('background-color', $(this).val());
-        $(`.header-color-odd .back-size`).hide();
-    })
+$('.header-color-odd #shape-color-back').change(function () {
+    backColorHeaderOdd = $(this).val();
+    $('.build-table-wrapper.active-element .build-table thead th:nth-child(odd)').css('background-color', $(this).val());
+    $(`.header-color-odd .back-size`).hide();
+})
 
 $('.row-color-even #shape-color-back').change(function () {
-    backColorRowEven =  $(this).val();
+    backColorRowEven = $(this).val();
     $('.build-table-wrapper.active-element .build-table tr:nth-child(even)').css('background-color', $(this).val());
     $(`.row-color-even .back-size`).hide();
 })
 
 $('.row-color-odd #shape-color-back').change(function () {
-    backColorRowOdd =  $(this).val();
+    backColorRowOdd = $(this).val();
     $('.build-table-wrapper.active-element .build-table tr:nth-child(odd)').css('background-color', $(this).val());
     $(`.row-color-odd .back-size`).hide();
 })
@@ -721,57 +718,64 @@ $('.color-table-row #shape-color-btn').on('change', function () {
 
 
 // Border Table
-    let intervalUp;
-    $(document).on('mousedown', `.border-radius-table .border-btn-radius-up`, function () {
-        intervalUp = setInterval(increaseBorderUpTable, 100);
-    });
+let intervalUp;
+$(document).on('mousedown', `.border-radius-table .border-btn-radius-up`, function () {
+    intervalUp = setInterval(increaseBorderUpTable, 100);
+});
 
-    $(document).on('mouseup', `.border-radius-table .border-btn-radius-up`, function () {
-        clearInterval(intervalUp);
-    });
+$(document).on('mouseup', `.border-radius-table .border-btn-radius-up`, function () {
+    clearInterval(intervalUp);
+});
 
-    $(document).on('click', `.border-radius-table .border-btn-radius-up`, function () {
-        increaseBorderUpTable();
-    });
+$(document).on('mouseleave', `.border-radius-table .border-btn-radius-up`, function () {
+    clearInterval(intervalUp);
+});
 
-    function increaseBorderUpTable() {
-        $(`.border-radius-table .border-radius-btn-result`).text(`${borderTableRadiusCount}px`);
-        $(`.build-table-wrapper.active-element`).css("border-radius", `${borderTableRadiusCount}px`);
-        borderTableRadiusCount++;
+$(document).on('click', `.border-radius-table .border-btn-radius-up`, function () {
+    increaseBorderUpTable();
+});
+
+function increaseBorderUpTable() {
+    $(`.border-radius-table .border-radius-btn-result`).text(`${borderTableRadiusCount}px`);
+    $(`.build-table-wrapper.active-element`).css("border-radius", `${borderTableRadiusCount}px`);
+    borderTableRadiusCount++;
+}
+
+
+let intervalDown;
+$(document).on('mousedown', `.border-radius-table .border-btn-radius-down`, function () {
+    intervalDown = setInterval(increaseBorderDownTable, 100);
+});
+
+$(document).on('mouseup', `.border-radius-table .border-btn-radius-down`, function () {
+    clearInterval(intervalDown);
+});
+
+$(document).on('mouseleave', `.border-radius-table .border-btn-radius-down`, function () {
+    clearInterval(intervalDown);
+});
+
+$(document).on('click', `.border-radius-table .border-btn-radius-down`, function () {
+    increaseBorderDownTable();
+});
+
+function increaseBorderDownTable() {
+    $(`.containers-text.active-element`).css("margin", `0`);
+    if (borderTableRadiusCount <= 1) {
+        borderTableRadiusCount = 1;
     }
+    borderTableRadiusCount--;
+    $(`.border-radius-table .border-radius-btn-result`).text(`${borderTableRadiusCount}px`);
+    $(`.build-table-wrapper.active-element`).css("border-radius", `${borderTableRadiusCount}px`)
+}
 
-
-    let intervalDown;
-    $(document).on('mousedown', `.border-radius-table .border-btn-radius-down`, function () {
-        intervalDown = setInterval(increaseBorderDownTable, 100);
-    });
-
-    $(document).on('mouseup', `.border-radius-table .border-btn-radius-down`, function () {
-        clearInterval(intervalDown);
-    });
-
-    $(document).on('click', `.border-radius-table .border-btn-radius-down`, function () {
-        increaseBorderDownTable();
-    });
-
-    function increaseBorderDownTable() {
-        $(`.containers-text.active-element`).css("margin", `0`);
-        if (borderTableRadiusCount <= 1) {
-            borderTableRadiusCount = 1;
-        }
-        borderTableRadiusCount--;
-        $(`.border-radius-table .border-radius-btn-result`).text(`${borderTableRadiusCount}px`);
-        $(`.build-table-wrapper.active-element`).css("border-radius", `${borderTableRadiusCount}px`)
-    }
-
-    //Delete Table
+//Delete Table
 $(document).on('click', '.delete-table', function () {
     var activeElement = $('.build-table-wrapper.active-element');
     activeElement.next().remove();
     activeElement.remove();
     $('#settings-table').hide();
 });
-
 
 
 function determineSeparator(csvRow) {

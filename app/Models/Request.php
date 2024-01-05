@@ -38,17 +38,24 @@ class Request extends Model
 
     public function addRequest($companyId, $userId)
     {
-        $this->create([
+        $this->updateOrCreate([
             "user_id" => $userId,
             "company_id" => $companyId
-        ]);
+        ], [ "status" => 'in_progress']);
     }
 
-    public function checkRequest($companyId, $userId): bool
+    public function checkRequest($companyId, $userId)
     {
         $check = $this->where("company_id", $companyId)->where("user_id", $userId)->first();
-        if ($check)
-            return true;
+        if ($check) {
+            if($check->status === 'accept') {
+                return 'accept';
+            } elseif ($check->status === 'decline') {
+                return 'decline';
+            } else {
+                return 'in progress';
+            }
+        }
         else
             return false;
     }

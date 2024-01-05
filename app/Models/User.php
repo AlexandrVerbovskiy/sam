@@ -70,11 +70,12 @@ class User extends Authenticatable implements MustVerifyEmail, JWTSubject
 
     public function addUser($fields)
     {
-        $this->create([
+        $user = $this->create([
             "name" => $fields->name,
             "email" => $fields->email,
             'password' => Hash::make($fields['password'])
         ]);
+        $user->sendEmailVerificationNotification();
     }
 
     public function editUser($id, $fields)

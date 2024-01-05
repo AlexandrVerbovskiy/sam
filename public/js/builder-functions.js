@@ -505,6 +505,10 @@ function borderTextRadiusUp(classBlock, classElem) {
         clearInterval(interval);
     });
 
+    $(document).on('mouseleave', `${classBlock} .border-text-radius-up`, function () {
+        clearInterval(interval);
+    });
+
     $(document).on('click', `${classBlock} .border-text-radius-up`, function () {
         increaseBorderUp();
     });
@@ -523,6 +527,10 @@ function borderTextRadiusDown(classBlock, classElem) {
     });
 
     $(document).on('mouseup', `${classBlock} .border-text-radius-down`, function () {
+        clearInterval(interval);
+    });
+
+    $(document).on('mouseleave', `${classBlock} .border-text-radius-down`, function () {
         clearInterval(interval);
     });
 
@@ -552,6 +560,10 @@ function borderButtonRadiusUp(classBlock, classElem) {
         clearInterval(interval);
     });
 
+    $(document).on('mouseleave', `${classBlock} .border-btn-radius-up`, function () {
+        clearInterval(interval);
+    });
+
     $(document).on('click', `${classBlock} .border-btn-radius-up`, function () {
         increaseBorderUp();
     });
@@ -570,6 +582,10 @@ function borderButtonRadiusDown(classBlock, classElem) {
     });
 
     $(document).on('mouseup', `${classBlock} .border-btn-radius-down`, function () {
+        clearInterval(interval);
+    });
+
+    $(document).on('mouseleave', `${classBlock} .border-btn-radius-down`, function () {
         clearInterval(interval);
     });
 
@@ -598,6 +614,10 @@ function textLeftUp(classBlock, classElem) {
     });
 
     $(document).on('mouseup', `${classBlock} .left-text-up`, function () {
+        clearInterval(interval);
+    });
+
+    $(document).on('mouseleave', `${classBlock} .left-text-up`, function () {
         clearInterval(interval);
     });
 
@@ -631,6 +651,10 @@ function textLeftDown(classBlock, classElem) {
         clearInterval(interval);
     });
 
+    $(document).on('mouseleave', `${classBlock} .left-text-down`, function () {
+        clearInterval(interval);
+    });
+
     $(document).on('click', `${classBlock} .left-text-down`, function () {
         increaseBorderDown();
     });
@@ -659,6 +683,10 @@ function textTopUp(classBlock, classElem) {
         clearInterval(interval);
     });
 
+    $(document).on('mouseleave', `${classBlock} .top-text-up`, function () {
+        clearInterval(interval);
+    });
+
     $(document).on('click', `${classBlock} .top-text-up`, function () {
         increaseBorderUp();
     });
@@ -684,6 +712,10 @@ function textTopDown(classBlock, classElem) {
     });
 
     $(document).on('mouseup', `${classBlock} .top-text-down`, function () {
+        clearInterval(interval);
+    });
+
+    $(document).on('mouseleave', `${classBlock} .top-text-down`, function () {
         clearInterval(interval);
     });
 
@@ -804,6 +836,10 @@ function buttonLeftUp(classBlock, classElem) {
         clearInterval(interval);
     });
 
+    $(document).on('mouseleave', `${classBlock} .left-button-up`, function () {
+        clearInterval(interval);
+    });
+
     $(document).on('click', `${classBlock} .left-button-up`, function () {
         increaseBorderUp();
     });
@@ -829,6 +865,10 @@ function buttonLeftDown(classBlock, classElem) {
     });
 
     $(document).on('mouseup', `${classBlock} .left-button-down`, function () {
+        clearInterval(interval);
+    });
+
+    $(document).on('mouseleave', `${classBlock} .left-button-down`, function () {
         clearInterval(interval);
     });
 
@@ -859,6 +899,10 @@ function buttonTopUp(classBlock, classElem) {
         clearInterval(interval);
     });
 
+    $(document).on('mouseleave', `${classBlock} .top-button-up`, function () {
+        clearInterval(interval);
+    });
+
     $(document).on('click', `${classBlock} .top-button-up`, function () {
         increaseBorderUp();
     });
@@ -882,6 +926,10 @@ function buttonTopDown(classBlock, classElem) {
     });
 
     $(document).on('mouseup', `${classBlock} .top-button-down`, function () {
+        clearInterval(interval);
+    });
+
+    $(document).on('mouseleave', `${classBlock} .top-button-down`, function () {
         clearInterval(interval);
     });
 

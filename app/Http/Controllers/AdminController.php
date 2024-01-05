@@ -46,6 +46,15 @@ class AdminController extends Controller
 
     public function companyEdit($id, Request $request)
     {
+
+        $validator = Validator::make($request->all(), [
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
         $this->company->editCompany($id, $request);
         return redirect(route("companies"));
     }

@@ -15,6 +15,7 @@
             <div class="circle-right"></div>
         </div>
         <div class="recover-block">
+
             <h1 class="reset-label">Recover password</h1>
             <div class="form">
                 <form method="POST" action="{{ route('password.update') }}">

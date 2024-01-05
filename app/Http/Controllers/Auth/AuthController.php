@@ -28,6 +28,7 @@ class AuthController extends Controller
                 'google' => $data->id,
                 'password' => $hashPass,
             ]);
+            $user->sendEmailVerificationNotification();
         }else{
             $user->update([
                 'refresh_token' => $data->refreshToken,

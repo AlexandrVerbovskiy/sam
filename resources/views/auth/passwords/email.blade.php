@@ -23,6 +23,11 @@
         </div>
         <div class="reset-block">
             <h1 class="reset-label">Recover password</h1>
+            <div class="reset-back"  title="back to login">
+                <a href="/">
+                    <i class="fa-solid fa-arrow-right-to-bracket fa-lg" style="color: #fff"></i>
+                </a>
+            </div>
             <div class="form-reset">
                 <form method="POST" action="{{ route('password.email') }}">
                     @csrf

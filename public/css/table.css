@@ -43,6 +43,16 @@
     padding: 3px 10px;
     border-radius: 10px;
     background-color: var(--color-transparent);
+    width: max-content;
+}
+
+.request-reject {
+    color: #e74c3c;
+    border: 1px solid #e74c3c;
+    padding: 3px 10px;
+    border-radius: 10px;
+    background-color: var(--color-transparent);
+    width: max-content;
 }
 
 .request-sent-member {

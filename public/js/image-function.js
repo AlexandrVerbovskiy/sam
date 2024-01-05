@@ -49,6 +49,9 @@ function widthImgUp(classBlock, classElem) {
     $(document).on('mouseup', `${classBlock} .width-up`, function () {
         clearInterval(interval);
     });
+    $(document).on('mouseleave', `${classBlock} .width-up`, function () {
+        clearInterval(interval);
+    });
     $(document).on('click', `${classBlock} .width-up`, function () {
         increaseWidth();
         // console.log(parseInt(widthImgSize), widthImgSize)
@@ -71,6 +74,10 @@ function widthImgDown(classBlock, classElem) {
     });
 
     $(document).on('mouseup', `${classBlock} .width-down`, function () {
+        clearInterval(interval);
+    });
+
+    $(document).on('mouseleave', `${classBlock} .width-down`, function () {
         clearInterval(interval);
     });
 
@@ -100,6 +107,11 @@ function heightImgUp(classBlock, classElem) {
         clearInterval(interval);
     });
 
+
+    $(document).on('mouseleave', `${classBlock} .height-up`, function () {
+        clearInterval(interval);
+    });
+
     $(document).on('click', `${classBlock} .height-up`, function () {
         increaseHeightUp();
     });
@@ -120,6 +132,10 @@ function heightImgDown(classBlock, classElem) {
     });
 
     $(document).on('mouseup', `${classBlock} .height-down`, function () {
+        clearInterval(interval);
+    });
+
+    $(document).on('mouseleave', `${classBlock} .height-down`, function () {
         clearInterval(interval);
     });
 
@@ -206,6 +222,10 @@ function borderImgRadiusUp(classBlock, classElem) {
         clearInterval(interval);
     });
 
+    $(document).on('mouseleave', `${classBlock} .border-img-radius-up`, function () {
+        clearInterval(interval);
+    });
+
     $(document).on('click', `${classBlock} .border-img-radius-up`, function () {
         increaseBorderUp();
     });
@@ -224,6 +244,10 @@ function borderImgRadiusDown(classBlock, classElem) {
     });
 
     $(document).on('mouseup', `${classBlock} .border-img-radius-down`, function () {
+        clearInterval(interval);
+    });
+
+    $(document).on('mouseleave', `${classBlock} .border-img-radius-down`, function () {
         clearInterval(interval);
     });
 
@@ -251,6 +275,10 @@ function imgLeftUp(classBlock, classElem) {
     });
 
     $(document).on('mouseup', `${classBlock} .left-img-up`, function () {
+        clearInterval(interval);
+    });
+
+    $(document).on('mouseleave', `${classBlock} .left-img-up`, function () {
         clearInterval(interval);
     });
 
@@ -284,6 +312,10 @@ function imgLeftDown(classBlock, classElem) {
         clearInterval(interval);
     });
 
+    $(document).on('mouseleave', `${classBlock} .left-img-down`, function () {
+        clearInterval(interval);
+    });
+
     $(document).on('click', `${classBlock} .left-img-down`, function () {
         increaseBorderDown();
     });
@@ -313,6 +345,10 @@ function imgTopUp(classBlock, classElem) {
         clearInterval(interval);
     });
 
+    $(document).on('mouseleave', `${classBlock} .top-img-up`, function () {
+        clearInterval(interval);
+    });
+
     $(document).on('click', `${classBlock} .top-img-up`, function () {
         increaseBorderUp();
     });
@@ -339,6 +375,10 @@ function imgTopDown(classBlock, classElem) {
     });
 
     $(document).on('mouseup', `${classBlock} .top-img-down`, function () {
+        clearInterval(interval);
+    });
+
+    $(document).on('mouseleave', `${classBlock} .top-img-down`, function () {
         clearInterval(interval);
     });
 

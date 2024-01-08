@@ -13,23 +13,28 @@ use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
-    public function google() {
+    public function google()
+    {
         $data = Socialite::driver('google')->stateless()->user();
         $user = User::where('google', $data->id)->first();
         $key = Str::random(20);
         session(['key' => $key]);
-        if ($user == null){
-            $password = substr(md5(uniqid(rand(), true)),0,8);
+        if ($user == null) {
+            $password = substr(md5(uniqid(rand(), true)), 0, 8);
             $hashPass = Hash::make($password);
-            $user = User::create([
+            $user = User::where('email', $data->email)->first();
+            $attributesToUpdate = [
                 'name' => $data->user["name"],
                 'email' => $data->email,
                 'remember_token' => $data->token,
-                'google' => $data->id,
-                'password' => $hashPass,
-            ]);
+                'google' => $data->id
+            ];
+            if (!$user) {
+                $attributesToUpdate['password'] = $hashPass;
+            }
+            $user = User::updateOrCreate(['email' => $data->email], $attributesToUpdate);
             $user->sendEmailVerificationNotification();
-        }else{
+        } else {
             $user->update([
                 'refresh_token' => $data->refreshToken,
             ]);

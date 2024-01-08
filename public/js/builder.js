@@ -1126,7 +1126,7 @@ $(document).on('dragend', '.html-build', function (e) {
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
         dragHTML = true;
         $('#settings-html').show();
-        getHeightElements()
+        // getHeightElements()
     } else {
         dragHTML = false;
     }

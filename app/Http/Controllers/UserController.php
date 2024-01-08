@@ -7,16 +7,19 @@ use App\Models\User;
 use App\Models\Company;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use App\Models\Request as RequestModel;
 
 class UserController extends Controller
 {
     private $user;
     private $company;
+    private $request;
 
     public function __construct()
     {
         $this->user = new User();
         $this->company = new Company();
+        $this->request = new RequestModel();
     }
 
     public function index($id)
@@ -61,6 +64,7 @@ class UserController extends Controller
             "company_users" => $res
         ]);
         $company->save();
+        $this->request->deleteRequest($userId, $companyId);
         return redirect(route("cabinet", ["id" => $userId]));
     }
 
@@ -115,6 +119,7 @@ class UserController extends Controller
             "company_users" => $res
         ]);
         $company->save();
+        $this->request->deleteRequest($userId, $companyId);
         return redirect(route("view_company", ["userId" => $userId, "companyId" => $companyId]));
     }
 

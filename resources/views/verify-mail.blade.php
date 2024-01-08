@@ -6,7 +6,7 @@
     <title>Email</title>
     <style>
         p, h3 {
-            font-family: "Arial",sans-serif;
+            font-family: "Arial", sans-serif;
             font-size: 14px;
             color: #41444a;
             line-height: 1.5;
@@ -19,17 +19,25 @@
     Dear, {{ $name }}!
 </h3>
 <p style="">
-    Thank you for signing up for  {{ env('APP_NAME') }}.
+    @if($password)
+        Admin has added you for {{ env('APP_NAME') }}.
+    @else
+        Thank you for signing up for  {{ env('APP_NAME') }}.
+    @endif
     <br>
     To verify your email address and activate your account,
     please click the link below:
-        <a href="{{ $verificationUrl }}"  style="color: #2a4783 !important;  text-decoration: none !important;">
-            Verified email
-        </a>
+    <a href="{{ $verificationUrl }}" style="color: #2a4783 !important;  text-decoration: none !important;">
+        Verified email
+    </a>
     <br>
     Once you've verified your email, you'll be all set to start using our services.
     <br>
-    If you didn't request this registration, please ignore this email.
+    @if($password)
+        Your password: {{$password}}
+    @else
+        If you didn't request this registration, please ignore this email.
+    @endif
     <br>
 
 </p>

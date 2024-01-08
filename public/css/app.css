@@ -354,12 +354,13 @@ h3 {
     z-index: 110000;
     position: absolute;
     width: 528px;
-    height: 455px;
+    min-height: 455px;
     left: 55%;
     top: 70px;
     background-color: var(--color-blockCard);
     border-radius: 10px;
     margin-top: 50px;
+    padding: 0 0 20px 0;
     transform: scale(0);
     animation: moveBlock 1s ease-in-out 0.4s;
     animation-fill-mode: forwards;
@@ -390,7 +391,6 @@ h3 {
     top: 27px;
     left: 26px;
     border: 1px solid #9FAFFF;
-
 }
 
 .sgn:hover::after {

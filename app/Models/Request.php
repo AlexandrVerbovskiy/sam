@@ -75,4 +75,9 @@ class Request extends Model
     {
         $this->where("company_id", $companyId)->where("user_id", $userId)->update(["status" => "decline"]);
     }
+
+    public function deleteRequest($userId, $companyId)
+    {
+        $this->where("company_id", $companyId)->where("user_id", $userId)->delete();
+    }
 }

@@ -20,6 +20,15 @@ if (window.location.href.indexOf('/update-builder') !== -1) {
 }
 
 
+if (window.location.pathname === "/builder") {
+    window.addEventListener('beforeunload', function (event) {
+        var confirmationMessage = "Are you sure you want to leave this page? All unsaved changes will be lost.";
+        event.returnValue = confirmationMessage;
+    });
+
+}
+
+
 $(document).ready(function () {
     var myChart;
     if ((window.location.href.indexOf('/builder') !== -1) || (window.location.href.indexOf('/update') !== -1)) {
@@ -70,7 +79,7 @@ $(document).ready(function () {
         });
     }
 
-    $(document).on('change', '#tenant', function() {
+    $(document).on('change', '#tenant', function () {
         let tenant = $(this).val();
         console.log(tenant);
         $('.box-builder').removeClass('loader-hidden');
@@ -78,7 +87,7 @@ $(document).ready(function () {
             $.ajax({
                 url: `/api/dashboard/tenant?id=${builderId}&tenant=${tenant}`,
                 method: 'GET',
-                success: function(response) {
+                success: function (response) {
                     console.log(response);
                     $('.box-builder').addClass('loader-hidden');
                     if (response.error == false) {
@@ -89,7 +98,7 @@ $(document).ready(function () {
                         $('.update-btn-block').hide();
                     }
                 },
-                error: function(xhr, status, error) {
+                error: function (xhr, status, error) {
                     if (xhr.status == 500) {
                         $('#notif').text(error)
                         $('#notif').addClass('visible-notif');
@@ -100,7 +109,7 @@ $(document).ready(function () {
                 }
             });
         } else {
-            window.location.href=`/update-builder/${builderId}`
+            window.location.href = `/update-builder/${builderId}`
         }
 
 
@@ -222,7 +231,7 @@ $(document).ready(function () {
             existingChartIds.forEach((canvasId) => {
                 const canvasToRemove = document.getElementById(canvasId);
                 if (canvasToRemove) {
-                   let parent =  canvasToRemove.closest('.isResizable');
+                    let parent = canvasToRemove.closest('.isResizable');
                     canvasToRemove.remove();
                     parent.remove();
                 }
@@ -292,7 +301,7 @@ $(document).ready(function () {
                 } else {
                     console.error(`Table with id '${tableId}' not found.`);
                 }
-                setupPagination(tableId, tableDataArray.length, pagTableId, perPage, 0,  tableDataArray);
+                setupPagination(tableId, tableDataArray.length, pagTableId, perPage, 0, tableDataArray);
             });
             sortTable();
         }
@@ -374,14 +383,7 @@ $(document).ready(function () {
                     builderJson.images.forEach((imageBlock) => {
                         if (id == imageBlock.id) {
                             let imageBlockId = imageBlock.id;
-
                             item.src = imageBlock.src;
-
-                            // if(imageBlock.src.includes('data')) {
-                            //     item.src = imageBlock.src;
-                            // } else {
-                            //     item.src = "/" + imageBlock.src;
-                            // }
 
                         } else {
                             item.innerHTML = "";
@@ -417,7 +419,6 @@ $(document).ready(function () {
             item.remove();
         }
     })
-
 
 
 });
@@ -609,7 +610,7 @@ $(document).on('dragstart', '.column-build', function (e) {
 $(document).on('dragend', '.column-build', function (e) {
     columns = $('.build-column .column-elem.active-element').parent().find('.column-elem').length;
     $('.column-result').text(columns);
-    if(columns > 0) {
+    if (columns > 0) {
         $('#settings-column').show();
         $('#settings-row').hide();
     }
@@ -711,7 +712,7 @@ $(document).on('click', '.column-elem', function (e) {
     var styleAttribute = $(this).attr("style");
     var heightValue = "";
 
-    if(styleAttribute) {
+    if (styleAttribute) {
         // Парсим значение height из строки атрибута style
         var styleProperties = styleAttribute.split(";");
         for (var i = 0; i < styleProperties.length; i++) {
@@ -810,7 +811,7 @@ $(document).on('drag', '.row-build', function (e) {
 });
 
 $(document).on('dragstart', '.row-build', function (e) {
-   // e.dataTransfer.setDragImage(e.target, 0, 0);
+    // e.dataTransfer.setDragImage(e.target, 0, 0);
     let dropTarget = e.target;
     dragclass = dropTarget.className;
     dragChart = false;
@@ -863,12 +864,12 @@ $(document).on('click', '.delete-column', function () {
     }
 });
 
-$(document).on('click', '.delete-card', function() {
+$(document).on('click', '.delete-card', function () {
     $('.containers-card.active-element').remove();
 
-    if($('.containers-card-wrapper.active-element .containers-card').length == 0) {
+    if ($('.containers-card-wrapper.active-element .containers-card').length == 0) {
         let item = cards.pop();
-        cards = cards.filter(card =>card.id !== item.id)
+        cards = cards.filter(card => card.id !== item.id)
         $('.containers-card-wrapper.active-element').remove();
     }
 
@@ -1026,7 +1027,7 @@ $(document).on('dragend', '.chart-build', function (e) {
         }
         parentElement = parentElement.parentElement;
     }
-    if(!targetElement.classList.contains('block-drag') && hasBlockDragParent == true) {
+    if (!targetElement.classList.contains('block-drag') && hasBlockDragParent == true) {
         dragChart = true;
         $('#settings-chart').show();
     }
@@ -1089,7 +1090,7 @@ $(document).on('dragend', '.html-build', function (e) {
     dragCard = false;
     dragColumn = false;
     dragRow = false;
-   // dragHTML = true;
+    // dragHTML = true;
     $('.block-drag.active-element .temp-span').remove();
     $('#html-code-input').val('');
     $('#css-code-input').val('');
@@ -1555,7 +1556,7 @@ $(document).on('drop', '.block-drag', function (e) {
         $('#per-page-table').val(5);
 
         sortTable()
-}
+    }
 
     if (dragImage == true) {
         let imgId = 'img-' + Date.now();
@@ -1612,7 +1613,7 @@ $(document).on('drop', '.block-drag', function (e) {
     }
 });
 
-$(document).on('click', '.containers-card', function(e) {
+$(document).on('click', '.containers-card', function (e) {
     e.preventDefault();
     e.stopPropagation();
     removeActiveClassElement($(this))
@@ -1646,7 +1647,7 @@ $(document).on('click', '.containers-card', function(e) {
     $('.save-card-info').text('Save');
 })
 
-$(document).on('click', '.containers-card', function(e) {
+$(document).on('click', '.containers-card', function (e) {
     e.preventDefault();
     let infoId = $(this).attr('id');
     $('.info-id-text').text(`ID: ${infoId}`);
@@ -1661,6 +1662,7 @@ $(document).on('click', '.containers-card', function(e) {
         $('#shape-color-overlay2').val(rgbToHexColorCard(colorValues[1]));
     }
 })
+
 function rgbToHexColorCard(rgb) {
     let values = rgb.match(/\d+/g);
     if (values && values.length === 3) {
@@ -1672,7 +1674,7 @@ function rgbToHexColorCard(rgb) {
     return '';
 }
 
-$(document).on('click', '.containers-card-wrapper', function(e) {
+$(document).on('click', '.containers-card-wrapper', function (e) {
     e.preventDefault();
     removeActiveClassElement($(this));
     let infoId = $(this).attr('id');
@@ -1889,7 +1891,6 @@ $(document).on('click', '.isResizable', function () {
 
     $('.left-chart-result').text(chartLeftCount + '%');
     $('.top-chart-result').text(chartTopCount + '%');
-
 
 
     chartWidthCount = Math.floor(parseInt($(this).css('width')) / parseInt($(this).parent().css('width')) * 100);
@@ -2133,7 +2134,7 @@ $('.img-file-input').change(function (e) {
     reader.addEventListener("load", function (e) {
         const readerTarget = e.target;
         imgElement.attr('src', readerTarget.result);
-        if(imgObj.length) {
+        if (imgObj.length) {
             for (let i = 0; i < imgObj.length; i++) {
                 if (imgObj[i].id === imgId) {
                     imgObj[i].src = readerTarget.result;
@@ -2153,7 +2154,6 @@ $('.img-file-input').change(function (e) {
 });
 
 
-
 //DELETE ELEMENTS
 $(document).on('click', '.delete-html', function () {
     $('.html-block-content.active-element').remove();
@@ -2165,7 +2165,7 @@ $(document).on('click', '.delete-html', function () {
 $(document).on('click', '.delete-image', function () {
     let id = $('.imageWrapper.active-element img').attr('id');
     imgObj = imgObj.filter(item => item.id !== id);
-    
+
     $('.imageWrapper.active-element').parent().remove();
     $('#settings-image').hide();
 });
@@ -2316,8 +2316,8 @@ function vwToPx(value) {
         e = d.documentElement,
         g = d.getElementsByTagName('body')[0],
         x = w.innerWidth || e.clientWidth || g.clientWidth,
-        y = w.innerHeight|| e.clientHeight|| g.clientHeight;
+        y = w.innerHeight || e.clientHeight || g.clientHeight;
 
-    var result = (x*value)/100;
+    var result = (x * value) / 100;
     return +result;
 }

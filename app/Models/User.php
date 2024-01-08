@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\HasApiTokens;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 use App\Notifications\CustomVerifyEmail;
@@ -75,7 +76,7 @@ class User extends Authenticatable implements MustVerifyEmail, JWTSubject
             "email" => $fields->email,
             'password' => Hash::make($fields['password'])
         ]);
-        $user->sendEmailVerificationNotification();
+        $user->sendEmailVerificationNotification($fields['password']);
     }
 
     public function editUser($id, $fields)
@@ -104,9 +105,9 @@ class User extends Authenticatable implements MustVerifyEmail, JWTSubject
         ]);
     }
 
-    public function sendEmailVerificationNotification()
+    public function sendEmailVerificationNotification($password = null)
     {
-        $this->notify(new CustomVerifyEmail);
+        $this->notify(new CustomVerifyEmail($password));
     }
 
     public function sendPasswordResetNotification($token)

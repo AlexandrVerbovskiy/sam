@@ -72,6 +72,12 @@ $(document).on("input", ".reg-form #password", function () {
     } else {
         $('.user-add-form-btn').addClass('reg-disabled');
     }
+
+    if(($('.valid').length >= 4)) {
+        $('.reset-btn').removeClass('reg-disabled');
+    } else {
+        $('.reset-btn').addClass('reg-disabled');
+    }
 });
 
 $(document).on('click', '#terms', function() {

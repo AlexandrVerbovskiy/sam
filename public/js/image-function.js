@@ -401,10 +401,11 @@ function imgTopDown(classBlock, classElem) {
 
 $('.left-img-result').on('input', function() {
     leftImgCount = parseInt($(this).text())
-    $(`.imageWrapper.active-element`).parent().attr('style', 'margin: px; left: ' + leftImgCount + '%; top: ' + topImgCount + '%;');
+    $('.imageWrapper.active-element').parent().attr('style', `width: ${widthImgSize}${unitWidthHeight}; height: ${heightImgSize}${unitWidthHeight}; left: ${leftImgCount}%; top: ${topImgCount}%;`);
+
 });
 
 $('.top-img-result').on('input', function() {
     topImgCount = parseInt($(this).text())
-    $(`.imageWrapper.active-element`).parent().attr('style', 'margin: px; left: ' + leftImgCount + '%; top: ' + topImgCount + '%;');
+    $('.imageWrapper.active-element').parent().attr('style', `width: ${widthImgSize}${unitWidthHeight}; height: ${heightImgSize}${unitWidthHeight}; left: ${leftImgCount}%; top: ${topImgCount}%;`);
 });

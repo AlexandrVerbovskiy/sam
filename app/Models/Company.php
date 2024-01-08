@@ -102,7 +102,7 @@ class Company extends Model
 
     public function getUserCompanies($id)
     {
-        $f = $this->whereJsonContains("company_users", $id);
+        $f = $this->whereJsonContains("company_users", (string)$id);
         $s = $this->where("company_admin", $id);
         return $f->union($s)->get();
     }

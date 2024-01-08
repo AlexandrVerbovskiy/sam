@@ -113,6 +113,11 @@
 
                             <div class="dropdown-menu dropdown-menu-end dropdown-menu-block"
                                  aria-labelledby="navbarDropdown">
+                                @if(Auth::user()->role === 'admin')
+                                    <a class="dropdown-item" href="/admin">
+                                        Admin panel
+                                    </a>
+                                @endif
 
                                 <a class="dropdown-item" href="/cabinet/{{ Auth::user()->id }}">
                                     My companies

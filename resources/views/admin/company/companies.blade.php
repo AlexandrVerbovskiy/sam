@@ -111,10 +111,10 @@
                 <td class="align-middle companies-btn-table">
                     @if($company->active)
                         <a href="{{route("form_edit_company", ['id' => $company->id])}}"
-                           class="btn btn-edit mx-2" type="button">{{__("Edit")}}</a>
+                           class="btn btn-edit mx-2 my-1" type="button">{{__("Edit")}}</a>
                         <button data-toggle="modal"
                                 data-target="#confirm-delete-modal-{{$company->id}}"
-                                class="btn btn-disable" type="button">{{__("Disable")}}</button>
+                                class="btn btn-disable my-1" type="button">{{__("Disable")}}</button>
                     @else
                         <button data-toggle="modal"
                            data-target="#confirm-enable-modal-{{$company->id}}"

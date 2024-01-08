@@ -12,6 +12,10 @@
     color: var(--color-white) !important;
 }
 
+.table th, .table td {
+    padding: 7px 4px !important;
+}
+
 .table tr:nth-child(odd){
     background-color: var(--color-tableOdd);
 }

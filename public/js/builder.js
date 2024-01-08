@@ -375,11 +375,13 @@ $(document).ready(function () {
                         if (id == imageBlock.id) {
                             let imageBlockId = imageBlock.id;
 
-                            if(imageBlock.src.includes('data')) {
-                                item.src = imageBlock.src;
-                            } else {
-                                item.src = "/" + imageBlock.src;
-                            }
+                            item.src = imageBlock.src;
+
+                            // if(imageBlock.src.includes('data')) {
+                            //     item.src = imageBlock.src;
+                            // } else {
+                            //     item.src = "/" + imageBlock.src;
+                            // }
 
                         } else {
                             item.innerHTML = "";
@@ -1559,7 +1561,7 @@ $(document).on('drop', '.block-drag', function (e) {
         let imgId = 'img-' + Date.now();
         let img = `<div class="containers-img">
       <div class="imageWrapper active-element">
-        <img class="image" src="/./img/add-img.jpg" id="${imgId}">
+        <img class="image" src="/img/add-img.jpg" id="${imgId}">
       </div>
     </div>`;
         $('.block-drag.active-element .temp-span').remove();

@@ -34,7 +34,6 @@ class UserController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users']
         ]);
         if ($validator->fails()) {
             return redirect(route('edit_user_cabinet', ["id" => $id]))

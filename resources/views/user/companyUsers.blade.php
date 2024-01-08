@@ -38,7 +38,7 @@
                             <div class="modal-content">
                                 <div class="modal-header">
                                     <h5 class="modal-title fs-5" id="exampleModalLabel_leave_{{$company->id}}">
-                                        Confirm to leave from company</h5>
+                                        Confirm to remove from company</h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal"
                                             aria-label="Close">
                                     </button>

@@ -140,6 +140,7 @@ $(document).on('click', '#delete-builder', function () {
 // Update
 $(document).off('click', '.update-btn-block').on('click', '.update-btn-block', async function () {
     try {
+        localStorage.setItem('update', 'true');
         $('.box-builder').removeClass('loader-hidden');
         const id = $(this).attr('data-id');
 

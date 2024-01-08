@@ -19,14 +19,20 @@ if (window.location.href.indexOf('/update-builder') !== -1) {
     }
 }
 
-
-if (window.location.pathname === "/builder") {
+if ((window.location.pathname === "/builder"
+    || window.location.pathname.includes('/update-builder')) && localStorage.getItem('update') !== 'true') {
     window.addEventListener('beforeunload', function (event) {
-        var confirmationMessage = "Are you sure you want to leave this page? All unsaved changes will be lost.";
-        event.returnValue = confirmationMessage;
+        if (window.location.pathname.includes('/update-builder') && localStorage.getItem('update') !== 'true') {
+            var confirmationMessage = "Are you sure you want to leave this page? All unsaved changes will be lost.";
+            event.returnValue = confirmationMessage;
+        } else if (window.location.pathname === "/builder" && localStorage.getItem('update') !== 'true') {
+            var confirmationMessage = "Are you sure you want to leave this page? All unsaved changes will be lost.";
+            event.returnValue = confirmationMessage;
+        }
     });
-
 }
+
+localStorage.setItem('update', false);
 
 
 $(document).ready(function () {

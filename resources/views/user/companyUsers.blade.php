@@ -44,7 +44,7 @@
                                     </button>
                                 </div>
                                 <div class="modal-body">
-                                    Are you sure you want to LEAVE from company {{$company->name}} {{$user->name}}?
+                                    Are you sure you want to REMOVE from company {{$company->name}} {{$user->name}}?
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-cancel" data-bs-dismiss="modal"

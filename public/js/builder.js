@@ -249,7 +249,6 @@ $(document).ready(function () {
             }
         }
 
-
         if (builderJson.dataTables) {
             let tables = document.querySelectorAll(".build-table");
             if (tables) {
@@ -269,10 +268,56 @@ $(document).ready(function () {
                     }
                 })
             }
+            // builderJson.dataTables.forEach((tableData) => {
+            //     const tableId = tableData.id;
+            //     const tableDataArray = tableData.table;
+            //     console.log(tableData.perPage);
+            //     const perPage = +tableData.perPage;
+            //
+            //     const tableElement = document.getElementById(tableId);
+            //     let pagBlock = tableElement.closest('.build-table-wrapper').nextElementSibling;
+            //     let block = tableElement.closest('.build-table-wrapper');
+            //     pagTableId = pagBlock.getAttribute('id');
+            //     block.setAttribute('data-perpage', perPage);
+            //     let tableRows = [];
+            //
+            //     console.log(tableElement)
+            //
+            //     if (tableElement) {
+            //         const tbody = tableElement.querySelector('tbody');
+            //
+            //         if (tbody) {
+            //             tbody.innerHTML = '';
+            //             tableDataArray.forEach((rowData) => {
+            //
+            //                 const row = document.createElement('tr');
+            //
+            //                 Object.keys(rowData).forEach((cellKey) => {
+            //                     const cell = document.createElement('th');
+            //
+            //                     console.log(cellKey)
+            //                     cell.textContent = rowData[cellKey];
+            //                     row.appendChild(cell);
+            //                 });
+            //
+            //                 tbody.appendChild(row);
+            //                 tableRows.push(row);
+            //             });
+            //
+            //             updateTableDisplay(tableRows, 1, perPage, pagTableId, 0)
+            //         } else {
+            //             console.error(`Table body not found in table with id '${tableId}'.`);
+            //         }
+            //     } else {
+            //         console.error(`Table with id '${tableId}' not found.`);
+            //     }
+            //     setupPagination(tableId, tableDataArray.length, pagTableId, perPage, 0, tableDataArray);
+            // });
+
             builderJson.dataTables.forEach((tableData) => {
                 const tableId = tableData.id;
                 const tableDataArray = tableData.table;
-                console.log(tableData.perPage)
+                console.log(tableData.perPage);
                 const perPage = +tableData.perPage;
 
                 const tableElement = document.getElementById(tableId);
@@ -282,33 +327,52 @@ $(document).ready(function () {
                 block.setAttribute('data-perpage', perPage);
                 let tableRows = [];
 
+                console.log(tableElement)
+
                 if (tableElement) {
+                    const thead = tableElement.querySelector('thead');
                     const tbody = tableElement.querySelector('tbody');
 
-                    if (tbody) {
+                    if (thead && tbody) {
+                        thead.innerHTML = '';
                         tbody.innerHTML = '';
+
+                        const headerRow = document.createElement('tr');
+                        Object.keys(tableDataArray[0]).forEach((header) => {
+                            const th = document.createElement('th');
+
+                            const sortingSpan = document.createElement('span');
+                            sortingSpan.innerHTML = '&nbsp;<i class="fa fa-sort"></i>';
+
+                            th.textContent = header;
+
+                            th.appendChild(sortingSpan);
+
+                            headerRow.appendChild(th);
+                        });
+                        thead.appendChild(headerRow);
+
                         tableDataArray.forEach((rowData) => {
                             const row = document.createElement('tr');
-
                             Object.keys(rowData).forEach((cellKey) => {
                                 const cell = document.createElement('th');
                                 cell.textContent = rowData[cellKey];
                                 row.appendChild(cell);
                             });
-
                             tbody.appendChild(row);
                             tableRows.push(row);
                         });
 
-                        updateTableDisplay(tableRows, 1, perPage, pagTableId, 0)
+                        updateTableDisplay(tableRows, 1, perPage, pagTableId, 0);
                     } else {
-                        console.error(`Table body not found in table with id '${tableId}'.`);
+                        console.error(`Table head or body not found in table with id '${tableId}'.`);
                     }
                 } else {
                     console.error(`Table with id '${tableId}' not found.`);
                 }
                 setupPagination(tableId, tableDataArray.length, pagTableId, perPage, 0, tableDataArray);
             });
+
             sortTable();
         }
 
@@ -337,7 +401,6 @@ $(document).ready(function () {
                 blocksText.forEach(item => item.innerHTML = "");
             }
         }
-
 
         if (builderJson.cards && builderJson.cards.length) {
             let parentContainers = {};

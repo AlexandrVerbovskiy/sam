@@ -294,7 +294,7 @@ h3 {
     z-index: 110000;
     position: absolute;
     width: 528px;
-    height: 513px;
+    height: 410px;
     left: 55%;
     top: 15%;
     background: var(--color-blockCard);
@@ -308,7 +308,7 @@ h3 {
     z-index: 110000;
     position: absolute;
     width: 528px;
-    height: 815px;
+    height: 670px;
     left: 55%;
     top: 6%;
     padding-bottom: 55px;
@@ -461,7 +461,7 @@ h3 {
     width: 27px;
     height: 0;
     left: 33%;
-    top: 10%;;
+    top: 12.6%;;
     border: 1px solid #9FAFFF;
 }
 
@@ -470,7 +470,7 @@ h3 {
     width: 27px;
     height: 0;
     left: 57%;
-    top: 11.8%;
+    top: 12.4%;
     border: 1px solid #9FAFFF;
 }
 

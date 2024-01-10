@@ -85,19 +85,19 @@
                             </button>
                         </div>
                     </div>
-                    <div class="row mt-2">
-                        <div class="col-md-10 mt-2 mb-2" style="display: flex; margin: auto; flex-direction: column">
-                            <div class="or">OR</div>
-                        </div>
-                    </div>
-                    <div class="row mb-0">
-                        <div class="col-md-10" style="display: flex; margin: auto; align-items: center; justify-content: center;">
-                            <a href="{{route("google")}}"
-                               class="social-button" id="google-connect" >
-                                {{ __('Sign up with google') }}
-                            </a>
-                        </div>
-                    </div>
+{{--                    <div class="row mt-2">--}}
+{{--                        <div class="col-md-10 mt-2 mb-2" style="display: flex; margin: auto; flex-direction: column">--}}
+{{--                            <div class="or">OR</div>--}}
+{{--                        </div>--}}
+{{--                    </div>--}}
+{{--                    <div class="row mb-0">--}}
+{{--                        <div class="col-md-10" style="display: flex; margin: auto; align-items: center; justify-content: center;">--}}
+{{--                            <a href="{{route("google")}}"--}}
+{{--                               class="social-button" id="google-connect" >--}}
+{{--                                {{ __('Sign up with google') }}--}}
+{{--                            </a>--}}
+{{--                        </div>--}}
+{{--                    </div>--}}
                 </form>
             </div>
         </div>

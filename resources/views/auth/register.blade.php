@@ -130,20 +130,20 @@
                             </button>
                         </div>
                     </div>
-                    <div class="row mt-1">
-                        <div class="col-md-10" style="display: flex;margin: auto;">
-                            <div class="or">OR</div>
-                        </div>
-                    </div>
-                    <div class="row mb-0">
-                        <div class="col-md-10" style="display: flex;
-    margin: auto;">
-                            <a href="{{route("google")}}"
-                               class="social-button" id="google-connect">
-                                {{ __('Sign up with google') }}
-                            </a>
-                        </div>
-                    </div>
+{{--                    <div class="row mt-1">--}}
+{{--                        <div class="col-md-10" style="display: flex;margin: auto;">--}}
+{{--                            <div class="or">OR</div>--}}
+{{--                        </div>--}}
+{{--                    </div>--}}
+{{--                    <div class="row mb-0">--}}
+{{--                        <div class="col-md-10" style="display: flex;--}}
+{{--    margin: auto;">--}}
+{{--                            <a href="{{route("google")}}"--}}
+{{--                               class="social-button" id="google-connect">--}}
+{{--                                {{ __('Sign up with google') }}--}}
+{{--                            </a>--}}
+{{--                        </div>--}}
+{{--                    </div>--}}
                 </form>
             </div>
         </div>

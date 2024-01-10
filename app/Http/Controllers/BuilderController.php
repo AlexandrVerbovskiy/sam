@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Company;
 use App\Models\Element;
 use App\Models\Builder;
+use Illuminate\Support\Facades\Storage;
 
 class BuilderController extends Controller
 {
@@ -119,15 +120,15 @@ class BuilderController extends Controller
             $tenant = $request->input("tenant");
             $builder = $this->builder->getBuilder($request->input("id"), $tenant);
             $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
-            if (!$companyCheck){
+            if (!$companyCheck) {
                 return response()->json(['message' => 'Unauthenticated.'], 401);
             }
-            if ($builder){
+            if ($builder) {
                 $fileJsPath = public_path('/js/parse.js');
                 $fileLibPath = public_path('/lib.html');
                 $css = $this->cssController->readCssApi();
                 $strData = "let dataByJson = " . json_encode($builder->json) . ";\n";
-                $fileJContents = "<script>" . $strData .  file_get_contents($fileJsPath) . "</script>";
+                $fileJContents = "<script>" . $strData . file_get_contents($fileJsPath) . "</script>";
                 $html = file_get_contents($fileLibPath) . "<style>$css</style><body data-id='$builder->id'>" . $builder->data . "</body></html>" . $fileJContents;
                 $html = str_replace(["\n", "\r"], "", $html);
 
@@ -144,6 +145,16 @@ class BuilderController extends Controller
 
     public function setApiElement(Request $request)
     {
+//        $file = $request->file;
+//        $path = $file->store('json_files');
+//        dd($path);
+//        $jsonContent = Storage::get($path);
+//        $dataObject = json_decode($jsonContent);
+//
+//        $jsonContent = file_get_contents($file->getRealPath());
+//        $dataObject = json_decode($jsonContent);
+
+
         $dashboardId = $request->input("dashboard_id");
         $id = $request->input("element_id");
         $data = $request->input("data");
@@ -152,7 +163,7 @@ class BuilderController extends Controller
             $element = $this->element->getElement($dashboardId, $id, $tenant);
             $builder = $this->builder->getBuilder($element->builder_id, $tenant);
             $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
-            if (!$companyCheck){
+            if (!$companyCheck) {
                 return response()->json(['message' => 'Unauthenticated.'], 401);
             }
             if ($element) {

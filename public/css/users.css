@@ -59,6 +59,7 @@
     border-radius: 10px;
     width: 295px;
     min-height: 267px;
+    height: max-content;
     transform: scale(0);
     padding: 0 10px 10px 10px;
     animation: moveBlock 0.6s ease forwards;

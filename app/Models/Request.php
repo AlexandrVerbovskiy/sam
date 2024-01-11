@@ -20,10 +20,10 @@ class Request extends Model
     }
 
     protected $fillable = [
-      "id",
-      "user_id",
-      "company_id",
-      "status"
+        "id",
+        "user_id",
+        "company_id",
+        "status"
     ];
 
     public function user()
@@ -41,22 +41,27 @@ class Request extends Model
         $this->updateOrCreate([
             "user_id" => $userId,
             "company_id" => $companyId
-        ], [ "status" => 'in_progress']);
+        ], ["status" => 'in_progress']);
     }
 
     public function checkRequest($companyId, $userId)
     {
         $check = $this->where("company_id", $companyId)->where("user_id", $userId)->first();
+        if (!$check) {
+            $tmp = \App\Models\Company::where("id", $companyId)->where("company_admin", $userId)->first();
+            if ($tmp) {
+                return 'accept';
+            }
+        }
         if ($check) {
-            if($check->status === 'accept') {
+            if ($check->status === 'accept') {
                 return 'accept';
             } elseif ($check->status === 'decline') {
                 return 'decline';
             } else {
                 return 'in progress';
             }
-        }
-        else
+        } else
             return false;
     }
 

@@ -76,9 +76,10 @@ class Builder extends Model
     {
         $builders = $this
             ->with(["user", "company", "elements"])
-            ->where("user_id", $id)
-            ->orWhereHas("company", function ($query) use ($id) {
-                $query->whereJsonContains("company_users", (string)$id);
+//            ->where("user_id", $id)
+            ->whereHas("company", function ($query) use ($id) {
+                $query->whereJsonContains("company_users", (string)$id)
+                    ->orWhere("company_admin", $id);
             })
             ->paginate(10);
         foreach ($builders as $builder) {

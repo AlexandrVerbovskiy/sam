@@ -275,7 +275,7 @@
                             <span class="ydc-accordion-title-text">Contact Us</span>
                         </div>
                         <div class="ydc-accordion-content">
-                            If you have any questions or concerns about these Terms and Conditions, please contact us at [Email Address].
+                            If you have any questions or concerns about these Terms and Conditions, please contact us at no-reply@demec.io .
                         </div>
                     </div>
 

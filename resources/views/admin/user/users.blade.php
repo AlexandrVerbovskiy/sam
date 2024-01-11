@@ -2,7 +2,7 @@
 @section('title')
     <div class="user-title-wrapper">
         <div class="big_text user-big-text">Welcome to Demec.io</div>
-        <div class="small_text user-small-text">You can create users here</div>
+        <div class="small_text user-small-text" style="margin: auto">You can create users here</div>
     </div>
     <a href="{{route("form_add_user")}}" class="btn add-user"
        type="button">

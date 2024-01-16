@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Models\Element;
 use App\Models\Builder;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class BuilderController extends Controller
 {
@@ -124,18 +125,17 @@ class BuilderController extends Controller
                 return response()->json(['message' => 'Unauthenticated.'], 401);
             }
             if ($builder) {
-                $fileJsPath = public_path('/js/parse.js');
                 $fileLibPath = public_path('/lib.html');
                 $css = $this->cssController->readCssApi();
                 $cssLinks = "";
-//                dd($css);
                 foreach ($css as $item){
                     $cssLinks .= "<link rel='stylesheet' href='$item'>";
                 }
                 $jsLink = env("APP_URL") . '/js/parse.js';
                 $strData = "let dataByJson = " . json_encode($builder->json) . ";\n";
-                $path = Storage::disk('public')->put('/js/dataByJson.js', $strData);
-                $pathDataByJson = env("APP_URL") . '/storage/js/dataByJson.js';
+                $linkData = $tenant ? "dashboards/$builder->id/tenants/$tenant/dataByJson.js" : "dashboards/$builder->id/dataByJson.js";
+                $path = Storage::disk('s3')->put($linkData, $strData);
+                $pathDataByJson = env("AWS_URL") . $linkData;
                 $fileJContents = "<script src='$pathDataByJson'></script><script src='$jsLink'></script>";
                 $html = file_get_contents($fileLibPath) . "$cssLinks $fileJContents<body data-id='$builder->id'>" . $builder->data . "</body></html>";
                 $html = str_replace(["\n", "\r"], "", $html);
@@ -165,6 +165,14 @@ class BuilderController extends Controller
         $id = $request->input("element_id");
         $tenant = $request->input("tenant");
         $file = $request->file('file');
+        try {
+            $request->validate([
+                'file' => 'required|file|max:10240',
+            ]);
+        } catch (ValidationException $e) {
+            $this->response['message'] = "The file field must not be greater than 10 megabytes.";
+            return response()->json($this->response, 422);
+        }
         if ($dashboardId && $id && $file) {
             $fileName = $id;
             $path = "dashboards/$dashboardId/";

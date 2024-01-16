@@ -43,26 +43,29 @@ class Builder extends Model
         $elements = $builder->elements;
         $elements = $elements->where("tenant", $tenant);
         foreach ($elements as $element) {
+            $fileContent = Storage::disk('s3')->get($element->data);
+            $dataArray = json_decode($fileContent, true);
             switch ($element->type) {
                 case "chart":
-                    $data["dataCharts"][] = json_decode($element->data);
+                    $data["dataCharts"][] = $dataArray;
                     break;
                 case "table":
-                    $data["dataTables"][] = json_decode($element->data);
+                    $data["dataTables"][] = $dataArray;
                     break;
                 case "text-editor":
-                    $data["textEditor"][] = json_decode($element->data);
+                    $data["textEditor"][] = $dataArray;
                     break;
                 case "card":
-                    $data["cards"][] = json_decode($element->data);
+                    $data["cards"][] = $dataArray;
                     break;
                 case "image":
-                    $data["images"][] = json_decode($element->data);
+                    $data["images"][] = $dataArray;
                     break;
                 default:
                     break;
             }
         }
+
         $builder->json = $data;
         return $builder;
     }
@@ -119,7 +122,11 @@ class Builder extends Model
 
     public function deleteBuilder($id)
     {
-        Element::where("builder_id", $id)->delete();
+        $elements = Element::where("builder_id", $id)->get();
+        foreach ($elements as $element) {
+            Storage::disk('s3')->delete($element->data);
+            $element->delete();
+        }
         $this->where("id", $id)->delete();
     }
 

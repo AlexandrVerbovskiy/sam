@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\File;
+use Illuminate\Support\Facades\Storage;
 
 class Element extends Model
 {
@@ -19,7 +21,11 @@ class Element extends Model
 
     public function setElements($builderId, $data)
     {
-        $this->where('builder_id', $builderId)->where("tenant", null)->delete();
+        $oldData = $this->where('builder_id', $builderId)->where("tenant", null)->get();
+        foreach ($oldData as $item) {
+            Storage::disk('s3')->delete($item->data);
+            $item->delete();
+        }
         $data = json_decode($data);
         foreach ($data as $item) {
             $properties = get_object_vars($item);
@@ -27,27 +33,27 @@ class Element extends Model
             switch ($key) {
                 case "dataTables":
                     foreach ($item->$key as $element) {
-                        $this->setElement($builderId, $element->id, "table", $element);
+                        $this->setAws($builderId, $element, "table");
                     }
                     break;
                 case "dataCharts":
                     foreach ($item->$key as $element) {
-                        $this->setElement($builderId, $element->id, "chart", $element);
+                        $this->setAws($builderId, $element, "chart");
                     }
                     break;
                 case "cards":
                     foreach ($item->$key as $element) {
-                        $this->setElement($builderId, $element->id, "card", $element);
+                        $this->setAws($builderId, $element, "card");
                     }
                     break;
                 case "textEditor":
                     foreach ($item->$key as $element) {
-                        $this->setElement($builderId, $element->id, "text-editor", $element);
+                        $this->setAws($builderId, $element, "text-editor");
                     }
                     break;
                 case "images":
                     foreach ($item->$key as $element) {
-                        $this->setElement($builderId, $element->id, "image", $element);
+                        $this->setAws($builderId, $element, "image");
                     }
                     break;
             }
@@ -55,16 +61,30 @@ class Element extends Model
         $elementWithTenant = $this->where('builder_id', $builderId)->where("tenant", "!=" ,null)->get();
         foreach ($elementWithTenant as $item) {
             if (!$this->where('builder_id', $builderId)->where("tenant", null)->first()) {
+                Storage::disk('s3')->delete($item->data);
                 $item->delete();
             }
         }
     }
 
-    public function setElement($builderId, $elementId, $type, $data, $tenant = null)
+    public function setAws($builderId, $element, $type, $tenant = null)
+    {
+        $path = "dashboards/$builderId/";
+        $path .= 'elements';
+        $fileNameExt = $element->id . '.json';
+        $elementContents = json_encode($element);
+        $tempFilePath = tempnam(sys_get_temp_dir(), 'TMP');
+        file_put_contents($tempFilePath, $elementContents);
+        $res = Storage::disk('s3')->putFileAs($path, new File($tempFilePath), $fileNameExt);
+        unlink($tempFilePath);
+        $this->setElement($builderId, $element->id, $type, $res, $tenant);
+    }
+
+    public function setElement($builderId, $elementId, $type, $path, $tenant = null)
     {
         $this->updateOrCreate(["custom_id" => $elementId, "builder_id" => $builderId, "tenant" => $tenant], [
             "type" => $type,
-            "data" => json_encode($data)
+            "data" => $path
         ]);
     }
 
@@ -73,15 +93,17 @@ class Element extends Model
         $elementTenant = $this->where("builder_id", $dashboardId)->where("custom_id", $id)->where("tenant", $tenant)->first();
         $element = $this->where("builder_id", $dashboardId)->where("custom_id", $id)->first();
         if ($tenant && $element && !$elementTenant) {
-            $data = json_decode($element->data);
-            $data->tenant = $tenant;
-            $element = $this->create([
-                "builder_id" => $element->builder_id,
-                "custom_id" => $element->custom_id,
-                "type" => $element->type,
-                "data" => json_encode($data),
-                "tenant" => $tenant,
-            ]);
+//            $data = json_decode($element->data);
+//            $data->tenant = $tenant;
+            $this->setAws($element->builder_id, $element, $element->type, $tenant);
+//            $element = $this->create([
+//                "builder_id" => $element->builder_id,
+//                "custom_id" => $element->custom_id,
+//                "type" => $element->type,
+//                "data" => json_encode($data),
+//                "tenant" => $tenant,
+//            ]);
+            $element = $this->where("builder_id", $dashboardId)->where("custom_id", $id)->where("tenant", $tenant)->first();
         }
         return $element;
     }

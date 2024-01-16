@@ -19,16 +19,23 @@ if (window.location.href.indexOf('/update-builder') !== -1) {
     }
 }
 
-if ((window.location.pathname === "/builder"
-    || window.location.pathname.includes('/update-builder')) && localStorage.getItem('update') !== 'true') {
+// if ((window.location.pathname === "/builder"
+//     || window.location.pathname.includes('/update-builder')) && localStorage.getItem('update') !== 'true') {
+//     window.addEventListener('beforeunload', function (event) {
+//         if (window.location.pathname.includes('/update-builder') && localStorage.getItem('update') !== 'true') {
+//             var confirmationMessage = "Are you sure you want to leave this page? All unsaved changes will be lost.";
+//             event.returnValue = confirmationMessage;
+//         } else if (window.location.pathname === "/builder" && localStorage.getItem('update') !== 'true') {
+//             var confirmationMessage = "Are you sure you want to leave this page? All unsaved changes will be lost.";
+//             event.returnValue = confirmationMessage;
+//         }
+//     });
+// }
+
+if (window.location.pathname === "/builder") {
     window.addEventListener('beforeunload', function (event) {
-        if (window.location.pathname.includes('/update-builder') && localStorage.getItem('update') !== 'true') {
             var confirmationMessage = "Are you sure you want to leave this page? All unsaved changes will be lost.";
             event.returnValue = confirmationMessage;
-        } else if (window.location.pathname === "/builder" && localStorage.getItem('update') !== 'true') {
-            var confirmationMessage = "Are you sure you want to leave this page? All unsaved changes will be lost.";
-            event.returnValue = confirmationMessage;
-        }
     });
 }
 
@@ -121,6 +128,8 @@ $(document).ready(function () {
 
     })
 
+
+    console.log('Builder', builderJson);
     if (builderJson) {
         renderingBuilder(builderJson)
     }
@@ -249,74 +258,81 @@ $(document).ready(function () {
             }
         }
 
+
         if (builderJson.dataTables) {
             let tables = document.querySelectorAll(".build-table");
+
             if (tables) {
                 tables.forEach(item => {
                     let id = item.getAttribute("id");
                     let tmp = false;
+
                     builderJson.dataTables.forEach(item2 => {
                         if (id == item2.id) {
                             tmp = true;
                         }
                     });
+
                     if (!tmp) {
                         let otherElements = item.parentElement;
                         console.log(otherElements);
                         otherElements.nextElementSibling.remove();
                         item.innerHTML = "";
                     }
-                })
+                });
             }
-            // builderJson.dataTables.forEach((tableData) => {
-            //     const tableId = tableData.id;
-            //     const tableDataArray = tableData.table;
-            //     console.log(tableData.perPage);
-            //     const perPage = +tableData.perPage;
-            //
-            //     const tableElement = document.getElementById(tableId);
-            //     let pagBlock = tableElement.closest('.build-table-wrapper').nextElementSibling;
-            //     let block = tableElement.closest('.build-table-wrapper');
-            //     pagTableId = pagBlock.getAttribute('id');
-            //     block.setAttribute('data-perpage', perPage);
-            //     let tableRows = [];
-            //
-            //     console.log(tableElement)
-            //
-            //     if (tableElement) {
-            //         const tbody = tableElement.querySelector('tbody');
-            //
-            //         if (tbody) {
-            //             tbody.innerHTML = '';
-            //             tableDataArray.forEach((rowData) => {
-            //
-            //                 const row = document.createElement('tr');
-            //
-            //                 Object.keys(rowData).forEach((cellKey) => {
-            //                     const cell = document.createElement('th');
-            //
-            //                     console.log(cellKey)
-            //                     cell.textContent = rowData[cellKey];
-            //                     row.appendChild(cell);
-            //                 });
-            //
-            //                 tbody.appendChild(row);
-            //                 tableRows.push(row);
-            //             });
-            //
-            //             updateTableDisplay(tableRows, 1, perPage, pagTableId, 0)
-            //         } else {
-            //             console.error(`Table body not found in table with id '${tableId}'.`);
-            //         }
-            //     } else {
-            //         console.error(`Table with id '${tableId}' not found.`);
-            //     }
-            //     setupPagination(tableId, tableDataArray.length, pagTableId, perPage, 0, tableDataArray);
-            // });
 
-            builderJson.dataTables.forEach((tableData) => {
+            for (let tableData of builderJson.dataTables) {
                 const tableId = tableData.id;
-                const tableDataArray = tableData.table;
+
+                const tableDataArray = tableData.table.slice(0, 100);
+                console.log(tableId, tableData, tableDataArray);
+                const perPage = +tableData.perPage;
+
+                const tableElement = document.getElementById(tableId);
+                let pagBlock = tableElement.closest('.build-table-wrapper').nextElementSibling;
+                let block = tableElement.closest('.build-table-wrapper');
+                pagTableId = pagBlock.getAttribute('id');
+                block.setAttribute('data-perpage', perPage);
+                let tableRows = [];
+
+                console.log(tableElement);
+
+                if (tableElement) {
+                    const tbody = tableElement.querySelector('tbody');
+
+                    if (tbody) {
+                        tbody.innerHTML = '';
+
+                        for (let rowIndex in tableDataArray) {
+                            const rowData = tableDataArray[rowIndex];
+                            const row = document.createElement('tr');
+
+                            for (let cellKey in rowData) {
+                                const cell = document.createElement('th');
+                                cell.textContent = rowData[cellKey];
+                                row.appendChild(cell);
+                            }
+                            tbody.appendChild(row);
+                            tableRows.push(row);
+                        }
+
+                        updateTableDisplay(tableRows, 1, perPage, pagTableId, 0);
+                    } else {
+                        console.error(`Table body not found in table with id '${tableId}'.`);
+                    }
+                } else {
+                    console.error(`Table with id '${tableId}' not found.`);
+                }
+
+                setupPagination(tableId, tableDataArray.length, pagTableId, perPage, 0, tableDataArray);
+            }
+
+            for (let tableData of builderJson.dataTables) {
+                const tableId = tableData.id;
+                // const tableDataArray = tableData.table;
+                const tableDataArray = tableData.table.slice(0, 100);
+
                 console.log(tableData.perPage);
                 const perPage = +tableData.perPage;
 
@@ -327,7 +343,7 @@ $(document).ready(function () {
                 block.setAttribute('data-perpage', perPage);
                 let tableRows = [];
 
-                console.log(tableElement)
+                console.log("tableElement", tableElement, typeof tableElement);
 
                 if (tableElement) {
                     const thead = tableElement.querySelector('thead');
@@ -338,7 +354,7 @@ $(document).ready(function () {
                         tbody.innerHTML = '';
 
                         const headerRow = document.createElement('tr');
-                        Object.keys(tableDataArray[0]).forEach((header) => {
+                        for (let header of Object.keys(tableDataArray[0])) {
                             const th = document.createElement('th');
 
                             const sortingSpan = document.createElement('span');
@@ -349,19 +365,19 @@ $(document).ready(function () {
                             th.appendChild(sortingSpan);
 
                             headerRow.appendChild(th);
-                        });
+                        }
                         thead.appendChild(headerRow);
 
-                        tableDataArray.forEach((rowData) => {
+                        for (let rowData of tableDataArray) {
                             const row = document.createElement('tr');
-                            Object.keys(rowData).forEach((cellKey) => {
+                            for (let cellKey in rowData) {
                                 const cell = document.createElement('th');
                                 cell.textContent = rowData[cellKey];
                                 row.appendChild(cell);
-                            });
+                            }
                             tbody.appendChild(row);
                             tableRows.push(row);
-                        });
+                        }
 
                         updateTableDisplay(tableRows, 1, perPage, pagTableId, 0);
                     } else {
@@ -370,11 +386,156 @@ $(document).ready(function () {
                 } else {
                     console.error(`Table with id '${tableId}' not found.`);
                 }
+
                 setupPagination(tableId, tableDataArray.length, pagTableId, perPage, 0, tableDataArray);
-            });
+            }
 
             sortTable();
         }
+
+
+        // if (builderJson.dataTables) {
+        //     let tables = document.querySelectorAll(".build-table");
+        //     if (tables) {
+        //         tables.forEach(item => {
+        //             let id = item.getAttribute("id");
+        //             let tmp = false;
+        //             builderJson.dataTables.forEach(item2 => {
+        //                 if (id == item2.id) {
+        //                     tmp = true;
+        //                 }
+        //             });
+        //             if (!tmp) {
+        //                 let otherElements = item.parentElement;
+        //                 console.log(otherElements);
+        //                 otherElements.nextElementSibling.remove();
+        //                 item.innerHTML = "";
+        //             }
+        //         })
+        //     }
+        //     builderJson.dataTables.forEach((tableData) => {
+        //         const tableId = tableData.id;
+        //         const tableDataArray = tableData.table;
+        //         console.log(tableData.perPage);
+        //         const perPage = +tableData.perPage;
+        //
+        //         const tableElement = document.getElementById(tableId);
+        //         let pagBlock = tableElement.closest('.build-table-wrapper').nextElementSibling;
+        //         let block = tableElement.closest('.build-table-wrapper');
+        //         pagTableId = pagBlock.getAttribute('id');
+        //         block.setAttribute('data-perpage', perPage);
+        //         let tableRows = [];
+        //
+        //         console.log(tableElement)
+        //
+        //         if (tableElement) {
+        //             const tbody = tableElement.querySelector('tbody');
+        //
+        //             if (tbody) {
+        //                 tbody.innerHTML = '';
+        //                 for (let rowIndex in tableDataArray) {
+        //                     const rowData = tableDataArray[rowIndex];
+        //                     const row = document.createElement('tr');
+        //
+        //                     for (let cellKey in rowData) {
+        //                         const cell = document.createElement('th');
+        //                         cell.textContent = rowData[cellKey];
+        //                         row.appendChild(cell);
+        //                     }
+        //
+        //                     tbody.appendChild(row);
+        //                     tableRows.push(row);
+        //                 }
+        //
+        //                 // tableDataArray.forEach((rowData) => {
+        //                 //
+        //                 //     const row = document.createElement('tr');
+        //                 //
+        //                 //     Object.keys(rowData).forEach((cellKey) => {
+        //                 //         const cell = document.createElement('th');
+        //                 //
+        //                 //         console.log(cellKey)
+        //                 //         cell.textContent = rowData[cellKey];
+        //                 //         row.appendChild(cell);
+        //                 //     });
+        //                 //
+        //                 //     tbody.appendChild(row);
+        //                 //     tableRows.push(row);
+        //                 // });
+        //
+        //                 updateTableDisplay(tableRows, 1, perPage, pagTableId, 0)
+        //             } else {
+        //                 console.error(`Table body not found in table with id '${tableId}'.`);
+        //             }
+        //         } else {
+        //             console.error(`Table with id '${tableId}' not found.`);
+        //         }
+        //         setupPagination(tableId, tableDataArray.length, pagTableId, perPage, 0, tableDataArray);
+        //     });
+        //
+        //     builderJson.dataTables.forEach((tableData) => {
+        //         const tableId = tableData.id;
+        //         const tableDataArray = tableData.table;
+        //
+        //         console.o
+        //         console.log(tableData.perPage);
+        //         const perPage = +tableData.perPage;
+        //
+        //         const tableElement = document.getElementById(tableId);
+        //         let pagBlock = tableElement.closest('.build-table-wrapper').nextElementSibling;
+        //         let block = tableElement.closest('.build-table-wrapper');
+        //         pagTableId = pagBlock.getAttribute('id');
+        //         block.setAttribute('data-perpage', perPage);
+        //         let tableRows = [];
+        //
+        //         console.log("tableElement", tableElement, typeof tableElement)
+        //
+        //         if (tableElement) {
+        //             const thead = tableElement.querySelector('thead');
+        //             const tbody = tableElement.querySelector('tbody');
+        //
+        //             if (thead && tbody) {
+        //                 thead.innerHTML = '';
+        //                 tbody.innerHTML = '';
+        //
+        //                 const headerRow = document.createElement('tr');
+        //                 Object.keys(tableDataArray[0]).forEach((header) => {
+        //                     const th = document.createElement('th');
+        //
+        //                     const sortingSpan = document.createElement('span');
+        //                     sortingSpan.innerHTML = '&nbsp;<i class="fa fa-sort"></i>';
+        //
+        //                     th.textContent = header;
+        //
+        //                     th.appendChild(sortingSpan);
+        //
+        //                     headerRow.appendChild(th);
+        //                 });
+        //                 thead.appendChild(headerRow);
+        //
+        //                 tableDataArray.forEach((rowData) => {
+        //                     const row = document.createElement('tr');
+        //                     Object.keys(rowData).forEach((cellKey) => {
+        //                         const cell = document.createElement('th');
+        //                         cell.textContent = rowData[cellKey];
+        //                         row.appendChild(cell);
+        //                     });
+        //                     tbody.appendChild(row);
+        //                     tableRows.push(row);
+        //                 });
+        //
+        //                 updateTableDisplay(tableRows, 1, perPage, pagTableId, 0);
+        //             } else {
+        //                 console.error(`Table head or body not found in table with id '${tableId}'.`);
+        //             }
+        //         } else {
+        //             console.error(`Table with id '${tableId}' not found.`);
+        //         }
+        //         setupPagination(tableId, tableDataArray.length, pagTableId, perPage, 0, tableDataArray);
+        //     });
+        //
+        //     sortTable();
+        // }
 
         if (builderJson && builderJson.textEditor && builderJson.textEditor.length) {
             let blocksText = document.querySelectorAll('.containers-text');

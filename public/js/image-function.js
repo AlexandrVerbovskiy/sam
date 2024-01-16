@@ -20,7 +20,7 @@ $(`#tab1-image-layout #margin-item`).on('change', function () {
         widthImgSize = +parseInt($('.imageWrapper.active-element').parent().css('width'));
         heightImgSize = +parseInt($('.imageWrapper.active-element').parent().css('height'));
         // console.log('widthImgSize', widthImgSize)
-        // console.log('heightImgSize', heightImgSize)
+        console.log('heightImgSize', heightImgSize)
     } else {
         widthImgSize = +Math.floor(parseInt($('.imageWrapper.active-element').parent().css('width'))
             /parseInt($('.imageWrapper.active-element').parent().parent().css('width')) *100);
@@ -28,7 +28,7 @@ $(`#tab1-image-layout #margin-item`).on('change', function () {
         heightImgSize = +Math.floor(parseInt($('.imageWrapper.active-element').parent().css('height'))
             /parseInt($('.imageWrapper.active-element').parent().parent().css('height')) *100);
         // console.log('widthImgSize', widthImgSize)
-        // console.log('heightImgSize', heightImgSize)
+        console.log('heightImgSize', heightImgSize)
     }
 
     $(`#settings-image .width-img-result`).text(`${widthImgSize}${unitWidthHeight}`);
@@ -116,9 +116,12 @@ function heightImgUp(classBlock, classElem) {
         increaseHeightUp();
     });
 
+
+
     function increaseHeightUp() {
+        console.log("height", `${widthImgSize}${unitWidthHeight}`);
         $(`${classBlock} .height-img-result`).text(`${heightImgSize}${unitWidthHeight}`);
-        $('.imageWrapper.active-element').parent().css("height", `${widthImgSize}${unitWidthHeight}`);
+        $('.imageWrapper.active-element').parent().css("height", `${heightImgSize}${unitWidthHeight}`);
         $(`${classElem}.active-element`).css("height", `100%`)
         heightImgSize ++;
     }
@@ -152,7 +155,7 @@ function heightImgDown(classBlock, classElem) {
         }
 
         $(`${classBlock} .height-img-result`).text(`${heightImgSize}${unitWidthHeight}`);
-        $('.imageWrapper.active-element').parent().css("height", `${widthImgSize}${unitWidthHeight}`);
+        $('.imageWrapper.active-element').parent().css("height", `${heightImgSize}${unitWidthHeight}`);
         $(`${classElem}.active-element`).css("height", `100%`)
     }
 }

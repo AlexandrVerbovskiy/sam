@@ -1,3 +1,4 @@
+console.log(123);
 var myChartsItems = {};
 var data;
 var body = document.querySelector("body");
@@ -261,6 +262,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
 
         if (data && data.dataTables && data.dataTables.length) {
+            console.log(1);
+
             let tables = document.querySelectorAll(".build-table");
             if (tables) {
                 tables.forEach(item => {
@@ -285,13 +288,12 @@ document.addEventListener("DOMContentLoaded", async function () {
                     let tableId = data.dataTables[index].id;
                     let perPage = data.dataTables[index].perPage;
 
-                    let colorOdd = data.dataTables[index].colorTable.colorOdd;
-                    let colorEven = data.dataTables[index].colorTable.colorEven;
-                    let backgroundTableEven = data.dataTables[index].colorTable.backgroundColorEven;
-                    let backgroundTableOdd = data.dataTables[index].colorTable.backgroundColorOdd;
+                    let colorOdd = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.colorOdd : null;
+                    let colorEven = typeof data.dataTables[index].colorTable !== "undefined" ?data.dataTables[index].colorTable.colorEven : null;;
+                    let backgroundTableEven = typeof data.dataTables[index].colorTable !== "undefined" ?data.dataTables[index].colorTable.backgroundColorEven : null;;
+                    let backgroundTableOdd = typeof data.dataTables[index].colorTable !== "undefined" ?data.dataTables[index].colorTable.backgroundColorOdd : null;;
 
                     let tableElement = document.getElementById(tableId);
-
                     let pagBlock = tableElement.closest(".build-table-wrapper").nextElementSibling;
                     let pagTableId = pagBlock.getAttribute("id");
 
@@ -323,6 +325,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     let blockT = [];
 
                     let columnIndex;
+                    console.log(2);
 
                     columnKeys.forEach((key, j) => {
                         columnIndex = j;
@@ -415,10 +418,11 @@ document.addEventListener("DOMContentLoaded", async function () {
                         }, 200);
 
                     });
+                    console.log(3);
 
                     thead.appendChild(headerRow);
                     tableElem.appendChild(thead);
-
+                    
                     tableRows.forEach((rowData) => {
                         let dataRow = document.createElement("tr");
                         columnKeys.forEach((columnName) => {
@@ -433,6 +437,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     tableElem.appendChild(tbody);
                     setupPagination(tableId, tableRows.length, pagTableId, perPage, 0, blockT);
                     showRowCount(perPage, 1, tableRows.length, pagTableId);
+
                 }
             });
         } else {

@@ -127,17 +127,33 @@ class BuilderController extends Controller
                 $fileJsPath = public_path('/js/parse.js');
                 $fileLibPath = public_path('/lib.html');
                 $css = $this->cssController->readCssApi();
+                $cssLinks = "";
+//                dd($css);
+                foreach ($css as $item){
+                    $cssLinks .= "<link rel='stylesheet' href='$item'>";
+                }
+                $jsLink = env("APP_URL") . '/js/parse.js';
                 $strData = "let dataByJson = " . json_encode($builder->json) . ";\n";
-                $fileJContents = "<script>" . $strData . file_get_contents($fileJsPath) . "</script>";
-                $html = file_get_contents($fileLibPath) . "<style>$css</style><body data-id='$builder->id'>" . $builder->data . "</body></html>" . $fileJContents;
+                $path = Storage::disk('public')->put('/js/dataByJson.js', $strData);
+                $pathDataByJson = env("APP_URL") . '/storage/js/dataByJson.js';
+                $fileJContents = "<script src='$pathDataByJson'></script><script src='$jsLink'></script>";
+                $html = file_get_contents($fileLibPath) . "$cssLinks $fileJContents<body data-id='$builder->id'>" . $builder->data . "</body></html>";
                 $html = str_replace(["\n", "\r"], "", $html);
-
                 $this->response = [
                     "error" => false,
                     "message" => "Ok",
                     "json" => $builder->json,
                     "data" => $html
                 ];
+//                $jsonContent = json_encode($this->response, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+//                $tempFileName = 'data-' . time() . '.json';
+//                $tempFilePath = sys_get_temp_dir() . '/' . $tempFileName;
+//                if (file_put_contents($tempFilePath, $jsonContent) === false) {
+//                    return response()->download($tempFilePath, $tempFileName, [
+//                        'Content-Type' => 'application/json',
+//                        'Content-Disposition' => 'attachment; filename="' . $tempFileName . '"'
+//                    ])->deleteFileAfterSend();
+//                }
             }
         }
         return response()->json($this->response);
@@ -145,35 +161,31 @@ class BuilderController extends Controller
 
     public function setApiElement(Request $request)
     {
-//        $file = $request->file;
-//        $path = $file->store('json_files');
-//        dd($path);
-//        $jsonContent = Storage::get($path);
-//        $dataObject = json_decode($jsonContent);
-//
-//        $jsonContent = file_get_contents($file->getRealPath());
-//        $dataObject = json_decode($jsonContent);
-
-
         $dashboardId = $request->input("dashboard_id");
         $id = $request->input("element_id");
-        $data = $request->input("data");
         $tenant = $request->input("tenant");
-        if ($dashboardId && $id && $data) {
+        $file = $request->file('file');
+        if ($dashboardId && $id && $file) {
+            $fileName = $id;
+            $path = "dashboards/$dashboardId/";
+            if ($tenant) {
+                $path .= "tenants/$tenant/";
+            }
+            $path .= 'elements';
+            $fileNameExt = $fileName . '.' . $file->getClientOriginalExtension();
             $element = $this->element->getElement($dashboardId, $id, $tenant);
             $builder = $this->builder->getBuilder($element->builder_id, $tenant);
             $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
             if (!$companyCheck) {
                 return response()->json(['message' => 'Unauthenticated.'], 401);
             }
-            if ($element) {
-                $data["id"] = $id;
-                $this->element->setElement($dashboardId, $id, $element->type, $data, $tenant);
-                $builder = $this->builder->getBuilder($dashboardId, $tenant);
+            $res = Storage::disk('s3')->putFileAs($path, $file, $fileNameExt);
+            if ($res && $element) {
+//                $this->element->setElement($dashboardId, $id, $element->type, $data, $tenant);
+                $this->element->setElement($dashboardId, $id, $element->type, $res, $tenant);
                 $this->response = [
                     "error" => false,
                     "message" => "Ok",
-                    "data" => $builder
                 ];
             }
         }

@@ -38,7 +38,7 @@
     position: relative;
     z-index: 20000;
     align-items: center;
-    margin-top: 25px;
+    margin: 25px auto 0px auto;
 }
 
 .request-sent {

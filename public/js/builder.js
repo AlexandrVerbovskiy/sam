@@ -285,7 +285,7 @@ $(document).ready(function () {
             for (let tableData of builderJson.dataTables) {
                 const tableId = tableData.id;
 
-                const tableDataArray = tableData.table.slice(0, 100);
+                const tableDataArray = tableData.table.slice(0, 98);
                 console.log(tableId, tableData, tableDataArray);
                 const perPage = +tableData.perPage;
 
@@ -331,7 +331,7 @@ $(document).ready(function () {
             for (let tableData of builderJson.dataTables) {
                 const tableId = tableData.id;
                 // const tableDataArray = tableData.table;
-                const tableDataArray = tableData.table.slice(0, 100);
+                const tableDataArray = tableData.table.slice(0, 98);
 
                 console.log(tableData.perPage);
                 const perPage = +tableData.perPage;

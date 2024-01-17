@@ -42,7 +42,7 @@ class BuilderController extends Controller
 
     public function updateForm($id)
     {
-        $builder = $this->builder->getBuilder($id);
+        $builder = $this->builder->getBuilder($id, null, true);
         $tenants = $this->builder->getTenantsByBuilder($id);
         $companies = $this->company->getUserCompanies(auth()->id());
         return view('builder', ["builder" => $builder, "companies" => $companies, "tenants" => $tenants]);
@@ -53,7 +53,7 @@ class BuilderController extends Controller
         $id = $request->input("id");
         $tenant = $request->input("tenant");
         if ($id) {
-            $builder = $this->builder->getBuilder($id, $tenant);
+            $builder = $this->builder->getBuilder($id, $tenant, true);
             $this->response = [
                 "error" => false,
                 "message" => "Ok",

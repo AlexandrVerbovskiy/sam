@@ -140,6 +140,8 @@ $(document).on('click', '#delete-builder', function () {
 // Update
 $(document).off('click', '.update-btn-block').on('click', '.update-btn-block', async function () {
     try {
+
+        console.log('TUT TABLE', builderJson.dataTables);
         localStorage.setItem('update', 'true');
         $('.box-builder').removeClass('loader-hidden');
         const id = $(this).attr('data-id');
@@ -170,7 +172,12 @@ async function generateFullHtmlCode() {
 async function updatePreviewAndSendData(id, fullHtmlCode) {
     $('#other-container').html(fullHtmlCode);
 
+
+
+
     await addData(fullHtmlCode);
+
+    console.log('23445565546', builderJson);
 
     const containerElement = $('.drop-wrapper')[0];
     $('.drop-wrapper').css('min-height', 'max-content');
@@ -194,7 +201,7 @@ async function updatePreviewAndSendData(id, fullHtmlCode) {
         const dataObjString = JSON.stringify(builderJson);
         formData.append('data_obj', dataObjString);
 
-        await sendUpdateRequest(formData, id);
+       await sendUpdateRequest(formData, id);
 
     } catch (error) {
         throw error;
@@ -558,13 +565,23 @@ function getTableData(table, count, id, perPage, colorTable) {
 
     var jsonData = JSON.stringify(data);
 
+    if(builderJson.dataTables && builderJson.dataTables[0].table.length >= data.length) {
+        jsonData = JSON.stringify(builderJson.dataTables[0].table);
+        console.log('jsonDataLength', builderJson.dataTables[0].table.length);
+    } else {
+        jsonData = JSON.stringify(data);
+        console.log('jsonDataLength', data.length);
+    }
+
+    console.log('090909', builderJson.dataTables[0].short);
+    
     let tableName = `table${count}`;
     if (!dataTables.some(table => table.hasOwnProperty(tableName))) {
         // table.attr('data-table', `${tableName}: ${jsonData.replace(/['\\"]/g, '')}`);
 
         var tables = {};
         tables[tableName] = JSON.parse(jsonData);
-        dataTables.push({'id': id, 'table': JSON.parse(jsonData), 'perPage': perPage, 'colorTable': colorTable});
+        dataTables.push({'id': id, 'table': JSON.parse(jsonData), 'short': builderJson.dataTables[0].short, 'perPage': perPage, 'colorTable': colorTable});
       //  console.log('dataTables', dataTables);
     }
     // saveJson.push(dataTables);

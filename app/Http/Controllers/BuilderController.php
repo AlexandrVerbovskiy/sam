@@ -165,14 +165,14 @@ class BuilderController extends Controller
         $id = $request->input("element_id");
         $tenant = $request->input("tenant");
         $file = $request->file('file');
-//        try {
-//            $request->validate([
-//                'file' => 'required|file|max:10240',
-//            ]);
-//        } catch (ValidationException $e) {
-//            $this->response['message'] = "The file field must not be greater than 10 megabytes.";
-//            return response()->json($this->response, 422);
-//        }
+        try {
+            $request->validate([
+                'file' => 'required|file|max:10240',
+            ]);
+        } catch (ValidationException $e) {
+            $this->response['message'] = "The file field must not be greater than 10 megabytes.";
+            return response()->json($this->response, 422);
+        }
         if ($dashboardId && $id && $file) {
             $fileName = $id;
             $path = "dashboards/$dashboardId/";

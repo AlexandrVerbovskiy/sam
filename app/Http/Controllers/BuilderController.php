@@ -42,7 +42,7 @@ class BuilderController extends Controller
 
     public function updateForm($id)
     {
-        $builder = $this->builder->getBuilder($id);
+        $builder = $this->builder->getBuilder($id, null, true);
         $tenants = $this->builder->getTenantsByBuilder($id);
         $companies = $this->company->getUserCompanies(auth()->id());
         return view('builder', ["builder" => $builder, "companies" => $companies, "tenants" => $tenants]);
@@ -53,7 +53,7 @@ class BuilderController extends Controller
         $id = $request->input("id");
         $tenant = $request->input("tenant");
         if ($id) {
-            $builder = $this->builder->getBuilder($id, $tenant);
+            $builder = $this->builder->getBuilder($id, $tenant, true);
             $this->response = [
                 "error" => false,
                 "message" => "Ok",
@@ -165,14 +165,14 @@ class BuilderController extends Controller
         $id = $request->input("element_id");
         $tenant = $request->input("tenant");
         $file = $request->file('file');
-        try {
-            $request->validate([
-                'file' => 'required|file|max:10240',
-            ]);
-        } catch (ValidationException $e) {
-            $this->response['message'] = "The file field must not be greater than 10 megabytes.";
-            return response()->json($this->response, 422);
-        }
+//        try {
+//            $request->validate([
+//                'file' => 'required|file|max:10240',
+//            ]);
+//        } catch (ValidationException $e) {
+//            $this->response['message'] = "The file field must not be greater than 10 megabytes.";
+//            return response()->json($this->response, 422);
+//        }
         if ($dashboardId && $id && $file) {
             $fileName = $id;
             $path = "dashboards/$dashboardId/";

@@ -21,12 +21,30 @@ class Element extends Model
 
     public function setElements($builderId, $data)
     {
+        $data = json_decode($data);
         $oldData = $this->where('builder_id', $builderId)->where("tenant", null)->get();
         foreach ($oldData as $item) {
-            Storage::disk('s3')->delete($item->data);
-            $item->delete();
+            $tmp = false;
+            foreach ($data as $el) {
+                $properties = get_object_vars($el);
+                $key = array_keys($properties)[0];
+                if ($key === "dataTables") {
+                    foreach ($el->dataTables as $elem) {
+                        if ($item->custom_id == $elem->id) {
+                            $tmp = true;
+                            break;
+                        }
+                    }
+                    if ($tmp) {
+                        break;
+                    }
+                }
+            }
+            if (!$tmp) {
+                Storage::disk('s3')->delete($item->data);
+                $item->delete();
+            }
         }
-        $data = json_decode($data);
         foreach ($data as $item) {
             $properties = get_object_vars($item);
             $key = array_keys($properties)[0];
@@ -58,7 +76,7 @@ class Element extends Model
                     break;
             }
         }
-        $elementWithTenant = $this->where('builder_id', $builderId)->where("tenant", "!=" ,null)->get();
+        $elementWithTenant = $this->where('builder_id', $builderId)->where("tenant", "!=", null)->get();
         foreach ($elementWithTenant as $item) {
             if (!$this->where('builder_id', $builderId)->where("tenant", null)->first()) {
                 Storage::disk('s3')->delete($item->data);
@@ -69,6 +87,15 @@ class Element extends Model
 
     public function setAws($builderId, $element, $type, $tenant = null)
     {
+        if (isset($element->short) && $element->short === true) {
+            $dbEl = $this->where("custom_id", $element->id)->first();
+            if ($dbEl) {
+                $content = Storage::disk('s3')->get($dbEl->data);
+                $contentData = json_decode($content, true);
+                $element->table = $contentData["table"];
+                Storage::disk('s3')->delete($dbEl->data);
+            }
+        }
         $path = "dashboards/$builderId/";
         $path .= 'elements';
         $fileNameExt = $element->id . '.json';

@@ -31,20 +31,24 @@ class Builder extends Model
         return $this->hasMany(Element::class);
     }
 
-    public function setJson($builder, $tenant = null)
+    public function setJson($builder, $tenant = null, $short = false)
     {
         $data = [
             "dataCharts" => [],
             "dataTables" => [],
             "textEditor" => [],
             "cards" => [],
-            "images" => [],
+            "images" => []
         ];
         $elements = $builder->elements;
         $elements = $elements->where("tenant", $tenant);
         foreach ($elements as $element) {
             $fileContent = Storage::disk('s3')->get($element->data);
             $dataArray = json_decode($fileContent, true);
+            if ($short && $element->type === "table" && count($dataArray["table"]) > 100) {
+                $dataArray["table"] = array_slice($dataArray["table"], 0, 100);
+                $dataArray['short'] = true;
+            }
             switch ($element->type) {
                 case "chart":
                     $data["dataCharts"][] = $dataArray;
@@ -130,7 +134,7 @@ class Builder extends Model
         $this->where("id", $id)->delete();
     }
 
-    public function getBuilder($id, $tenant = null)
+    public function getBuilder($id, $tenant = null, $short = false)
     {
         $builder = $this->with(["user", "company", 'elements' => function ($query) use ($tenant) {
             if ($tenant) {
@@ -138,7 +142,7 @@ class Builder extends Model
             }
         }])->where("id", $id)->first();
         if ($builder) {
-            $builder = $this->setJson($builder, $tenant);
+            $builder = $this->setJson($builder, $tenant, $short);
         }
         return $builder;
     }

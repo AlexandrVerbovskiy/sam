@@ -174,6 +174,15 @@ class BuilderController extends Controller
             return response()->json($this->response, 422);
         }
         if ($dashboardId && $id && $file) {
+            $content = file_get_contents($file->getRealPath());
+            $data = json_decode($content);
+            if (is_null($data) || !isset($data->id)) {
+                return response()->json(['error' => true, "message" => "Invalid file structure. The id key is missing."], 400);
+            }
+            if ($data->id !== $id) {
+                return response()->json(['error' => true, "message" => "Id elements do not match"], 400);
+            }
+            dd(123);
             $fileName = $id;
             $path = "dashboards/$dashboardId/";
             if ($tenant) {

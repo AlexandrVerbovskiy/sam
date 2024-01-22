@@ -120,6 +120,9 @@ class BuilderController extends Controller
         if ($request->input("id")) {
             $tenant = $request->input("tenant");
             $builder = $this->builder->getBuilder($request->input("id"), $tenant);
+            if (!$builder) {
+                return response()->json(['message' => 'Builder Not Found.'], 404);
+            }
             $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
             if (!$companyCheck) {
                 return response()->json(['message' => 'Unauthenticated.'], 401);
@@ -182,16 +185,18 @@ class BuilderController extends Controller
             if ($data->id !== $id) {
                 return response()->json(['error' => true, "message" => "Id elements do not match"], 400);
             }
-            dd(123);
             $fileName = $id;
             $path = "dashboards/$dashboardId/";
             if ($tenant) {
                 $path .= "tenants/$tenant/";
             }
             $path .= 'elements';
+            $builder = $this->builder->getBuilder($dashboardId, $tenant);
+            if (!$builder) {
+                return response()->json(['message' => 'Builder Not Found.'], 404);
+            }
             $fileNameExt = $fileName . '.' . $file->getClientOriginalExtension();
             $element = $this->element->getElement($dashboardId, $id, $tenant);
-            $builder = $this->builder->getBuilder($element->builder_id, $tenant);
             $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
             if (!$companyCheck) {
                 return response()->json(['message' => 'Unauthenticated.'], 401);

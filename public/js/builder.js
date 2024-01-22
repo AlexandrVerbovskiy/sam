@@ -32,14 +32,16 @@ if (window.location.href.indexOf('/update-builder') !== -1) {
 //     });
 // }
 
-if (window.location.pathname === "/builder") {
+
+if (window.location.pathname === "/builder" && localStorage.getItem('isSave') === true ) {
+    localStorage.setItem('isSave', false);
     window.addEventListener('beforeunload', function (event) {
             var confirmationMessage = "Are you sure you want to leave this page? All unsaved changes will be lost.";
             event.returnValue = confirmationMessage;
     });
 }
 
-localStorage.setItem('update', false);
+//localStorage.setItem('update', false);
 
 
 $(document).ready(function () {
@@ -539,7 +541,6 @@ $(document).ready(function () {
 
         if (builderJson && builderJson.textEditor && builderJson.textEditor.length) {
             let blocksText = document.querySelectorAll('.containers-text');
-            console.log(blocksText)
             if (blocksText) {
                 blocksText.forEach(item => {
                     let id = item.getAttribute("id");
@@ -1995,8 +1996,6 @@ $(document).on('click', '.containers-text', function () {
 
     textLeftCount = Math.floor(parseInt($(this).css('left')) / parseInt($(this).parent().css('width')) * 100);
     textTopCount = Math.floor(parseInt($(this).css('top')) / parseInt($(this).parent().css('height')) * 100) + 1;
-
-    console.log(textLeftCount, parseInt($(this).css('margin-left')), parseInt($(this).css('margin-right')));
 
     if ((parseInt($(this).css('margin-left')) >= 20) && (parseInt($(this).css('margin-right')) >= 20)) {
         $('.containers-text.active-element').css('margin-left', 'auto');

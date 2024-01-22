@@ -28,6 +28,9 @@ var collectedStyles = '';
 var zip;
 $(document).off('click', '.save-btn-builder-form').on('click', '.save-btn-builder-form', async function () {
     $('.box-builder').removeClass('loader-hidden');
+    localStorage.setItem('isSave', true);
+
+    console.log('isSAVE', localStorage.getItem('isSave'));
 
     var buildMainField = $('.build-main-field .drop-wrapper');
     var tempContainer = $('<div>');
@@ -94,8 +97,6 @@ $(document).off('click', '.save-btn-builder-form').on('click', '.save-btn-builde
                     }, 3500);
                 },
                 error: function (xhr, status, error) {
-                    console.error(error);
-                    console.error('Error', error);
                     $('#notif').text('Something went wrong');
                     $('#notif').addClass('visible-notif');
                     setTimeout(() => {
@@ -141,7 +142,7 @@ $(document).on('click', '#delete-builder', function () {
 $(document).off('click', '.update-btn-block').on('click', '.update-btn-block', async function () {
     try {
 
-        console.log('TUT TABLE', builderJson.dataTables);
+        // console.log('TUT TABLE', builderJson.dataTables);
         localStorage.setItem('update', 'true');
         $('.box-builder').removeClass('loader-hidden');
         const id = $(this).attr('data-id');
@@ -171,13 +172,7 @@ async function generateFullHtmlCode() {
 
 async function updatePreviewAndSendData(id, fullHtmlCode) {
     $('#other-container').html(fullHtmlCode);
-
-
-
-
     await addData(fullHtmlCode);
-
-    console.log('23445565546', builderJson);
 
     const containerElement = $('.drop-wrapper')[0];
     $('.drop-wrapper').css('min-height', 'max-content');
@@ -573,15 +568,13 @@ function getTableData(table, count, id, perPage, colorTable) {
         console.log('jsonDataLength', data.length);
     }
 
-    console.log('090909', builderJson.dataTables[0].short);
-    
     let tableName = `table${count}`;
     if (!dataTables.some(table => table.hasOwnProperty(tableName))) {
         // table.attr('data-table', `${tableName}: ${jsonData.replace(/['\\"]/g, '')}`);
 
         var tables = {};
         tables[tableName] = JSON.parse(jsonData);
-        dataTables.push({'id': id, 'table': JSON.parse(jsonData), 'short': builderJson.dataTables[0].short, 'perPage': perPage, 'colorTable': colorTable});
+        dataTables.push({'id': id, 'table': JSON.parse(jsonData), 'short': builderJson.dataTables ? builderJson.dataTables[0].short : false, 'perPage': perPage, 'colorTable': colorTable});
       //  console.log('dataTables', dataTables);
     }
     // saveJson.push(dataTables);
@@ -872,10 +865,10 @@ function getHtmlForZip(fullHtmlCode, style, js, config, data, excelStyle, excel)
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
         <link rel="stylesheet" href="env/${style}">
-        
+
         <script src="env/${excel}"></script>
         <script src="env/${excelStyle}"></script>
-        
+
         <script src="env/${config}"></script>
         <script src="env/${data}"></script>
         <script src="env/${js}" type="module"></script>`;

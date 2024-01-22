@@ -284,7 +284,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             document.querySelectorAll(".build-table").forEach((tableElem, index) => {
                 if (typeof data.dataTables[index] !== "undefined") {
-                    let tableRows = data.dataTables[index].table;
+                    let tableRows = data.dataTables[index].table.splice(0, data.dataTables[index].perPage);
                     let tableId = data.dataTables[index].id;
                     let perPage = data.dataTables[index].perPage;
 

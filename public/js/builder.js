@@ -1517,7 +1517,7 @@ $(document).on('dragend', '.text-build', function (e) {
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
         dragText = true;
         $('#settings-text').show();
-        getHeightElements()
+       // getHeightElements()
     } else {
         dragText = false;
     }

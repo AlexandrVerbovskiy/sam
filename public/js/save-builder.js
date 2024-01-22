@@ -560,7 +560,7 @@ function getTableData(table, count, id, perPage, colorTable) {
 
     var jsonData = JSON.stringify(data);
 
-    if(builderJson.dataTables && builderJson.dataTables[0].table.length >= data.length) {
+    if(builderJson.dataTables && builderJson.dataTables.length > 0 && builderJson.dataTables[0].table.length >= data.length) {
         jsonData = JSON.stringify(builderJson.dataTables[0].table);
         console.log('jsonDataLength', builderJson.dataTables[0].table.length);
     } else {
@@ -574,7 +574,7 @@ function getTableData(table, count, id, perPage, colorTable) {
 
         var tables = {};
         tables[tableName] = JSON.parse(jsonData);
-        dataTables.push({'id': id, 'table': JSON.parse(jsonData), 'short': builderJson.dataTables ? builderJson.dataTables[0].short : false, 'perPage': perPage, 'colorTable': colorTable});
+        dataTables.push({'id': id, 'table': JSON.parse(jsonData), 'short': builderJson.dataTables.length > 0 ? builderJson.dataTables[0].short : false, 'perPage': perPage, 'colorTable': colorTable});
       //  console.log('dataTables', dataTables);
     }
     // saveJson.push(dataTables);

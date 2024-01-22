@@ -39,6 +39,7 @@ $(`#tab1-image-layout #margin-item`).on('change', function () {
     editHeightImg($('.height-img-result'));
 })
 function widthImgUp(classBlock, classElem) {
+
     let interval;
     unitWidthHeight = $('#tabs-content-image #margin-item').find(':selected').val();
 
@@ -58,7 +59,6 @@ function widthImgUp(classBlock, classElem) {
     });
 
     function increaseWidth() {
-
         $(`${classBlock} .width-img-result`).text(`${widthImgSize}${unitWidthHeight}`);
         $('.imageWrapper.active-element').parent().css("width", `${widthImgSize}${unitWidthHeight}`);
         $(`${classElem}.active-element`).css("width", `100%`);
@@ -67,6 +67,7 @@ function widthImgUp(classBlock, classElem) {
 }
 
 function widthImgDown(classBlock, classElem) {
+
     let interval;
     unitWidthHeight = $('#tabs-content-image #margin-item').find(':selected').val();
     $(document).on('mousedown', `${classBlock} .width-down`, function () {
@@ -86,11 +87,11 @@ function widthImgDown(classBlock, classElem) {
     });
 
     function increaseWidthDown() {
-        if (widthImgSize <= 30) {
-            widthImgSize = 30;
+        if (widthImgSize <= 20 && unitWidthHeight == 'px') {
+            widthImgSize = 20;
         }
         widthImgSize--;
-        $('.imageWrapper.active-element').parent().css("width", `${widthImgSize}`);
+        $('.imageWrapper.active-element').parent().css("width", `${widthImgSize}${unitWidthHeight}`);
         $(`${classBlock} .width-img-result`).text(`${widthImgSize}${unitWidthHeight}`);
         $(`${classElem}.active-element`).css("width", `100%`)
     }

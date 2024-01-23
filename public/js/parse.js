@@ -1,4 +1,3 @@
-console.log(123);
 var myChartsItems = {};
 var data;
 var body = document.querySelector("body");

@@ -45,7 +45,7 @@ class Builder extends Model
         foreach ($elements as $element) {
             $fileContent = Storage::disk('s3')->get($element->data);
             $dataArray = json_decode($fileContent, true);
-            if ($short && $element->type === "table" && count($dataArray["table"]) > 100) {
+            if ($short && $element->type === "table" && isset($dataArray["table"]) && $dataArray["table"] && count($dataArray["table"]) > 100) {
                 $dataArray["table"] = array_slice($dataArray["table"], 0, 100);
                 $dataArray['short'] = true;
             }

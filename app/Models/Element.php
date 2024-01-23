@@ -97,14 +97,17 @@ class Element extends Model
             }
         }
         $path = "dashboards/$builderId/";
+        if ($tenant) {
+            $path .= "tenants/$tenant/";
+        }
         $path .= 'elements';
-        $fileNameExt = $element->id . '.json';
+        $fileNameExt = ($tenant ? $element->custom_id : $element->id)  . '.json';
         $elementContents = json_encode($element);
         $tempFilePath = tempnam(sys_get_temp_dir(), 'TMP');
         file_put_contents($tempFilePath, $elementContents);
         $res = Storage::disk('s3')->putFileAs($path, new File($tempFilePath), $fileNameExt);
         unlink($tempFilePath);
-        $this->setElement($builderId, $element->id, $type, $res, $tenant);
+        $this->setElement($builderId, $tenant ? $element->custom_id : $element->id, $type, $res, $tenant);
     }
 
     public function setElement($builderId, $elementId, $type, $path, $tenant = null)

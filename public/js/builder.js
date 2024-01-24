@@ -111,7 +111,7 @@ $(document).ready(function () {
                     if (response.error == false) {
                         $('#notif').text(`Tenant - ${tenant} loaded`);
                         $('#notif').addClass('visible-notif');
-                        document.getElementsByClassName('drop-wrapper').innerHtml = builderDataHtml;
+                        document.getElementsByClassName('drop-wrapper').innerHTML = builderDataHtml;
                         renderingBuilder(response.data.json);
                         $('#download-html').hide();
                         $('.update-btn-block').hide();

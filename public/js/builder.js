@@ -42,9 +42,12 @@ if (window.location.pathname === "/builder" && localStorage.getItem('isSave') ==
 }
 
 //localStorage.setItem('update', false);
+var builderDataHtml = ``;
 
 
 $(document).ready(function () {
+    builderDataHtml = `${document.querySelector('.drop-wrapper').outerHTML}`;
+    console.log('32421321', builderDataHtml);
     var myChart;
     if ((window.location.href.indexOf('/builder') !== -1) || (window.location.href.indexOf('/update') !== -1)) {
         $('.area-eclipses').hide();
@@ -108,6 +111,7 @@ $(document).ready(function () {
                     if (response.error == false) {
                         $('#notif').text(`Tenant - ${tenant} loaded`);
                         $('#notif').addClass('visible-notif');
+                        document.getElementsByClassName('drop-wrapper').innerHtml = builderDataHtml;
                         renderingBuilder(response.data.json);
                         $('#download-html').hide();
                         $('.update-btn-block').hide();
@@ -158,7 +162,6 @@ $(document).ready(function () {
     }
 
     function renderingBuilder(builderJson) {
-        console.log('renderingBuilder', builderJson);
         if (builderJson && builderJson.dataCharts && builderJson.dataCharts.length) {
 
             // Create an array to store existing chart canvas IDs
@@ -245,18 +248,32 @@ $(document).ready(function () {
                     });
                 }
             });
+            console.log('123', existingChartIds);
+
             existingChartIds.forEach((canvasId) => {
                 const canvasToRemove = document.getElementById(canvasId);
                 if (canvasToRemove) {
                     let parent = canvasToRemove.closest('.isResizable');
                     canvasToRemove.remove();
+                    canvasToRemove.parentElement.style.minHeight = 'max-content';
+                    canvasToRemove.parentElement.style.height = 'max-content';
                     parent.remove();
                 }
             });
         } else {
             let blocksCharts = document.querySelectorAll('.isResizable');
             if (blocksCharts) {
-                blocksCharts.forEach(item => item.innerHTML = "");
+                blocksCharts.forEach(item => {
+                    item.parentElement.style.minHeight = 'max-content';
+                    item.parentElement.style.height = 'max-content';
+                    console.log(item.parentElement)
+                    item.innerHTML = ""
+
+                    if (item.parentElement.parentElement.classList.contains('build-column')) {
+                        item.parentElement.parentElement.style.height = 'max-content';
+                    }
+                    item.parentElement.remove();
+                });
             }
         }
 
@@ -280,6 +297,8 @@ $(document).ready(function () {
                         console.log(otherElements);
                         otherElements.nextElementSibling.remove();
                         item.innerHTML = "";
+                        otherElements.parentElement.style.minHeight = 'max-content';
+                        otherElements.parentElement.style.height = 'max-content';
                     }
                 });
             }
@@ -287,7 +306,7 @@ $(document).ready(function () {
             for (let tableData of builderJson.dataTables) {
                 const tableId = tableData.id;
 
-                const tableDataArray = tableData.table.slice(0, 98);
+                const tableDataArray = tableData.table;
                 console.log(tableId, tableData, tableDataArray);
                 const perPage = +tableData.perPage;
 

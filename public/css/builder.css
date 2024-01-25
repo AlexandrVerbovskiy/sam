@@ -52,7 +52,7 @@
 }
 
 .header-width {
-    display: flex;
+    /*display: flex;*/
     align-items: center;
     gap: 10px;
     border: 1px solid var(--color-builderBtn);
@@ -902,8 +902,10 @@ select {
 .build-row2 {
     background: var(--color-builder-background);
     border-radius: 5px;
-    min-height: 316px;
-    height: 100%;
+    /*min-height: 316px;*/
+    min-height: max-content;
+    height: 316px;
+    /*height: 100%;*/
     width: 100%;
     margin: auto;
     color: var(--color-white);

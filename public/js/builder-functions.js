@@ -497,11 +497,18 @@ var borderTextRadiusCount = 1;
 
 function borderTextRadiusUp(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .border-text-radius-up`, function () {
+    $(document).on('mousedown', `${classBlock} .border-text-radius-up`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderUp, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .border-text-radius-up`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -522,11 +529,18 @@ function borderTextRadiusUp(classBlock, classElem) {
 
 function borderTextRadiusDown(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .border-text-radius-down`, function () {
+    $(document).on('mousedown', `${classBlock} .border-text-radius-down`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderDown, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .border-text-radius-down`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -552,11 +566,18 @@ var borderButtonRadiusCount = 1;
 
 function borderButtonRadiusUp(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .border-btn-radius-up`, function () {
+    $(document).on('mousedown', `${classBlock} .border-btn-radius-up`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderUp, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .border-btn-radius-up`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -577,11 +598,18 @@ function borderButtonRadiusUp(classBlock, classElem) {
 
 function borderButtonRadiusDown(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .border-btn-radius-down`, function () {
+    $(document).on('mousedown', `${classBlock} .border-btn-radius-down`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderDown, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .border-btn-radius-down`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -609,11 +637,18 @@ var textLeftCount = 1;
 
 function textLeftUp(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .left-text-up`, function () {
+    $(document).on('mousedown', `${classBlock} .left-text-up`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderUp, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .left-text-up`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -643,11 +678,18 @@ function textLeftUp(classBlock, classElem) {
 
 function textLeftDown(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .left-text-down`, function () {
+    $(document).on('mousedown', `${classBlock} .left-text-down`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderDown, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .left-text-down`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -675,11 +717,18 @@ var textTopCount = 1;
 
 function textTopUp(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .top-text-up`, function () {
+    $(document).on('mousedown', `${classBlock} .top-text-up`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderUp, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .top-text-up`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -707,11 +756,18 @@ function textTopUp(classBlock, classElem) {
 
 function textTopDown(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .top-text-down`, function () {
+    $(document).on('mousedown', `${classBlock} .top-text-down`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderDown, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .top-text-down`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -828,11 +884,18 @@ var buttonLeftCount = 0;
 
 function buttonLeftUp(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .left-button-up`, function () {
+    $(document).on('mousedown', `${classBlock} .left-button-up`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderUp, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .left-button-up`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -860,11 +923,18 @@ function buttonLeftUp(classBlock, classElem) {
 
 function buttonLeftDown(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .left-button-down`, function () {
+    $(document).on('mousedown', `${classBlock} .left-button-up`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderDown, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .left-button-down`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -891,11 +961,18 @@ var buttonTopCount = 0;
 
 function buttonTopUp(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .top-button-up`, function () {
+    $(document).on('mousedown', `${classBlock} .top-button-up`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderUp, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .top-button-up`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -921,11 +998,18 @@ function buttonTopUp(classBlock, classElem) {
 
 function buttonTopDown(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .top-button-down`, function () {
+    $(document).on('mousedown', `${classBlock} .top-button-down`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderDown, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .top-button-down`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 

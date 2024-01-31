@@ -3,6 +3,30 @@
     display: flex;
 }
 
+.loading-text {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    font-size: 18px;
+    color: red;
+    text-align: center;
+    font-weight: bold;
+    margin: auto;
+    background-color: #ffffff85;
+    z-index: 1000000000;
+}
+
+.loader-text-block {
+    display: flex;
+    margin: auto;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-size: 50px;
+}
+
 .block-drag {
     position: relative !important;
 }
@@ -898,14 +922,19 @@ select {
     margin: auto;
 }
 
+.api .build-row1,
+.api .build-row2 {
+    height: max-content !important;
+}
+
 .build-row1,
 .build-row2 {
     background: var(--color-builder-background);
     border-radius: 5px;
     /*min-height: 316px;*/
-    min-height: max-content;
-    height: 316px;
-    /*height: 100%;*/
+    /*min-height: max-content;*/
+    /*height: 316px;*/
+    min-height: 100%;
     width: 100%;
     margin: auto;
     color: var(--color-white);

@@ -59,10 +59,10 @@
                 <span class="info-id-parent-block"></span>
                 <span class="info-id-text"></span>
             </div>
-            <div id="download-html">
-                <i class="fa fa-download" aria-hidden="true"></i>
-                Html
-            </div>
+{{--            <div id="download-html">--}}
+{{--                <i class="fa fa-download" aria-hidden="true"></i>--}}
+{{--                Html--}}
+{{--            </div>--}}
 
             @if($builder)
                 <div class="update-btn-block" data-id="{{$builder->id}}">

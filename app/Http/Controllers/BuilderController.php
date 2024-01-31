@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Models\Element;
 use App\Models\Builder;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class BuilderController extends Controller
@@ -131,16 +132,43 @@ class BuilderController extends Controller
                 $fileLibPath = public_path('/lib.html');
                 $css = $this->cssController->readCssApi();
                 $cssLinks = "";
-                foreach ($css as $item){
+                foreach ($css as $item) {
                     $cssLinks .= "<link rel='stylesheet' href='$item'>";
                 }
                 $jsLink = env("APP_URL") . '/js/parse.js';
                 $strData = "let dataByJson = " . json_encode($builder->json) . ";\n";
                 $linkData = $tenant ? "dashboards/$builder->id/tenants/$tenant/dataByJson.js" : "dashboards/$builder->id/dataByJson.js";
-                $path = Storage::disk('s3')->put($linkData, $strData);
+                Storage::disk('s3')->put($linkData, $strData);
                 $pathDataByJson = env("AWS_URL") . $linkData;
-                $fileJContents = "<script src='$pathDataByJson'></script><script src='$jsLink'></script>";
-                $html = file_get_contents($fileLibPath) . "$cssLinks $fileJContents<body data-id='$builder->id'>" . $builder->data . "</body></html>";
+                $startJs = "
+                    <script>
+document.addEventListener('DOMContentLoaded', function (){
+ let loading = document.createElement('div');
+ loading.classList.add('loading-text');
+ loading.setAttribute('id', 'loader');
+ let loaderTextBlock = document.createElement('div');
+ loaderTextBlock.classList.add('loader-text-block');
+ loading.appendChild(loaderTextBlock);
+ loaderTextBlock.textContent = 'Loading data...';
+
+document.querySelector('body').appendChild(loading);
+let script1 = document.createElement('script');
+let script2 = document.createElement('script');
+script1.src = '$pathDataByJson';
+script2.src = '$jsLink';
+document.head.appendChild(script1);
+script1.addEventListener('load', function () {
+        console.log('script1 загружен и выполнен');
+        document.head.appendChild(script2);
+        script2.addEventListener('load', function () {
+            document.getElementById('loader').style.display = 'none';
+        })
+})
+});
+</script>
+                ";
+                $fileJContents = "$startJs";
+                $html = file_get_contents($fileLibPath) . "$cssLinks $fileJContents<body data-id='$builder->id' class='api'>" . $builder->data . "</body></html>";
                 $html = str_replace(["\n", "\r"], "", $html);
                 $this->response = [
                     "error" => false,
@@ -170,10 +198,10 @@ class BuilderController extends Controller
         $file = $request->file('file');
         try {
             $request->validate([
-                'file' => 'required|file|max:10240',
+                'file' => 'required|file',
             ]);
         } catch (ValidationException $e) {
-            $this->response['message'] = "The file field must not be greater than 10 megabytes.";
+            $this->response['message'] = "The file field must not be greater than 100 megabytes.";
             return response()->json($this->response, 422);
         }
         if ($dashboardId && $id && $file) {
@@ -201,14 +229,39 @@ class BuilderController extends Controller
             if (!$companyCheck) {
                 return response()->json(['message' => 'Unauthenticated.'], 401);
             }
+            $linkData = $tenant ? "dashboards/$builder->id/tenants/$tenant/dataByJson.js" : "dashboards/$builder->id/dataByJson.js";
+            $oldFile = Storage::disk('s3')->get($linkData);
+            $sizeOldFile = $oldFile ? round(Storage::disk('s3')->size($linkData) / 1024 / 1024, 2) : 0;
+            $fileSize = round($file->getSize() / 1024 / 1024 * 0.8, 2);
+            if ($sizeOldFile + $fileSize > 110) {
+                $this->response['error'] = true;
+                $this->response['message'] = "The file with full dashboard should be no more than 100 MB. Old file $sizeOldFile MB. Your file takes up $fileSize MB of space in the general file.";
+                return response()->json($this->response, 422);
+            }
+            $oldFileEl = $element ? Storage::disk('s3')->get($path . "/" . $element->custom_id . ".json") : null;
             $res = Storage::disk('s3')->putFileAs($path, $file, $fileNameExt);
             if ($res && $element) {
-//                $this->element->setElement($dashboardId, $id, $element->type, $data, $tenant);
                 $this->element->setElement($dashboardId, $id, $element->type, $res, $tenant);
-                $this->response = [
-                    "error" => false,
-                    "message" => "Ok",
-                ];
+                $newBuilder = $this->builder->getBuilder($dashboardId, $tenant);
+                $strData = "let dataByJson = " . json_encode($newBuilder->json) . ";\n";
+                Storage::disk('s3')->put($linkData, $strData);
+                $sizeNewFile = round(Storage::disk('s3')->size($linkData) / 1024 / 1024, 2);
+                if ($sizeNewFile > 100) {
+                    if ($oldFile) {
+                        Storage::disk('s3')->put($linkData, $oldFile);
+                    }
+                    if ($oldFileEl) {
+                        Storage::disk('s3')->put($path, $oldFileEl);
+                    }
+                    $this->response['error'] = true;
+                    $this->response['message'] = "The file with full dashboard should be no more than 100 MB. Old file $sizeOldFile MB, but with your element $sizeNewFile MB.";
+                    return response()->json($this->response, 422);
+                } else {
+                    $this->response = [
+                        "error" => false,
+                        "message" => "Ok",
+                    ];
+                }
             }
         }
         return response()->json($this->response);

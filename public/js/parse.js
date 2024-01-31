@@ -24,6 +24,7 @@ var hideFilter = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/
 
 
 let searchState = {};
+var fullTableJson = [];
 
 function initializeSearchState(tableId, columnCount) {
     if (!searchState[tableId]) {
@@ -31,20 +32,20 @@ function initializeSearchState(tableId, columnCount) {
             filteredRows: [],
             queries: new Array(columnCount).fill(''),
             types: new Array(columnCount).fill('contains'),
-            between: new Array(columnCount).fill({ 'from': "", "to": "" }),
+            between: new Array(columnCount).fill({'from': "", "to": ""}),
             visibleRows: [],
         };
     }
 }
 
-document.addEventListener("DOMContentLoaded", async function () {
+async function index() {
+    console.log(123);
     try {
         let data = dataByJson;
         if (!data) {
             console.error("Error");
             return;
         }
-
         if (data && data.dataCharts && data.dataCharts.length) {
             data.dataCharts.forEach((chartData) => {
                 const canvasId = chartData.id;
@@ -261,8 +262,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
 
         if (data && data.dataTables && data.dataTables.length) {
-            console.log(1);
-
             let tables = document.querySelectorAll(".build-table");
             if (tables) {
                 tables.forEach(item => {
@@ -283,14 +282,23 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             document.querySelectorAll(".build-table").forEach((tableElem, index) => {
                 if (typeof data.dataTables[index] !== "undefined") {
-                    let tableRows = data.dataTables[index].table;
+                    fullTableJson.push({
+                        'id': data.dataTables[index].id,
+                        'perPage': data.dataTables[index].perPage,
+                        'fullTable': data.dataTables[index].table
+                    });
+
+                    let tableRows = data.dataTables[index].table.splice(0, data.dataTables[index].perPage);
                     let tableId = data.dataTables[index].id;
                     let perPage = data.dataTables[index].perPage;
 
                     let colorOdd = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.colorOdd : null;
-                    let colorEven = typeof data.dataTables[index].colorTable !== "undefined" ?data.dataTables[index].colorTable.colorEven : null;;
-                    let backgroundTableEven = typeof data.dataTables[index].colorTable !== "undefined" ?data.dataTables[index].colorTable.backgroundColorEven : null;;
-                    let backgroundTableOdd = typeof data.dataTables[index].colorTable !== "undefined" ?data.dataTables[index].colorTable.backgroundColorOdd : null;;
+                    let colorEven = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.colorEven : null;
+                    ;
+                    let backgroundTableEven = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.backgroundColorEven : null;
+                    ;
+                    let backgroundTableOdd = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.backgroundColorOdd : null;
+                    ;
 
                     let tableElement = document.getElementById(tableId);
                     let pagBlock = tableElement.closest(".build-table-wrapper").nextElementSibling;
@@ -313,7 +321,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     tableElem.parentElement.prepend(btnTable);
 
                     btnTable.addEventListener("click", () => {
-                        getTableExcelFromTable(tableElem, tableRows);
+                        getTableExcelFromTable(tableElem, fullTableJson[0].fullTable);
                     });
 
                     let thead = document.createElement("thead");
@@ -324,7 +332,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                     let blockT = [];
 
                     let columnIndex;
-                    console.log(2);
 
                     columnKeys.forEach((key, j) => {
                         columnIndex = j;
@@ -400,14 +407,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                             searchState[tableId].queries[[columnIndex]] = query;
                             searchType = searchState[tableId].types[columnIndex];
 
-                            let allRows = Array.from(tableElem.querySelectorAll("tbody tr"));
-
-                            let filteredData = searchState[tableId].filteredRows.length > 0
-                                ? searchState[tableId].filteredRows
-                                : allRows;
-
-                            searchState[tableId].filteredRows = filteredData;
-                            filterTableByColumn(filteredData, tableElem, columnIndex, query, paginationList, perPage, pagTableId, searchState[tableId].types[columnIndex], tableId);
+                            filterTableByColumn(tableId, columnIndex, query, paginationList, perPage, pagTableId, searchState[tableId].types[columnIndex]);
                         });
 
                         setTimeout(() => {
@@ -417,11 +417,10 @@ document.addEventListener("DOMContentLoaded", async function () {
                         }, 200);
 
                     });
-                    console.log(3);
 
                     thead.appendChild(headerRow);
                     tableElem.appendChild(thead);
-                    
+
                     tableRows.forEach((rowData) => {
                         let dataRow = document.createElement("tr");
                         columnKeys.forEach((columnName) => {
@@ -434,9 +433,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                     });
 
                     tableElem.appendChild(tbody);
-                    setupPagination(tableId, tableRows.length, pagTableId, perPage, 0, blockT);
-                    showRowCount(perPage, 1, tableRows.length, pagTableId);
 
+                    setupPagination(tableId, fullTableJson[index].fullTable.length, pagTableId, perPage, 0, blockT);
+                    showRowCount(perPage, 1, fullTableJson[index].fullTable.length, pagTableId);
                 }
             });
         } else {
@@ -480,7 +479,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             });
         });
 
-        document.addEventListener("click", function (e) {
+        document.addEventListener("click", async function (e) {
             if (e.target.closest(".build-table thead th") && !e.target.closest("input") && !e.target.closest('.filter-table-wrapper')) {
                 let th = e.target.closest(".build-table thead th");
                 let table = th.closest(".build-table");
@@ -502,60 +501,82 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                 let filteredRows = [];
 
-                if (searchState[tableId] && searchState[tableId].hasOwnProperty('filteredRows')) {
-                    filteredRows = searchState[tableId].visibleRows;
+                if (searchState[tableId] && searchState[tableId].filteredRows.length > 0) {
+                    filteredRows = searchState[tableId].filteredRows;
                 } else {
-                    filteredRows = Array.from(tbody.querySelectorAll("tr"));
+                    filteredRows = fullTableJson.find(item => item.id === tableId).fullTable;
                 }
 
-                filteredRows.sort(function (a, b) {
-                    let aTds = a.querySelectorAll("th");
-                    let bTds = b.querySelectorAll("th");
+                let loadingText = document.createElement('div');
+                loadingText.classList.add('loading-text');
+                let loaderTextBlock = document.createElement('div');
+                loaderTextBlock.classList.add('loader-text-block');
+                loadingText.appendChild(loaderTextBlock);
+                loaderTextBlock.textContent = 'Sorting...';
+                let body = document.querySelector('body');
+                body.appendChild(loadingText);
 
-                    let aValue = aTds[columnIndex] ? aTds[columnIndex].textContent.trim() : "";
-                    let bValue = bTds[columnIndex] ? bTds[columnIndex].textContent.trim() : "";
+                setTimeout(async function () {
 
-                    let aIsNumber = !isNaN(aValue);
-                    let bIsNumber = !isNaN(bValue);
+                    await filteredRows.sort(function (a, b) {
+                        let aTds = Object.values(a);
+                        let bTds = Object.values(b);
 
-                    let compareResult;
+                        let aValue = aTds[columnIndex] ? aTds[columnIndex].trim() : "";
+                        let bValue = bTds[columnIndex] ? bTds[columnIndex].trim() : "";
 
-                    if (aIsNumber && bIsNumber) {
-                        compareResult = parseFloat(aValue) - parseFloat(bValue);
-                    } else if (aIsNumber && !bIsNumber) {
-                        compareResult = -1;
-                    } else if (!aIsNumber && bIsNumber) {
-                        compareResult = 1;
-                    } else {
-                        compareResult = aValue.localeCompare(bValue);
-                    }
+                        let aIsNumber = !isNaN(aValue);
+                        let bIsNumber = !isNaN(bValue);
 
-                    return currentDirection === "asc" ? compareResult : -compareResult;
-                });
+                        let compareResult;
 
-                tbody.innerHTML = "";
-                filteredRows.forEach((row) => {
-                    tbody.appendChild(row);
-                });
+                        if (aIsNumber && bIsNumber) {
+                            compareResult = parseFloat(aValue) - parseFloat(bValue);
+                        } else if (aIsNumber && !bIsNumber) {
+                            compareResult = -1;
+                        } else if (!aIsNumber && bIsNumber) {
+                            compareResult = 1;
+                        } else {
+                            compareResult = aValue.localeCompare(bValue);
+                        }
 
-                let pathDataAsc =
-                    "M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z";
-                let pathDataDesc =
-                    "M182.6 470.6c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128z";
-                let pathDataNeutral =
-                    "M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z";
+                        return currentDirection === "asc" ? compareResult : -compareResult;
+                    });
 
-                document.querySelectorAll("table .fa-sort path").forEach((path) => {
-                    path.setAttribute("d", pathDataNeutral);
-                });
+                    loadingText.remove();
 
-                th.querySelector(".fa-sort path").setAttribute(
-                    "d",
-                    newDirection === "asc" ? pathDataAsc : pathDataDesc,
-                );
-                th.setAttribute("data-sort-direction", newDirection);
+                    tbody.innerHTML = "";
 
-                setupPagination(tableId, filteredRows.length, pagTableId, maxRows, 0, filteredRows);
+                    filteredRows.forEach((rowData) => {
+                        let dataRow = document.createElement("tr");
+                        Object.values(rowData).forEach((cellValue) => {
+                            let td = document.createElement("td");
+                            td.textContent = cellValue;
+                            dataRow.appendChild(td);
+                        });
+                        tbody.appendChild(dataRow);
+                    });
+
+                    let pathDataAsc =
+                        "M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z";
+                    let pathDataDesc =
+                        "M182.6 470.6c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128z";
+                    let pathDataNeutral =
+                        "M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z";
+
+                    document.querySelectorAll("table .fa-sort path").forEach((path) => {
+                        path.setAttribute("d", pathDataNeutral);
+                    });
+
+                    th.querySelector(".fa-sort path").setAttribute(
+                        "d",
+                        newDirection === "asc" ? pathDataAsc : pathDataDesc,
+                    );
+                    th.setAttribute("data-sort-direction", newDirection);
+
+                    setupPagination(tableId, filteredRows.length, pagTableId, maxRows, 0, filteredRows);
+                    showRowCount(maxRows, 1, filteredRows.length, pagTableId);
+                }, 1000);
             }
         });
 
@@ -578,7 +599,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     } catch (error) {
         console.error("An error occurred:", error);
     }
-});
+};
 
 
 function handleSearchTypeChange(tableElem, tableId, pagTableId, columnIndex, perPage, e) {
@@ -651,13 +672,13 @@ function handleSearchTypeChange(tableElem, tableId, pagTableId, columnIndex, per
             });
             input.dispatchEvent(event);
         });
-        searchState[tableId].between[columnIndex] = { 'from': "", 'to': "" };
+        searchState[tableId].between[columnIndex] = {'from': "", 'to': ""};
     }
 }
 
 function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, canvas) {
     if (currentChart) {
-        var elements = currentChart.getElementsAtEventForMode(event, "point", { intersect: true });
+        var elements = currentChart.getElementsAtEventForMode(event, "point", {intersect: true});
 
         if (elements.length) {
             var canvasPosition = canvas.getBoundingClientRect();
@@ -884,25 +905,27 @@ function createCardHTML(cardData) {
 
 let flag = false;
 let count1 = 0;
-let count2 =0;
+let count2 = 0;
 
-function filterTableByColumn(filteredData, tableElem, columnIndex, query, paginationList, maxRows, pagTableId, searchType, tableId) {
-    let columnCount = tableElem.querySelectorAll('thead th').length;
-    let visibleRows = [];
+function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRows, pagTableId, searchType) {
+    let tableData = fullTableJson.filter(item => item.id === tableId);
+
+    let columnCount = Object.keys(tableData[0].fullTable[0]).length;
+
     searchState[tableId].queries[columnIndex] = query;
 
     searchType = searchState[tableId].types[columnIndex];
 
-    let visible = [];
+    let filteredData = [];
 
     if (searchState[tableId] && searchState[tableId].hasOwnProperty('filteredRows')) {
         filteredData = searchState[tableId].filteredRows;
     } else {
-        filteredData = Array.from(tbody.querySelectorAll("tr"));
+        filteredData = tableData[0].fullTable.slice();
     }
 
     if (searchType === 'between') {
-        searchState[tableId].between[columnIndex] = { 'from': '', 'to': '' };
+        searchState[tableId].between[columnIndex] = {'from': '', 'to': ''};
         const fromInput = document.querySelector(`#searchFrom-${tableId}-${columnIndex}`);
         const toInput = document.querySelector(`#searchTo-${tableId}-${columnIndex}`);
         searchState[tableId].between[columnIndex]['from'] = fromInput.value || '';
@@ -930,7 +953,7 @@ function filterTableByColumn(filteredData, tableElem, columnIndex, query, pagina
         },
         'between': (text, from, to) => {
             if (from.length > 0 && to.length > 0) {
-                const dataType = isDateTimeOrDate(text) ? isDateTimeOrDate(text) : (isNumeric(text) ? 'numeric' : 'text') ;
+                const dataType = isDateTimeOrDate(text) ? isDateTimeOrDate(text) : (isNumeric(text) ? 'numeric' : 'text');
                 switch (dataType) {
                     case 'datetime':
                     case 'date':
@@ -966,75 +989,47 @@ function filterTableByColumn(filteredData, tableElem, columnIndex, query, pagina
         }
     };
 
-    if (searchType || searchState[tableId].between[columnIndex]['from'] || searchState[tableId].between[columnIndex]['to']) {
-        visibleRows = filteredData.filter((row) => {
-            let match = false;
-            for (let i = 0; i < columnCount; i++) {
-                const cell = row.cells[i].textContent.trim();
-                const searchType = searchState[tableId].types[i];
-                const query = searchState[tableId].queries[i].toLowerCase().trim();
-                switch (searchType) {
-                    case 'exact':
-                    case 'contains':
-                    case 'startsWith':
-                        match = filterMethods[searchType](cell, query.toLowerCase().trim());
-                        break;
-                    case 'between':
-                        let from = searchState[tableId].between[i]['from'];
-                        let to = searchState[tableId].between[i]['to'];
-                        if (from.length > 0 && to.length > 0) {
-                            match = filterMethods['between'](cell, from, to);
-                        }
-                        break;
-                    default:
-                        break;
-                }
-                if (!match) {
+    let sortedRows = tableData[0].fullTable.filter((r) => {
+        let match = true;
+        for (let i = 0; i < columnCount; i++) {
+            const cell = Object.values(r)[i].toString().trim();
+            const searchType = searchState[tableId].types[i];
+            const query = searchState[tableId].queries[i].toLowerCase().trim();
+
+            switch (searchType) {
+                case 'exact':
+                case 'contains':
+                case 'startsWith':
+                    match = match && filterMethods[searchType](cell.toLowerCase(), query);
                     break;
-                }
+                case 'between':
+                    let from = searchState[tableId].between[i]['from'];
+                    let to = searchState[tableId].between[i]['to'];
+                    if (from.length > 0 && to.length > 0) {
+                        match = match && filterMethods['between'](cell, from, to);
+                    }
+                    break;
+                default:
+                    break;
             }
-            if (match) {
-                row.style.display = '';
-                visible.push(row);
-                match = false;
-            } else {
-                row.style.display = 'none';
-            }
-        });
-        searchState[tableId].filteredRows = visibleRows;
-    }
 
-    filteredData.forEach(row => {
-        if (!visible.includes(row)) {
-            row.style.display = 'none';
-        } else {
-            row.style.display = '';
+            if (!match) {
+                break;
+            }
         }
+
+        return match;
     });
 
-    if (searchState[tableId].queries.every(q => q.length == 0)
-        && searchState[tableId].types.every(t => t !== 'between')) {
-        let r = Array.from(tableElem.querySelectorAll("tbody tr"));
-        r.forEach(row => row.style.display = '');
-        filteredData = r;
-        visible = filteredData;
-    }
+    searchState[tableId].filteredRows = sortedRows;
+    searchState[tableId].visibleRows = sortedRows;
 
-    let currentPage = 1;
-    searchState[tableId].filteredRows = filteredData;
+    updateTableDisplay(sortedRows, 1, maxRows, pagTableId, columnIndex);
+    setupPagination(tableId, sortedRows.length, pagTableId, maxRows, 0, sortedRows);
+    showRowCount(maxRows, 1, sortedRows.length, pagTableId);
 
-    let tbody = tableElem.querySelector('tbody');
-    tbody.innerHTML = "";
-    searchState[tableId].filteredRows.forEach((row) => {
-        tbody.appendChild(row);
-    });
-
-    searchState[tableId].visibleRows = visible;
-
-    showRowCount(maxRows, currentPage, visible.length, pagTableId);
-    updateTableDisplay(visible, 1, maxRows, pagTableId, columnIndex);
-    setupPagination(tableId, visible.length, pagTableId, maxRows, 0, visible);
 }
+
 
 function isDateTimeOrDate(text) {
     const dateFormats = [
@@ -1061,19 +1056,34 @@ function isNumeric(value) {
 
 function parseCustomDate(text) {
     const formats = [
-        { regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/, mapper: (d, m, y, h, min, s) => new Date(y, m - 1, d, h, min, s) },
-        { regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, mapper: (d, m, y) => new Date(y, m - 1, d) },
-        { regex: /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/, mapper: (y, m, d, h, min, s) => new Date(y, m - 1, d, h, min, s) },
-        { regex: /^(\d{4})-(\d{2})-(\d{2})$/, mapper: (y, m, d) => new Date(y, m - 1, d) },
-        { regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/, mapper: (m, d, y, h, min, s) => new Date(y, m - 1, d, h, min, s) },
-        { regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, mapper: (m, d, y) => new Date(y, m - 1, d) },
-        { regex: /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})$/, mapper: (y, m, d, h, min, s) => new Date(y, m - 1, d, h, min, s) },
-        { regex: /^(\d{4})\/(\d{2})\/(\d{2})$/, mapper: (y, m, d) => new Date(y, m - 1, d) },
-        { regex: /^(\d{1,2})-(\d{1,2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})$/, mapper: (d, m, y, h, min, s) => new Date(y, m - 1, d, h, min, s) },
-        { regex: /^(\d{1,2})-(\d{1,2})-(\d{4})$/, mapper: (d, m, y) => new Date(y, m - 1, d) }
+        {
+            regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/,
+            mapper: (d, m, y, h, min, s) => new Date(y, m - 1, d, h, min, s)
+        },
+        {regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, mapper: (d, m, y) => new Date(y, m - 1, d)},
+        {
+            regex: /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/,
+            mapper: (y, m, d, h, min, s) => new Date(y, m - 1, d, h, min, s)
+        },
+        {regex: /^(\d{4})-(\d{2})-(\d{2})$/, mapper: (y, m, d) => new Date(y, m - 1, d)},
+        {
+            regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/,
+            mapper: (m, d, y, h, min, s) => new Date(y, m - 1, d, h, min, s)
+        },
+        {regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, mapper: (m, d, y) => new Date(y, m - 1, d)},
+        {
+            regex: /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})$/,
+            mapper: (y, m, d, h, min, s) => new Date(y, m - 1, d, h, min, s)
+        },
+        {regex: /^(\d{4})\/(\d{2})\/(\d{2})$/, mapper: (y, m, d) => new Date(y, m - 1, d)},
+        {
+            regex: /^(\d{1,2})-(\d{1,2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})$/,
+            mapper: (d, m, y, h, min, s) => new Date(y, m - 1, d, h, min, s)
+        },
+        {regex: /^(\d{1,2})-(\d{1,2})-(\d{4})$/, mapper: (d, m, y) => new Date(y, m - 1, d)}
     ];
 
-    for (const { regex, mapper } of formats) {
+    for (const {regex, mapper} of formats) {
         const match = text.match(regex);
         if (match) {
             return mapper(...match.slice(1).map(Number));
@@ -1083,23 +1093,54 @@ function parseCustomDate(text) {
     return null;
 }
 
-
 function updateTableDisplay(rows, currentPage, maxRows, pagTableId, columnIndex) {
     let pagination = document.getElementById(`${pagTableId}`);
+    let flag = false;
     let visibleRows = [];
     var activeTableId = pagination.previousElementSibling;
     let id = activeTableId.querySelector("table").getAttribute("id");
 
-    rows.forEach((row, index) => {
-        if (index >= (currentPage - 1) * maxRows && index < currentPage * maxRows) {
-            row.style.display = "";
-            visibleRows.push(row);
-        } else {
-            row.style.display = "none";
-        }
-    });
+    let tableData = fullTableJson.filter(item => item.id === id);
 
-    filteredData = rows;
+    if (!searchState[id]) {
+        let columnCount = activeTableId.querySelector("table").querySelectorAll('thead th').length;
+        initializeSearchState(id, columnCount);
+        flag = true;
+    }
+
+    let from = (currentPage - 1) * maxRows;
+    let to = (currentPage * maxRows);
+
+    console.log(tableData)
+
+    let columnKeys = tableData[0].fullTable.length > 0 ? Object.keys(tableData[0].fullTable[0]) : '';
+    let table = document.getElementById(tableData[0].id);
+
+    let tbody = table.querySelector("tbody");
+    tbody.innerHTML = '';
+
+    let data = []
+
+    if (flag === true) {
+        data = tableData[0].fullTable.slice(from, to);
+        searchState[id].filteredRows = tableData[0].fullTable;
+    } else {
+        data = searchState[id].filteredRows.slice(from, to);
+    }
+    if (searchState[id].filteredRows.length === 0 && flag === false) {
+        data = searchState[id].filteredRows.slice(from, to);
+    }
+
+    data.forEach((rowData) => {
+        let dataRow = document.createElement("tr");
+        columnKeys.forEach((columnName) => {
+            let th = document.createElement("th");
+            th.textContent = rowData[columnName];
+            dataRow.appendChild(th);
+            visibleRows.push(dataRow);
+        });
+        tbody.appendChild(dataRow);
+    });
 }
 
 function updatePagination(visibleRows, paginationList, totalRows, maxRows, currentPage, pagTableId, columnIndex) {
@@ -1174,6 +1215,7 @@ function setupPagination(tableId, totalRows, pagTableId, perPage, columnIndex, t
 
     let currentPage = 1;
 
+
     getActivePage(currentPage, pagTableId);
     updateTableDisplay(tableRows, currentPage, maxRows, pagTableId, columnIndex);
     updatePagination(tableRows, paginationList, totalRows, maxRows, currentPage, pagTableId, columnIndex);
@@ -1215,7 +1257,7 @@ async function getTableExcelFromChart(chartCanvas, nameChart, chart) {
         cell.fill = {
             type: "pattern",
             pattern: "solid",
-            fgColor: { argb: "5ed690" },
+            fgColor: {argb: "5ed690"},
         };
         applyBorderStyle(cell);
         cell.font = {
@@ -1246,14 +1288,14 @@ async function exportExcelFile(workbook, nameChart) {
 
 function applyBorderStyle(cell) {
     cell.border = {
-        top: { style: "thin" },
-        left: { style: "thin" },
-        bottom: { style: "thin" },
-        right: { style: "thin" },
+        top: {style: "thin"},
+        left: {style: "thin"},
+        bottom: {style: "thin"},
+        right: {style: "thin"},
     };
 }
 
-async function getTableExcelFromTable(tableElem, tableRows) {
+async function getTableExcelFromTable(tableElem, tableData) {
     const tableName = tableElem.getAttribute('id');
 
     let workbook = new ExcelJS.Workbook();
@@ -1265,38 +1307,34 @@ async function getTableExcelFromTable(tableElem, tableRows) {
         size: 16,
         bold: true,
     };
-    worksheet.mergeCells(1, 1, 1, Object.keys(tableRows[0]).length);
+    worksheet.mergeCells(1, 1, 1, Object.keys(tableData[0]).length);
 
-    let columnKeys = Object.keys(tableRows[0]);
+    let columnKeys = Object.keys(tableData[0]);
 
-    let headerRow = worksheet.addRow(columnKeys.map((key) => (key === "0" ? "name" : key)));
-    headerRow.font = { bold: true };
+    let headerRow = worksheet.addRow(columnKeys);
+    headerRow.font = {bold: true};
     headerRow.eachCell((cell) => {
         cell.fill = {
             type: "pattern",
             pattern: "solid",
-            fgColor: { argb: "5ed690" },
+            fgColor: {argb: "5ed690"},
         };
         applyBorderStyle(cell);
     });
 
-    if (searchState[tableName] && searchState[tableName].hasOwnProperty('visibleRows')) {
-        searchState[tableName].visibleRows.forEach(row => {
-            const cells = Array.from(row.querySelectorAll('th')).map(td => td.textContent);
-            worksheet.addRow(cells);
+    let t = tableData.length > 20000 ? tableData.slice(0, 20000) : tableData;
+
+    t.forEach((rowData) => {
+        let dataRow = worksheet.addRow(columnKeys.map((columnName) => rowData[columnName]));
+        dataRow.eachCell((cell) => {
+            applyBorderStyle(cell);
+            cell.font = {
+                bold: false,
+            };
         });
-    } else {
-        tableRows.forEach((rowData) => {
-            let dataRow = worksheet.addRow(columnKeys.map((columnName) => rowData[columnName]));
-            dataRow.eachCell((cell) => {
-                applyBorderStyle(cell);
-                cell.font = {
-                    bold: true,
-                };
-            });
-        });
-    }
-    setColumnWidths(worksheet, tableRows, columnKeys);
+    });
+
+    setColumnWidths(worksheet, tableData, columnKeys);
     await exportExcelFile(workbook, tableName);
 }
 
@@ -1333,19 +1371,20 @@ function applySearch(filteredData, tableElem, columnIndex, query, paginationList
             initializeSearchState(tableId, tableElem.querySelectorAll('thead th').length);
         }
 
-        const allRows = tableElem.querySelectorAll("tbody tr");
-        allRows.forEach(row => row.style.display = 'block');
+        const allRows = fullTableJson[0].fullTable;
         if (searchState[tableId] && searchState[tableId].hasOwnProperty(filteredRows)) {
             if (searchState[tableId].filteredRows.length > 0) {
                 filteredData = searchState[tableId].filteredRows;
             } else {
                 filteredData = allRows;
-                searchState[tableId].filteredRows = filteredData;
+                searchState[tableId].fullTable = filteredData;
             }
         }
 
         searchState[tableId].filteredRows = filteredData;
 
-        filterTableByColumn(filteredData, tableElem, columnIndex, query, paginationList, perPage, pagTableId, searchType, tableId);
+        filterTableByColumn(tableId, columnIndex, query, paginationList, perPage, pagTableId, searchType);
     };
 }
+
+index();

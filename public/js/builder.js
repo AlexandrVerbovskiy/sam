@@ -364,7 +364,17 @@ $(document).ready(function () {
                 block.setAttribute('data-perpage', perPage);
                 let tableRows = [];
 
-                console.log("tableElement", tableElement, typeof tableElement);
+                console.log("tableElement", tableElement, tableData.colorTable);
+
+                let colorOdd = typeof tableData.colorTable !== "undefined" ? tableData.colorTable.colorOdd : null;
+                let colorEven = typeof tableData.colorTable !== "undefined" ? tableData.colorTable.colorEven : null;
+
+                let backgroundTableEven = typeof tableData.colorTable !== "undefined" ? tableData.colorTable.backgroundColorEven : null;
+
+                let backgroundTableOdd = typeof tableData.colorTable !== "undefined" ? tableData.colorTable.backgroundColorOdd : null;
+                let backColorRowEven = typeof tableData.colorTable !== "undefined" ? tableData.colorTable.backColorRowEven : null;
+                let backColorRowOdd = typeof tableData.colorTable !== "undefined" ? tableData.colorTable.backColorRowOdd : null;
+                let colorTextTableRow = typeof tableData.colorTable !== "undefined" ? tableData.colorTable.colorTextTableRow : null;
 
                 if (tableElement) {
                     const thead = tableElement.querySelector('thead');
@@ -375,30 +385,76 @@ $(document).ready(function () {
                         tbody.innerHTML = '';
 
                         const headerRow = document.createElement('tr');
-                        for (let header of Object.keys(tableDataArray[0])) {
+                        for (let j = 0; j < Object.keys(tableDataArray[0]).length; j++) {
+                            const header = Object.keys(tableDataArray[0])[j];
                             const th = document.createElement('th');
 
                             const sortingSpan = document.createElement('span');
                             sortingSpan.innerHTML = '&nbsp;<i class="fa fa-sort"></i>';
 
                             th.textContent = header;
-
                             th.appendChild(sortingSpan);
+
+                            if (j % 2 === 0) {
+                                th.style.backgroundColor = backgroundTableOdd;
+                                th.style.color = colorEven;
+                            } else {
+                                th.style.backgroundColor = backgroundTableEven;
+                                th.style.color = colorOdd;
+                            }
 
                             headerRow.appendChild(th);
                         }
+
+                        // for (let header of Object.keys(tableDataArray[0])) {
+                        //     const th = document.createElement('th');
+                        //
+                        //     const sortingSpan = document.createElement('span');
+                        //     sortingSpan.innerHTML = '&nbsp;<i class="fa fa-sort"></i>';
+                        //
+                        //     th.textContent = header;
+                        //
+                        //     th.appendChild(sortingSpan);
+                        //
+                        //     headerRow.appendChild(th);
+                        // }
                         thead.appendChild(headerRow);
 
                         for (let rowData of tableDataArray) {
                             const row = document.createElement('tr');
-                            for (let cellKey in rowData) {
+
+                            for (let j = 0; j < Object.keys(rowData).length; j++) {
+                                const cellKey = Object.keys(rowData)[j];
                                 const cell = document.createElement('th');
                                 cell.textContent = rowData[cellKey];
                                 row.appendChild(cell);
                             }
+
+                            if (tableRows.length % 2 === 0) {
+                                row.style.backgroundColor = backColorRowOdd;
+                                row.style.color = colorTextTableRow;
+                            } else {
+                                row.style.backgroundColor = backColorRowEven;
+                                row.style.color = colorTextTableRow;
+                            }
+
                             tbody.appendChild(row);
                             tableRows.push(row);
                         }
+
+
+
+                        // for (let rowData of tableDataArray) {
+                        //     const row = document.createElement('tr');
+                        //     for (let cellKey in rowData) {
+                        //         const cell = document.createElement('th');
+                        //         cell.textContent = rowData[cellKey];
+                        //         row.appendChild(cell);
+                        //     }
+                        //     tbody.appendChild(row);
+                        //     tableRows.push(row);
+                        // }
+
 
                         updateTableDisplay(tableRows, 1, perPage, pagTableId, 0);
                     } else {
@@ -848,6 +904,7 @@ $(document).on('drag', '.column-build', function (e) {
     dragRow = false;
     dragText = false;
     dragButton = false;
+    dragHTML = false;
 
     $('.active-element').removeClass('active-element')
 
@@ -1070,6 +1127,7 @@ $(document).on('dragstart', '.row-build', function (e) {
     dragText = false;
     dragButton = false;
     dragColumn = false;
+    dragHTML = false;
 
 });
 
@@ -1266,6 +1324,7 @@ $(document).on('dragend', '.chart-build', function (e) {
     dragRow = false;
     dragButton = false;
     dragText = false;
+    dragHTML = false;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     let parentElement = targetElement;
     let hasBlockDragParent = false;
@@ -1479,6 +1538,7 @@ $(document).on('dragstart', '.text-build', function (e) {
     dragTable = false;
     dragText = true;
     dragCard = false;
+    dragHTML = false;
 })
 
 $(document).on('drag', '.text-build', function (e) {
@@ -1489,6 +1549,7 @@ $(document).on('drag', '.text-build', function (e) {
     dragHTML = false;
     dragCard = false;
     dragColumn = false;
+    dragHTML = false;
     dragRow = false;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     // Check if the target element is '.block-drag'
@@ -1557,6 +1618,7 @@ $(document).on('dragstart', '.button-build', function (e) {
     dragText = false;
     dragImage = false;
     dragChart = false;
+    dragHTML = false;
 })
 
 $(document).on('drag', '.button-build', function (e) {
@@ -1566,6 +1628,7 @@ $(document).on('drag', '.button-build', function (e) {
     dragTable = false;
     dragCard = false;
     dragColumn = false;
+    dragHTML = false;
     dragRow = false;
     // dragButton = true;
     dragHTML = false;
@@ -1628,6 +1691,9 @@ $(document).on('dragstart', '.table-build', function (e) {
     dragChart = false;
     dragTable = false;
     dragCard = false;
+    dragHTML = false;
+    dragButton = false;
+    dragText = false;
 })
 
 $(document).on('drag', '.table-build', function (e) {
@@ -2016,32 +2082,29 @@ $(document).on('click', '.containers-text', function () {
     textLeftCount = Math.floor(parseInt($(this).css('left')) / parseInt($(this).parent().css('width')) * 100);
     textTopCount = Math.floor(parseInt($(this).css('top')) / parseInt($(this).parent().css('height')) * 100) + 1;
 
+    console.log(parseInt($(this).css('margin-left')), parseInt($(this).css('margin-right')))
+    var newStyles = 'font-size: 16px; left: ' + textLeftCount + '% !important; top: ' + textTopCount + '%;';
     if ((parseInt($(this).css('margin-left')) >= 20) && (parseInt($(this).css('margin-right')) >= 20)) {
-        $('.containers-text.active-element').css('margin-left', 'auto');
-        $('.containers-text.active-element').css('margin-right', 'auto');
+        newStyles += ' margin-left: auto; margin-right: auto;';
+        // $('.containers-text.active-element').css('margin-left', 'auto');
+        // $('.containers-text.active-element').css('margin-right', 'auto');
     }
 
     $('.left-texteditor-result').text(textLeftCount + '%');
     $('.top-texteditor-result').text(textTopCount + '%');
 
-    // // Сохраните текущие стили элемента
     // var currentStyles = $(this).attr('style') || '';
 
-    // Установите новые значения для font-size, left и top
-    var newStyles = 'font-size: 16px; left: ' + textLeftCount + '% !important; top: ' + textTopCount + '%;';
 
-    // Получите текущий background-color
+
     var currentBackgroundColor = $(this).css('background-color');
 
-    // Если background-color есть, добавьте его к новым стилям
     if (currentBackgroundColor) {
         newStyles += ' background-color: ' + currentBackgroundColor + ';';
     }
 
-    // // Объедините текущие и новые стили
     // var combinedStyles = currentStyles + newStyles;
 
-    // Установите комбинированные стили обратно элементу
     $(this).attr('style', newStyles);
 
     let fontColor = $(this).find('font').last().attr('color');
@@ -2120,6 +2183,8 @@ $(document).on('click', '.html-block-content', function () {
     $('#css-code-input').val(cssCode);
     $('.save-btn-html').removeClass('html-btn-hidden');
     $('.apply-btn-html').addClass('html-btn-hidden');
+
+    $('.advanced-html-block').removeClass('style-hidden');
 })
 
 
@@ -2322,8 +2387,8 @@ $(document).on('click', '.save-btn-html', function () {
     applyStyles();
     htmlCode = $('#html-code-input').val();
     cssCode = $('#css-code-input').val();
+    $('.html-block-content.active-element').text('');
     $('.html-block-content.active-element').html(htmlCode);
-
     $('.html-block-content.active-element').attr('data-style', cssCode);
 
 })

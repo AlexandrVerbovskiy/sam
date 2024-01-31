@@ -11,7 +11,16 @@ class TestController extends Controller
 {
     public function open()
     {
-        return view("index");
+        $builder = new BuilderController();
+        $request = new Request();
+        $request->merge(['id' => 412]);
+        $res = $builder->getApiBuilder($request);
+        $html = json_decode($res->getContent(), true);
+        $filePath = public_path('example.html');
+
+        File::put($filePath, $html['data']);
+
+        return redirect('/example.html');
     }
 
     public function index()

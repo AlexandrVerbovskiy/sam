@@ -112,15 +112,15 @@
                 </select>
             </div>
 
-            <div class="select-block" style="align-items: center">
-                <div class="select-title">Color</div>
-                <div class="global-color-wrapper" id="global-color">
-                    <div class="select-title">Global color</div>
-                    <div class="hole-color">
-                        <input id="shape-color" type="color" value="#4461F2" placeholder="Global color">
-                    </div>
-                </div>
-            </div>
+{{--            <div class="select-block" style="align-items: center">--}}
+{{--                <div class="select-title">Color</div>--}}
+{{--                <div class="global-color-wrapper" id="global-color">--}}
+{{--                    <div class="select-title">Global color</div>--}}
+{{--                    <div class="hole-color">--}}
+{{--                        <input id="shape-color" type="color" value="#4461F2" placeholder="Global color">--}}
+{{--                    </div>--}}
+{{--                </div>--}}
+{{--            </div>--}}
 
 {{--            <div class="select-block" style="align-items: center">--}}
 {{--                <div class="select-title">Overlay</div>--}}

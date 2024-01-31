@@ -533,6 +533,8 @@ function getTableData(table, count, id, perPage, colorTable) {
     let data = [];
     let keys = [];
 
+    console.log('########', table);
+
     table.find('thead th').each(function () {
         let key = $(this).text().trim();
 
@@ -557,30 +559,56 @@ function getTableData(table, count, id, perPage, colorTable) {
         data.push(entry);
     });
 
-    var jsonData = JSON.stringify(data);
 
-    if (builderJson.dataTables && builderJson.dataTables.length > 0 && builderJson.dataTables[0].table.length >= data.length) {
-        jsonData = JSON.stringify(builderJson.dataTables[0].table);
-        console.log('jsonDataLength', builderJson.dataTables[0].table.length);
-    } else {
-        jsonData = JSON.stringify(data);
-        console.log('jsonDataLength', data.length);
-    }
+    var jsonData = JSON.stringify(data);
+    // let t = builderJson.dataTables.find(item => item.id === id)
+    // if (builderJson.dataTables && builderJson.dataTables.length > 0
+    //     && t.table.length >= data.length) {
+    //     jsonData = JSON.stringify(t.table);
+    //     console.log('jsonDataLength', t.table.length);
+    // } else {
+    //     jsonData = JSON.stringify(data);
+    //     console.log('jsonDataLength', data.length);
+    // }
 
     let tableName = `table${count}`;
     if (!dataTables.some(table => table.hasOwnProperty(tableName))) {
         // table.attr('data-table', `${tableName}: ${jsonData.replace(/['\\"]/g, '')}`);
 
+        console.log('000000', builderJson.dataTables)
+
         var tables = {};
+        // let bool = false;
+        //
+        // if (
+        //     builderJson.length > 0 &&
+        //     typeof builderJson.dataTables !== "undefined" &&
+        //     builderJson.dataTables.length > 0
+        // ) {
+        //     const dataTable = builderJson.dataTables.find(item => item.id === id);
+        //
+        //     console.log(dataTable.table.length)
+        //
+        //     if (dataTable && dataTable.table.length > 100) {
+        //         dataTable.short = true;
+        //         bool = true;
+        //     } else {
+        //         if (dataTable) {
+        //             dataTable.short = false;
+        //         }
+        //     }
+        // }
+
+
         tables[tableName] = JSON.parse(jsonData);
         dataTables.push({
             'id': id,
             'table': JSON.parse(jsonData),
-            'short': builderJson.length > 0 && typeof builderJson.dataTables !== "undefined" && builderJson.dataTables.length > 0 ? builderJson.dataTables[0].short : false,
+            'short': builderJson.dataTables.find(item => item.id === id).short,
             'perPage': perPage,
             'colorTable': colorTable
         });
-        //  console.log('dataTables', dataTables);
+         console.log('dataTables', dataTables);
     }
     // saveJson.push(dataTables);
     // console.log('SAVEJSON-Table', saveJson);
@@ -598,11 +626,19 @@ async function addData(designHtml) {
             let backgroundColorEven = $(this).find('thead th:nth-child(even)').css('background-color');
             let colorOdd = $(this).find('thead th:nth-child(odd)').css('color');
             let backgroundColorOdd = $(this).find('thead th:nth-child(odd)').css('background-color');
+            let backColorRowEven = $(this).find('tbody tr:nth-child(even)').css('background-color');
+            let backColorRowOdd = $(this).find('tbody tr:nth-child(odd)').css('background-color');
+            let colorTextTableRow = $(this).find('tbody th').css('color');
+
+            console.log('eweewjwyheujwhjkqwhqweqweqweqweqwe', colorTextTableRow)
             let colorTable = {
                 'colorOdd': colorOdd,
                 'colorEven': colorEven,
                 'backgroundColorEven': backgroundColorEven,
                 'backgroundColorOdd': backgroundColorOdd,
+                'backColorRowEven' : backColorRowEven,
+                'backColorRowOdd': backColorRowOdd,
+                'colorTextTableRow': colorTextTableRow
             }
 
             getTableData($(this), index + 1, id, perPage, colorTable);

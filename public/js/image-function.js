@@ -43,13 +43,21 @@ function widthImgUp(classBlock, classElem) {
     let interval;
     unitWidthHeight = $('#tabs-content-image #margin-item').find(':selected').val();
 
-    $(document).on('mousedown', `${classBlock} .width-up`, function () {
+    $(document).on('mousedown', `${classBlock} .width-up`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseWidth, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .width-up`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
+
     $(document).on('mouseleave', `${classBlock} .width-up`, function () {
         clearInterval(interval);
     });
@@ -70,11 +78,18 @@ function widthImgDown(classBlock, classElem) {
 
     let interval;
     unitWidthHeight = $('#tabs-content-image #margin-item').find(':selected').val();
-    $(document).on('mousedown', `${classBlock} .width-down`, function () {
+    $(document).on('mousedown', `${classBlock} .width-down`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseWidthDown, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .width-down`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -100,11 +115,18 @@ function widthImgDown(classBlock, classElem) {
 function heightImgUp(classBlock, classElem) {
     let interval;
     unitWidthHeight = $('#tabs-content-image #margin-item').find(':selected').val();
-    $(document).on('mousedown', `${classBlock} .height-up`, function () {
+    $(document).on('mousedown', `${classBlock} .height-up`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseHeightUp, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .height-up`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -131,11 +153,18 @@ function heightImgUp(classBlock, classElem) {
 function heightImgDown(classBlock, classElem) {
     let interval;
     unitWidthHeight = $('#tabs-content-image #margin-item').find(':selected').val();
-    $(document).on('mousedown', `${classBlock} .height-down`, function () {
+    $(document).on('mousedown', `${classBlock} .height-down`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseHeightDown, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .height-down`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -218,11 +247,18 @@ $(`#tab2-image-style #margin-item`).on('change', function () {
 })
 function borderImgRadiusUp(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .border-img-radius-up`, function () {
+    $(document).on('mousedown', `${classBlock} .border-img-radius-up`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderUp, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .border-img-radius-up`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -243,11 +279,18 @@ function borderImgRadiusUp(classBlock, classElem) {
 
 function borderImgRadiusDown(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .border-img-radius-down`, function () {
+    $(document).on('mousedown', `${classBlock} .border-img-radius-down`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderDown, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .border-img-radius-down`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -274,11 +317,18 @@ function borderImgRadiusDown(classBlock, classElem) {
 
 function imgLeftUp(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .left-img-up`, function () {
+    $(document).on('mousedown', `${classBlock} .left-img-up`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderUp, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .left-img-up`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -308,11 +358,18 @@ function imgLeftUp(classBlock, classElem) {
 
 function imgLeftDown(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .left-img-down`, function () {
+    $(document).on('mousedown', `${classBlock} .left-img-down`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderDown, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .left-img-down`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -341,11 +398,18 @@ function imgLeftDown(classBlock, classElem) {
 
 function imgTopUp(classBlock, classElem) {
     let interval;
-    $(document).on('mousedown', `${classBlock} .top-img-up`, function () {
+    $(document).on('mousedown', `${classBlock} .top-img-up`, function (event) {
+        if (event.which === 3 || event.button === 2) {
+            return;
+        }
+
         interval = setInterval(increaseBorderUp, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .top-img-up`, function () {
+    $(document).on('mouseup', function (event) {
+        if (event.which === 3 || event.button === 2) {
+            clearInterval(interval);
+        }
         clearInterval(interval);
     });
 
@@ -378,7 +442,7 @@ function imgTopDown(classBlock, classElem) {
         interval = setInterval(increaseBorderDown, 100);
     });
 
-    $(document).on('mouseup', `${classBlock} .top-img-down`, function () {
+    $(document).on('mouseup', function () {
         clearInterval(interval);
     });
 

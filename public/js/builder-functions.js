@@ -356,23 +356,48 @@ function backgroundColor(classBlock, classElem) {
     })
 }
 
+// function backgroundImage(classBlock, classElem) {
+//     $(`${classBlock} .background-file-input`).change(function () {
+//         var reader = new FileReader();
+//         reader.onload = function (e) {
+//             backgroundImageUrl = `url('${e.target.result}')`;
+//             $(`${classElem}.active-element`).css('background-image', backgroundImageUrl);
+//             // $('.build-row1.active-element').css('background':'linear-gradient(
+//             //     rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('')');
+//         };
+//         reader.readAsDataURL(this.files[0]);
+//         $(`${classBlock} .back-size`).css("display", "flex");
+//
+//         if (classBlock == '#settings-column') {
+//             $(`${classBlock} .back-position`).css("display", "flex");
+//         }
+//     });
+// }
+
 function backgroundImage(classBlock, classElem) {
     $(`${classBlock} .background-file-input`).change(function () {
         var reader = new FileReader();
+        var backgroundImageUrl;
+
         reader.onload = function (e) {
             backgroundImageUrl = `url('${e.target.result}')`;
+            console.log(e.target.result)
             $(`${classElem}.active-element`).css('background-image', backgroundImageUrl);
-            // $('.build-row1.active-element').css('background':'linear-gradient(
-            //     rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('')');
         };
+
         reader.readAsDataURL(this.files[0]);
         $(`${classBlock} .back-size`).css("display", "flex");
 
         if (classBlock == '#settings-column') {
             $(`${classBlock} .back-position`).css("display", "flex");
         }
+
+        // Добавим следующую строку, чтобы сбросить значение input
+        $(this).val('');
     });
 }
+
+
 
 function backgroundImageSize(classBlock, classElem) {
     $(document).on('click', `${classBlock} .object-fit input`, function () {

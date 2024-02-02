@@ -143,13 +143,18 @@ class BuilderController extends Controller
                 $startJs = "
                     <script>
 document.addEventListener('DOMContentLoaded', function (){
- let loading = document.createElement('div');
- loading.classList.add('loading-text');
- loading.setAttribute('id', 'loader');
- let loaderTextBlock = document.createElement('div');
- loaderTextBlock.classList.add('loader-text-block');
- loading.appendChild(loaderTextBlock);
- loaderTextBlock.textContent = 'Loading data...';
+let loading = document.createElement('div');
+loading.classList.add('loading-text');
+loading.setAttribute('id', 'loader');
+
+let loaderTextBlock = document.createElement('div');
+loaderTextBlock.classList.add('loader-text-block');
+
+let wrapper = document.createElement('div');
+wrapper.classList.add('wrapper-loader');
+wrapper.append(loaderTextBlock);
+
+loading.appendChild(wrapper);
 
 document.querySelector('body').appendChild(loading);
 let script1 = document.createElement('script');

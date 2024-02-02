@@ -137,6 +137,7 @@ $(document).on('click', '#settings-table .row-table-up', function () {
 $(document).on('click', '#settings-table .row-table-down', function () {
     if (tableRowCount <= 2) {
         tableRowCount = 2;
+        $('.row-table-result').text(tableRowCount);
     } else {
         tableRowCount--;
         const tableActive = $(".build-table-wrapper.active-element");
@@ -144,10 +145,10 @@ $(document).on('click', '#settings-table .row-table-down', function () {
         const pagTableId = `p-${tableId}`;
         const tableRows = tableActive.find('tbody tr').toArray();
         let columnIndex = 0;
-        setupPagination(tableId, tableRows.length, pagTableId, columnIndex, tableRows);
         removeLastRowFromTable();
+        $('.row-table-result').text(tableRowCount);
+        setupPagination(tableId, tableRows.length, pagTableId, columnIndex, tableRows);
     }
-    $('.row-table-result').text(tableRowCount);
 
 });
 

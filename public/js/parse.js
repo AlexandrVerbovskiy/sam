@@ -507,14 +507,22 @@ async function index() {
                     filteredRows = fullTableJson.find(item => item.id === tableId).fullTable;
                 }
 
-                let loadingText = document.createElement('div');
-                loadingText.classList.add('loading-text');
+                let loading = document.createElement('div');
+                loading.classList.add('loading-text');
+                loading.setAttribute('id', 'loader');
+
                 let loaderTextBlock = document.createElement('div');
                 loaderTextBlock.classList.add('loader-text-block');
-                loadingText.appendChild(loaderTextBlock);
-                loaderTextBlock.textContent = 'Sorting...';
+
+                let wrapper = document.createElement('div');
+                wrapper.classList.add('wrapper-loader');
+                wrapper.append(loaderTextBlock);
+
+                loading.appendChild(wrapper);
                 let body = document.querySelector('body');
-                body.appendChild(loadingText);
+
+
+                body.appendChild(loading);
 
                 setTimeout(async function () {
 
@@ -543,7 +551,7 @@ async function index() {
                         return currentDirection === "asc" ? compareResult : -compareResult;
                     });
 
-                    loadingText.remove();
+                    loading.remove();
 
                     tbody.innerHTML = "";
 

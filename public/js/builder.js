@@ -140,9 +140,9 @@ $(document).ready(function () {
         renderingBuilder(builderJson)
     }
 
-    function createCardHTML(cardData) {
+    function createCardHTML(cardData, style) {
         return `
-        <div class="containers-card" id="${cardData.id}">
+        <div class="containers-card" id="${cardData.id}" style="${style ? style : ''}">
             <div class="card-content">
                 <div class="card-title">${cardData.header ? cardData.header.trim() : ""}</div>
                 <div class="card-text">${cardData.text ? cardData.text.trim() : ""}</div>
@@ -655,8 +655,10 @@ $(document).ready(function () {
 
                 parentContainer.forEach(container => {
                     let id = container.getAttribute('id');
+                    let style = container.querySelector('.containers-card').getAttribute('style')
+                    console.log(style);
                     if (id === parentID) {
-                        let cardHTML = createCardHTML(cardData);
+                        let cardHTML = createCardHTML(cardData, style);
                         parentContainers[parentID].push(cardHTML);
                         containerCardExists[parentID] = true;
                     }
@@ -911,7 +913,10 @@ $(document).on('drag', '.column-build', function (e) {
 });
 
 $(document).on('dragstart', '.column-build', function (e) {
-    e.dataTransfer.setDragImage(e.target, 0, 0);
+    var dt = e.originalEvent.dataTransfer;
+    if (dt) {
+        dt.setData('text', 'Data to drag');
+    }
 });
 
 $(document).on('dragend', '.column-build', function (e) {
@@ -984,19 +989,46 @@ $(document).on('click', '#settings-card .card-up', function () {
 
 });
 
+// $(document).on('click', '#settings-card .card-down', function () {
+//     let item = cards.pop();
+//     cards = cards.filter(card => card.id !== item.id);
+//     cardCount = $('.containers-card-wrapper.active-element .containers-card').length;
+//
+//     $('.containers-card-wrapper.active-element').find('.containers-card[data-attr="' + cardCount + '"]').remove();
+//     cardCount--;
+//     if (cardCount <= 1) {
+//         cardCount = 1;
+//     }
+//     $('.card-result').text(cardCount);
+//
+// });
+
 $(document).on('click', '#settings-card .card-down', function () {
     let item = cards.pop();
     cards = cards.filter(card => card.id !== item.id);
-    cardCount = $('.containers-card-wrapper.active-element .containers-card').length;
 
-    $('.containers-card-wrapper.active-element').find('.containers-card[data-attr="' + cardCount + '"]').remove();
-    cardCount--;
+    let activeElement = $('.containers-card-wrapper.active-element');
+
+    let cardToRemove = activeElement.find('.containers-card[data-attr="' + cardCount + '"]');
+
+
+    if (cardCount > 1) {
+        if (cardToRemove.attr('data-attr')) {
+            cardToRemove.remove();
+        } else {
+            activeElement.find('.containers-card:last').remove();
+        }
+    }
+
+    cardCount = activeElement.find('.containers-card').length;
+
     if (cardCount <= 1) {
         cardCount = 1;
     }
     $('.card-result').text(cardCount);
-
 });
+
+
 
 
 // Click on active Element of Column
@@ -1134,6 +1166,7 @@ $(document).on('dragstart', '.row-build', function (e) {
 $(document).on('dragend', '.row-build', function (e) {
     let row = $('.build-row1.block-drag').length;
 
+    $('.build-row1.block-drag').css('height', '300px');
 });
 
 $(document).on('dragover', '.block-drag', function (e) {
@@ -1937,6 +1970,7 @@ $(document).on('click', '.containers-card', function (e) {
 
     $('.card-result').text(`${$('.containers-card-wrapper.active-element .containers-card').length}`);
 
+
     let width = $(this).css('width');
     let height = $(this).css('height');
     let gap = $('.containers-card-wrapper.active-element').css('column-gap');
@@ -1963,21 +1997,45 @@ $(document).on('click', '.containers-card', function (e) {
     $('.save-card-info').text('Save');
 })
 
-$(document).on('click', '.containers-card', function (e) {
-    e.preventDefault();
-    let infoId = $(this).attr('id');
-    $('.info-id-text').text(`ID: ${infoId}`);
-    let parentId = $('.containers-card-wrapper.active-element').attr('id');
-    $('.info-id-parent-block').text(`ParentID: ${parentId}`);
-    let colors = $('.containers-card.active-element .card-btn').css('background-image');
+// $(document).on('click', '.containers-card', function (e) {
+//     e.preventDefault();
+//     let infoId = $(this).attr('id');
+//     console.log($(this))
+//     $('.info-id-text').text(`ID: ${infoId}`);
+//     let parentId = $('.containers-card-wrapper.active-element').attr('id');
+//     $('.info-id-parent-block').text(`ParentID: ${parentId}`);
+//     let colors = $('.containers-card.active-element .card-btn').css('background-image');
+//
+//     let colorValues = colors.match(/rgba?\([^)]+\)/g);
+//
+//     if (colorValues && colorValues.length >= 2) {
+//         $('#shape-color-overlay1').val(rgbToHexColorCard(colorValues[0]));
+//         $('#shape-color-overlay2').val(rgbToHexColorCard(colorValues[1]));
+//     }
+// })
 
+$(document).on('click', '.containers-card .card-btn', function (e) {
+    e.preventDefault();
+
+    let infoId = $(this).closest('.containers-card').attr('id');
+    console.log($(this));
+
+    let parentId = $('.containers-card-wrapper.active-element').attr('id');
+
+    $('.info-id-text').text(`ID: ${infoId}`);
+    $('.info-id-parent-block').text(`ParentID: ${parentId}`);
+
+    let colors = $(this).css('background-image');
     let colorValues = colors.match(/rgba?\([^)]+\)/g);
 
     if (colorValues && colorValues.length >= 2) {
         $('#shape-color-overlay1').val(rgbToHexColorCard(colorValues[0]));
         $('#shape-color-overlay2').val(rgbToHexColorCard(colorValues[1]));
     }
-})
+
+    window.open($(this).attr('href'), '_blank');
+});
+
 
 function rgbToHexColorCard(rgb) {
     let values = rgb.match(/\d+/g);
@@ -2000,6 +2058,7 @@ $(document).on('click', '.containers-card-wrapper', function (e) {
 
     $(this).parent().addClass('active-element');
     $('.card-result').text(`${$(this).find('.containers-card').length}`);
+    cardCount = $(this).find('.containers-card').length;
 
     let width = $(this).find('.containers-card').css('width');
     let height = $(this).find('.containers-card').css('height');
@@ -2082,8 +2141,15 @@ $(document).on('click', '.containers-text', function () {
     textLeftCount = Math.floor(parseInt($(this).css('left')) / parseInt($(this).parent().css('width')) * 100);
     textTopCount = Math.floor(parseInt($(this).css('top')) / parseInt($(this).parent().css('height')) * 100) + 1;
 
-    console.log(parseInt($(this).css('margin-left')), parseInt($(this).css('margin-right')))
-    var newStyles = 'font-size: 16px; left: ' + textLeftCount + '% !important; top: ' + textTopCount + '%;';
+    console.log('text-width', $(this).css('width'))
+    let width = $(this).css('width');
+    let border = $(this).css('border');
+    let borderRadius = $(this).css('border-radius')
+    $('.border-result').text(`${border.split(' ')[0]}`)
+    console.log('border', border.split(' ')[0])
+    $('.width-text').val(width);
+    $('.border-radius-text-result').text(parseInt(borderRadius))
+    var newStyles = 'border-radius:' + borderRadius + '; border:' + border + '; width:' + width + '; font-size: 16px; left: ' + textLeftCount + '% !important; top: ' + textTopCount + '%;';
     if ((parseInt($(this).css('margin-left')) >= 20) && (parseInt($(this).css('margin-right')) >= 20)) {
         newStyles += ' margin-left: auto; margin-right: auto;';
         // $('.containers-text.active-element').css('margin-left', 'auto');
@@ -2437,34 +2503,98 @@ $(document).on('change', '#html-code-input', function () {
 });
 
 //
+// $('.img-file-input').change(function (e) {
+//     const reader = new FileReader();
+//     const inputTarget = e.target;
+//     const file = inputTarget.files[0];
+//     const imgElement = $('.imageWrapper.active-element .image');
+//     const imgId = imgElement.attr('id');
+//
+//     reader.addEventListener("load", function (e) {
+//         const readerTarget = e.target;
+//         imgElement.attr('src', readerTarget.result);
+//         if (imgObj.length) {
+//             for (let i = 0; i < imgObj.length; i++) {
+//                 if (imgObj[i].id === imgId) {
+//                     imgObj[i].src = readerTarget.result;
+//                     break;
+//                 }
+//             }
+//         }
+//         // else {
+//         //     imgObj.push({
+//         //         'id': imgId,
+//         //         'src': readerTarget.result
+//         //     })
+//         // }
+//     });
+//
+//     reader.readAsDataURL(file);
+// });
+
+
+
 $('.img-file-input').change(function (e) {
     const reader = new FileReader();
     const inputTarget = e.target;
     const file = inputTarget.files[0];
     const imgElement = $('.imageWrapper.active-element .image');
+    const blockImg = imgElement.parent();
+    let error = ``;
     const imgId = imgElement.attr('id');
 
-    reader.addEventListener("load", function (e) {
-        const readerTarget = e.target;
-        imgElement.attr('src', readerTarget.result);
-        if (imgObj.length) {
-            for (let i = 0; i < imgObj.length; i++) {
-                if (imgObj[i].id === imgId) {
-                    imgObj[i].src = readerTarget.result;
-                    break;
+    const allowedFormats = ['jpeg', 'jpg', 'png', 'gif', 'bmp', 'webp', 'svg'];
+    const maxFileSize = 10 * 1024 * 1024;
+
+    const formatValid = validateFormat(file, allowedFormats);
+    const sizeValid = validateSize(file, maxFileSize);
+
+
+
+    if (!formatValid && !sizeValid) {
+        error = 'Invalid format and size (max 10MB).';
+    } else if (!formatValid) {
+        error = 'Invalid format.';
+    } else if (!sizeValid) {
+        error = 'Exceeds max size (10MB).';
+    }
+
+    if (error) {
+        imgElement.attr('src', "/img/add-img.jpg");
+        const errorSpan = $('<span>').text(error).addClass('img-error-message');
+        blockImg.append(errorSpan);
+    } else {
+        blockImg.find('.img-error-message').remove();
+
+        reader.addEventListener("load", function (e) {
+            const readerTarget = e.target;
+            imgElement.attr('src', readerTarget.result);
+            if (imgObj.length) {
+                for (let i = 0; i < imgObj.length; i++) {
+                    if (imgObj[i].id === imgId) {
+                        imgObj[i].src = readerTarget.result;
+                        break;
+                    }
                 }
             }
-        }
-        // else {
-        //     imgObj.push({
-        //         'id': imgId,
-        //         'src': readerTarget.result
-        //     })
-        // }
-    });
+        });
 
-    reader.readAsDataURL(file);
+    }
+
+        reader.readAsDataURL(file);
 });
+
+function validateFormat(file, allowedFormats) {
+    const fileNameParts = file.name.split('.');
+    const fileFormat = fileNameParts[fileNameParts.length - 1].toLowerCase();
+    return allowedFormats.includes(fileFormat);
+}
+
+function validateSize(file, maxFileSize) {
+    return file.size <= maxFileSize;
+}
+
+
 
 
 //DELETE ELEMENTS

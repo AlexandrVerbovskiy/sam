@@ -36,6 +36,8 @@ $(document).on('click', '#save-card-info', function() {
 })
 
 $(document).on('click', '.containers-card.active-element .card-btn', function(e) {
+
+    console.log($(this).attr('href'))
     if($(this).attr('href') == "") {
         e.preventDefault();
         e.stopPropagation();
@@ -50,16 +52,35 @@ $(document).on('change', '#settings-card #card-flex-direction', function () {
     $('.containers-card-wrapper.active-element').css('flex-direction', `${flexDirectionCard}`);
 });
 
+// $(document).on('change', '#settings-card .width-card', function() {
+//     let width = $(this).val();
+//     $('.containers-card-wrapper.active-element .containers-card').each(function() {
+//         $(this).css('width', width);
+//     });
+// })
+//
+// $(document).on('change', '#settings-card .height-card', function() {
+//     let height = $(this).val();
+//     $('.containers-card-wrapper.active-element .containers-card').each(function() {
+//         $(this).css('height', height);
+//     });
+// })
+
 $(document).on('change', '#settings-card .width-card', function() {
     let width = $(this).val();
-    $('.containers-card').css('width', width);
-
-})
+    $('.containers-card-wrapper.active-element .containers-card').each(function() {
+        let currentStyle = $(this).attr('style') || ''; // Получаем текущие стили или пустую строку, если их нет
+        $(this).attr('style', `${currentStyle} width: ${width};`);
+    });
+});
 
 $(document).on('change', '#settings-card .height-card', function() {
     let height = $(this).val();
-    $('.containers-card').css('height', height);
-})
+    $('.containers-card-wrapper.active-element .containers-card').each(function() {
+        let currentStyle = $(this).attr('style') || '';
+        $(this).attr('style', `${currentStyle} height: ${height};`);
+    });
+});
 
 $(document).on('change', '#settings-card .gap-card', function() {
     let gap = $(this).val();

@@ -180,6 +180,7 @@ $(document).ready(function () {
 
                 const ctx = canvas.getContext("2d");
                 if (chartData.labels) {
+                    console.log('DATASENT-Chart', chartData.datasets)
                     const config = {
                         type: chartData.type,
                         data: {
@@ -1052,7 +1053,6 @@ $(document).on('click', '.column-elem', function (e) {
     var heightValue = "";
 
     if (styleAttribute) {
-        // Парсим значение height из строки атрибута style
         var styleProperties = styleAttribute.split(";");
         for (var i = 0; i < styleProperties.length; i++) {
             var property = styleProperties[i].trim();
@@ -1187,6 +1187,12 @@ $(document).on('click', '.delete-row', function () {
         $('#settings-row').hide();
         $('#elements-block .btn-build').addClass('disabled-btn-build');
     }
+    $('#settings-image').hide();
+    $('#settings-text').hide();
+    $('#settings-chart').hide();
+    $('#settings-table').hide();
+    $('#settings-html').hide();
+    $('#settings-button').hide();
 });
 
 // delete Column
@@ -1203,6 +1209,12 @@ $(document).on('click', '.delete-column', function () {
         $('#settings-column').hide();
         $('#elements-block .btn-build').addClass('disabled-btn-build');
     }
+    $('#settings-image').hide();
+    $('#settings-text').hide();
+    $('#settings-chart').hide();
+    $('#settings-table').hide();
+    $('#settings-html').hide();
+    $('#settings-button').hide();
 });
 
 $(document).on('click', '.delete-card', function () {
@@ -2535,21 +2547,20 @@ $(document).on('change', '#html-code-input', function () {
 
 
 $('.img-file-input').change(function (e) {
-    const reader = new FileReader();
-    const inputTarget = e.target;
-    const file = inputTarget.files[0];
-    const imgElement = $('.imageWrapper.active-element .image');
-    const blockImg = imgElement.parent();
+    let reader = new FileReader();
+    let inputTarget = e.target;
+    let file = inputTarget.files[0];
+    console.log(file)
+    let imgElement = $('.imageWrapper.active-element .image');
+    let blockImg = imgElement.parent();
     let error = ``;
-    const imgId = imgElement.attr('id');
+    let imgId = imgElement.attr('id');
 
-    const allowedFormats = ['jpeg', 'jpg', 'png', 'gif', 'bmp', 'webp', 'svg'];
-    const maxFileSize = 10 * 1024 * 1024;
+    let allowedFormats = ['jpeg', 'jpg', 'png', 'gif', 'bmp', 'webp', 'svg'];
+    let maxFileSize = 10 * 1024 * 1024;
 
-    const formatValid = validateFormat(file, allowedFormats);
-    const sizeValid = validateSize(file, maxFileSize);
-
-
+    let formatValid = validateFormat(file, allowedFormats);
+    let sizeValid = validateSize(file, maxFileSize);
 
     if (!formatValid && !sizeValid) {
         error = 'Invalid format and size (max 10MB).';
@@ -2567,7 +2578,7 @@ $('.img-file-input').change(function (e) {
         blockImg.find('.img-error-message').remove();
 
         reader.addEventListener("load", function (e) {
-            const readerTarget = e.target;
+            let readerTarget = e.target;
             imgElement.attr('src', readerTarget.result);
             if (imgObj.length) {
                 for (let i = 0; i < imgObj.length; i++) {
@@ -2582,6 +2593,7 @@ $('.img-file-input').change(function (e) {
     }
 
         reader.readAsDataURL(file);
+    file = null;
 });
 
 function validateFormat(file, allowedFormats) {

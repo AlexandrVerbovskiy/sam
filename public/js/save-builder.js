@@ -599,12 +599,12 @@ function getTableData(table, count, id, perPage, colorTable) {
         //     }
         // }
 
-
+        let short = builderJson.dataTables ? builderJson.dataTables.find(item => item.id === id).short : false;
         tables[tableName] = JSON.parse(jsonData);
         dataTables.push({
             'id': id,
             'table': JSON.parse(jsonData),
-            'short': builderJson.dataTables.find(item => item.id === id).short,
+            'short': short,
             'perPage': perPage,
             'colorTable': colorTable
         });

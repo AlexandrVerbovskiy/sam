@@ -51,20 +51,39 @@ function makeFontAdaptive() {
     //document.querySelector('span').style.lineHeight = vwValue / 1.2 + 'vw';
 }
 
+// function changeListMarkerColor(color) {
+//     var selection = window.getSelection();
+//     var range = selection.getRangeAt(0);
+//     var listElement = range.commonAncestorContainer;
+//
+//     while (listElement && !listElement.matches('ul, ol')) {
+//         listElement = listElement.parentNode;
+//     }
+//
+//     if (listElement) {
+//         var markerStyle = 'color: ' + color + ';';
+//         listElement.setAttribute('style', markerStyle);
+//     }
+// }
+
+
 function changeListMarkerColor(color) {
     var selection = window.getSelection();
-    var range = selection.getRangeAt(0);
-    var listElement = range.commonAncestorContainer;
+    if (selection && selection.rangeCount > 0) {
+        var range = selection.getRangeAt(0);
+        var listElement = range.commonAncestorContainer;
 
-    while (listElement && !listElement.matches('ul, ol')) {
-        listElement = listElement.parentNode;
-    }
+        while (listElement && (listElement.nodeName !== 'UL' && listElement.nodeName !== 'OL')) {
+            listElement = listElement.parentNode;
+        }
 
-    if (listElement) {
-        var markerStyle = 'color: ' + color + ';';
-        listElement.setAttribute('style', markerStyle);
+        if (listElement && (listElement.nodeName === 'UL' || listElement.nodeName === 'OL')) {
+            var markerStyle = 'color: ' + color + ';';
+            listElement.setAttribute('style', markerStyle);
+        }
     }
 }
+
 
 $(document).ready(function () {
     $('#bold').on('click', function () {
@@ -205,6 +224,27 @@ $(document).ready(function () {
         span.style.lineHeight = vwValue / 1.2 + 'vw';
     }
 
+    $('#color').spectrum({
+        color: '#000',
+        showPalette: true,
+        showInput: true,
+        showInitial: true,
+        preferredFormat: "hex",
+        showButtons: false,
+        change: function(color) {
+
+            color = color.toHexString();
+            console.log('Color:', color);
+
+            document.execCommand('styleWithCSS', false, true);
+            document.execCommand('foreColor', false, color);
+            document.execCommand('styleWithCSS', false, false);
+            changeListMarkerColor(color);
+        }
+    });
+
+
+
     // $('#color').spectrum({
     //     color: '#000',
     //     showPalette: true,
@@ -214,27 +254,12 @@ $(document).ready(function () {
     //     showButtons: false,
     //     change: function (color) {
     //         color = color.toHexString();
+    //         document.execCommand('styleWithCSS', false, true);
     //         document.execCommand('foreColor', false, color);
+    //         document.execCommand('styleWithCSS', false, false);
     //         changeListMarkerColor(color);
     //     }
     // });
-
-    $('#color').spectrum({
-        color: '#000',
-        showPalette: true,
-        showInput: true,
-        showInitial: true,
-        preferredFormat: "hex",
-        showButtons: false,
-        change: function (color) {
-            color = color.toHexString();
-            // Устанавливаем цвет текста явным образом, вместо использования document.execCommand
-            document.execCommand('styleWithCSS', false, true);
-            document.execCommand('foreColor', false, color);
-            document.execCommand('styleWithCSS', false, false);
-            changeListMarkerColor(color);
-        }
-    });
 
 });
 

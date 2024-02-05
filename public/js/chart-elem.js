@@ -485,6 +485,7 @@ $(document).on('change', '#pie-chart', function() {
 
 
 $(document).on('click', '#save-extra-y-label', function() {
+    console.log('SAVE')
     let dataExtrayAttribute = $('.chart-container canvas.active-element').attr('data-extray');
     let extraDataYLabel = dataExtrayAttribute ? JSON.parse(dataExtrayAttribute) : [];
     let extraTitle = $(this).parent().find('.label-y-title').val().trim() || "";
@@ -495,16 +496,16 @@ $(document).on('click', '#save-extra-y-label', function() {
 
     let indexXAxis = $(this).closest('.dataset-coordinate-item').index();
 
-  //  console.log(extraDataYLabel, yAxis, indexXAxis);
+  console.log(extraDataYLabel, yAxis, indexXAxis);
     let xAxis = $('.x-axis').val().split(',')[indexXAxis];
 
-  //  console.log('labels y', extraText, extraTitle, xAxis)
+ console.log('labels y', extraText, extraTitle, xAxis)
 
     if(yAxis.length > 0) {
         const index = extraDataYLabel.findIndex(obj => obj.datasetName == datasetName
             && obj.y == yAxis
             && obj.x == xAxis);
-       // console.log(index)
+       console.log(index)
         if (index === -1) {
             let obj = {
                 datasetName: datasetName,
@@ -519,13 +520,19 @@ $(document).on('click', '#save-extra-y-label', function() {
                 ...myData,
                     extraY: extraDataYLabel,
             };
-          //  console.log('SAVE EXTRA Y', myData);
+          console.log('SAVE EXTRA Y', myData);
             $('.chart-container canvas.active-element').attr('data-extray', JSON.stringify(extraDataYLabel));
         }
         else {
             extraDataYLabel[index].title = extraTitle;
             extraDataYLabel[index].text = extraText;
             extraDataYLabel[index].link = extraLink;
+            console.log(extraDataYLabel)
+            myData = {
+                ...myData,
+                extraY: extraDataYLabel,
+            };
+            console.log('SAVE EXTRA Y-repeat', myData);
             $('.chart-container canvas.active-element').attr('data-extray', JSON.stringify(extraDataYLabel));
         }
     }
@@ -687,7 +694,8 @@ $(document).ready(function () {
             const borderColor = $(this).find('#shape-color-chart-border').val();
             const backColor = $(this).find('#shape-color-chart-back').val();
 
-        console.log(borderColor)
+            console.log(yInputValues)
+
             yInputValues.each(function () {
                 datasetData.push(parseFloat($(this).val()));
             });

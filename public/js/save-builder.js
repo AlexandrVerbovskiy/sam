@@ -599,7 +599,11 @@ function getTableData(table, count, id, perPage, colorTable) {
         //     }
         // }
 
-        let short = builderJson.dataTables ? builderJson.dataTables.find(item => item.id === id).short : false;
+        let short = builderJson.dataTables.find(item => item.id === id)
+
+        console.log(short)
+
+         short = builderJson.dataTables && typeof short !== "undefined" ?  short.short : false
         tables[tableName] = JSON.parse(jsonData);
         dataTables.push({
             'id': id,

@@ -39,7 +39,6 @@ function initializeSearchState(tableId, columnCount) {
 }
 
 async function index() {
-    console.log(123);
     try {
         let data = dataByJson;
         if (!data) {
@@ -288,7 +287,7 @@ async function index() {
                         'fullTable': data.dataTables[index].table
                     });
 
-                    let tableRows = data.dataTables[index].table.splice(0, data.dataTables[index].perPage);
+                    let tableRows = data.dataTables[index].table.length > data.dataTables[index].perPage ? data.dataTables[index].table.splice(0, data.dataTables[index].perPage) : data.dataTables[index].table;
                     let tableId = data.dataTables[index].id;
                     let perPage = data.dataTables[index].perPage;
 

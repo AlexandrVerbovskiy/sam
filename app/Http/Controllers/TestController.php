@@ -13,7 +13,7 @@ class TestController extends Controller
     {
         $builder = new BuilderController();
         $request = new Request();
-        $request->merge(['id' => 412]);
+        $request->merge(['id' => 454]);
         $res = $builder->getApiBuilder($request);
         $html = json_decode($res->getContent(), true);
         $filePath = public_path('example.html');

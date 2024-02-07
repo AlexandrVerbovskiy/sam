@@ -599,7 +599,7 @@ function getTableData(table, count, id, perPage, colorTable) {
         //     }
         // }
 
-        let short = builderJson.dataTables.find(item => item.id === id)
+        let short = builderJson.dataTables ? builderJson.dataTables.find(item => item.id === id) : null;
 
         console.log(short)
 

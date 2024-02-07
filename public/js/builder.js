@@ -1138,19 +1138,28 @@ $(document).on('drag', '.row-build', function (e) {
     let dropTarget = e.target;
     dragclass = dropTarget.className;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
-    if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')
-        || targetElement.classList.contains('column-elem')
-        || targetElement.classList.contains('build-main-field') || targetElement.classList.contains('build-main-field')
-        || targetElement.classList.contains('drop-wrapper') || targetElement.classList.contains('temp-title')) {
-        dragRow = true;
+    if (!navigator.userAgent.includes("Firefox")) {
+        if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')
+            || targetElement.classList.contains('column-elem')
+            || targetElement.classList.contains('build-main-field') || targetElement.classList.contains('build-main-field')
+            || targetElement.classList.contains('drop-wrapper') || targetElement.classList.contains('temp-title')) {
+            dragRow = true;
+        } else {
+            dragRow = false;
+        }
     } else {
-        dragRow = false;
+        dragRow = true;
     }
 
 });
 
 $(document).on('dragstart', '.row-build', function (e) {
     // e.dataTransfer.setDragImage(e.target, 0, 0);
+    var dt = e.originalEvent.dataTransfer;
+    if (dt) {
+        dt.setData('text', 'Data to drag');
+    }
+    console.log('TTTTT')
     let dropTarget = e.target;
     dragclass = dropTarget.className;
     dragChart = false;
@@ -1164,9 +1173,7 @@ $(document).on('dragstart', '.row-build', function (e) {
 });
 
 $(document).on('dragend', '.row-build', function (e) {
-    let row = $('.build-row1.block-drag').length;
-
-    $('.build-row1.block-drag').css('height', '300px');
+    $('.block-drag.active-element').css('height', '300px');
 });
 
 $(document).on('dragover', '.block-drag', function (e) {
@@ -1285,11 +1292,15 @@ $(document).on('drag', '.card-build', function (e) {
     dragRow = false;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     // Check if the target element is '.block-drag'
-    if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
-        dragCard = true;
-        // $('#settings-button').show();
+    if (!navigator.userAgent.includes("Firefox")) {
+        if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+            dragCard = true;
+            // $('#settings-button').show();
+        } else {
+            dragCard = false;
+        }
     } else {
-        dragCard = false;
+        dragCard = true;
     }
 });
 
@@ -1312,13 +1323,18 @@ $(document).on('dragend', '.card-build', function (e) {
         }
         parentElement = parentElement.parentElement;
     }
-
-    if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+    if (!navigator.userAgent.includes("Firefox")) {
+        if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+            dragCard = true;
+            $('#settings-card').show();
+            getHeightElements();
+        } else {
+            dragCard = false;
+        }
+    } else {
         dragCard = true;
         $('#settings-card').show();
         getHeightElements();
-    } else {
-        dragCard = false;
     }
 
 })
@@ -1344,11 +1360,15 @@ $(document).on('drag', '.chart-build', function (e) {
     dragRow = false;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     // Check if the target element is '.block-drag'
+    if (!navigator.userAgent.includes("Firefox")) {
     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
         dragChart = true;
         // $('#settings-chart').show();
     } else {
         dragChart = false;
+    }
+        } else {
+        dragChart = true;
     }
 });
 
@@ -1386,12 +1406,18 @@ $(document).on('dragend', '.chart-build', function (e) {
         $('#settings-chart').show();
     }
     // Check if the target element is '.block-drag'
-    if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+    if (!navigator.userAgent.includes("Firefox")) {
+        if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+            dragChart = true;
+            $('#settings-chart').show();
+            getHeightElements()
+        } else {
+            dragChart = false;
+        }
+    } else {
         dragChart = true;
         $('#settings-chart').show();
-        getHeightElements()
-    } else {
-        dragChart = false;
+        getHeightElements();
     }
 })
 
@@ -1426,11 +1452,15 @@ $(document).on('drag', '.html-build', function (e) {
     // dragHTML = true;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     // Check if the target element is '.block-drag'
-    if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
-        dragHTML = true;
-        // $('#settings-text').show();
+    if (!navigator.userAgent.includes("Firefox")) {
+        if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+            dragHTML = true;
+            // $('#settings-text').show();
+        } else {
+            dragHTML = false;
+        }
     } else {
-        dragHTML = false;
+        dragHTML = true;
     }
 });
 
@@ -1609,12 +1639,16 @@ $(document).on('drag', '.text-build', function (e) {
         }
         parentElement = parentElement.parentElement;
     }
-
-    if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+    if (!navigator.userAgent.includes("Firefox")) {
+        if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+            dragText = true;
+            $('#settings-text').show();
+        } else {
+            dragText = false;
+        }
+    } else {
         dragText = true;
         $('#settings-text').show();
-    } else {
-        dragText = false;
     }
 });
 
@@ -1639,12 +1673,16 @@ $(document).on('dragend', '.text-build', function (e) {
     }
 
     // Check if the target element is '.block-drag'
-    if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
-        dragText = true;
-        $('#settings-text').show();
-       // getHeightElements()
+    if (!navigator.userAgent.includes("Firefox")) {
+        if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+            dragText = true;
+            $('#settings-text').show();
+            // getHeightElements()
+        } else {
+            dragText = false;
+        }
     } else {
-        dragText = false;
+        dragText = true;
     }
 
 })
@@ -1679,11 +1717,16 @@ $(document).on('drag', '.button-build', function (e) {
     dragHTML = false;
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     // Check if the target element is '.block-drag'
-    if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
-        dragButton = true;
-        // $('#settings-button').show();
+    if (!navigator.userAgent.includes("Firefox")) {
+        if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+            dragButton = true;
+            // $('#settings-button').show();
+        } else {
+            dragButton = false;
+        }
     } else {
-        dragButton = false;
+        dragButton = true;
+        $('#settings-button').show();
     }
 });
 
@@ -1708,12 +1751,18 @@ $(document).on('dragend', '.button-build', function (e) {
     }
 
     // Check if the target element is '.block-drag'
-    if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+    if (!navigator.userAgent.includes("Firefox")) {
+        if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+            dragButton = true;
+            $('#settings-button').show();
+            getHeightElements()
+        } else {
+            dragButton = false;
+        }
+    } else {
         dragButton = true;
         $('#settings-button').show();
         getHeightElements()
-    } else {
-        dragButton = false;
     }
 
 })
@@ -1763,12 +1812,17 @@ $(document).on('drag', '.table-build', function (e) {
     }
 
     // Check if the target element is '.block-drag'
-    if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+    if (!navigator.userAgent.includes("Firefox")) {
+        if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+            dragTable = true;
+            $('#settings-table').show();
+
+        } else {
+            dragTable = false;
+        }
+    } else {
         dragTable = true;
         $('#settings-table').show();
-
-    } else {
-        dragTable = false;
     }
 });
 
@@ -1985,14 +2039,17 @@ $(document).on('click', '.containers-card', function (e) {
 
     let width = $(this).css('width');
     let height = $(this).css('height');
-    let gap = $('.containers-card-wrapper.active-element').css('column-gap');
+    let gap = $('.containers-card-wrapper.active-element').css('gap');
+
+    console.log('GAP', gap)
+
     let flexDirection = $('.containers-card-wrapper.active-element').css('flex-direction');
 
     $(`#settings-card #card-flex-direction option[value=${flexDirection}]`).prop('selected', true);
 
     $('#settings-card .width-card').val(width);
     $('#settings-card .height-card').val(height)
-    $('#settings-card .gpa-card').val(gap);
+    $('#settings-card .gap-card').val(gap);
 
     $('#settings-image').hide();
     $('#settings-table').hide();
@@ -2309,8 +2366,15 @@ $(document).on('click', '.isResizable', function () {
     $('#settings-card').hide();
 });
 
-$(document).on('click', '.imageWrapper', function () {
+// $(document).on('click', '.img-error-message', function (e) {
+//     var $wrapper = $(this).parent();
+//     $(this).parent().addClass('active-element');
+//     console.log('TTT', $wrapper);
+// });
+
+$(document).on('click', '.imageWrapper, .img-error-message', function (e) {
     removeActiveClassElement($(this))
+    e.stopPropagation();
 
     let infoId = $(this).find('img').attr('id');
     $('.info-id-text').text(`ID: ${infoId}`);
@@ -2328,11 +2392,18 @@ $(document).on('click', '.imageWrapper', function () {
 
     $(`#settings-image .width-img-result`).text(`${widthImgSize}${unitWidthHeight}`);
     $(`#settings-image .height-img-result`).text(`${heightImgSize}${unitWidthHeight}`);
+    //
+    // var $wrapper = $(e.target).closest('.imageWrapper');
+    // $('.imageWrapper').removeClass('active-element');
+    // $wrapper.addClass('active-element');
 
-    $('.imageWrapper').each(function () {
-        $(this).removeClass('active-element');
-    })
-    $(this).addClass('active-element');
+
+    var $wrapper = $(e.target).closest('.imageWrapper') || $(e.target).hasClass('imageWrapper');
+  //  $('.imageWrapper').removeClass('active-element');
+    $wrapper.addClass('active-element');
+
+    console.log($wrapper)
+
     // makeImageDraggable();
     $('#settings-image').show();
     $('#settings-html').hide();
@@ -2550,10 +2621,13 @@ $('.img-file-input').change(function (e) {
     let reader = new FileReader();
     let inputTarget = e.target;
     let file = inputTarget.files[0];
+    inputTarget.value = '';
+
+    $(this).click();
     console.log(file)
     let imgElement = $('.imageWrapper.active-element .image');
     let blockImg = imgElement.parent();
-    let error = ``;
+    let error = null;
     let imgId = imgElement.attr('id');
 
     let allowedFormats = ['jpeg', 'jpg', 'png', 'gif', 'bmp', 'webp', 'svg'];
@@ -2594,6 +2668,7 @@ $('.img-file-input').change(function (e) {
 
         reader.readAsDataURL(file);
     file = null;
+
 });
 
 function validateFormat(file, allowedFormats) {

@@ -224,6 +224,25 @@ $(document).ready(function () {
         span.style.lineHeight = vwValue / 1.2 + 'vw';
     }
 
+    // $('#color').spectrum({
+    //     color: '#000',
+    //     showPalette: true,
+    //     showInput: true,
+    //     showInitial: true,
+    //     preferredFormat: "hex",
+    //     showButtons: false,
+    //     change: function(color) {
+    //
+    //         color = color.toHexString();
+    //         console.log('Color:', color);
+    //
+    //         document.execCommand('styleWithCSS', false, true);
+    //         document.execCommand('foreColor', false, color);
+    //         document.execCommand('styleWithCSS', false, false);
+    //         changeListMarkerColor(color);
+    //     }
+    // });
+
     $('#color').spectrum({
         color: '#000',
         showPalette: true,
@@ -232,34 +251,17 @@ $(document).ready(function () {
         preferredFormat: "hex",
         showButtons: false,
         change: function(color) {
-
             color = color.toHexString();
-            console.log('Color:', color);
-
             document.execCommand('styleWithCSS', false, true);
             document.execCommand('foreColor', false, color);
-            document.execCommand('styleWithCSS', false, false);
-            changeListMarkerColor(color);
         }
     });
 
 
 
-    // $('#color').spectrum({
-    //     color: '#000',
-    //     showPalette: true,
-    //     showInput: true,
-    //     showInitial: true,
-    //     preferredFormat: "hex",
-    //     showButtons: false,
-    //     change: function (color) {
-    //         color = color.toHexString();
-    //         document.execCommand('styleWithCSS', false, true);
-    //         document.execCommand('foreColor', false, color);
-    //         document.execCommand('styleWithCSS', false, false);
-    //         changeListMarkerColor(color);
-    //     }
-    // });
+
+
+
 
 });
 

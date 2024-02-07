@@ -102,7 +102,7 @@ function dropRow() {
         });
 
         $('.temp-title').empty().remove();
-        $('.build-main-field').css('padding', '40px 20px 0 20px');
+        $('.build-main-field').css('padding', '40px 20px 40px 20px');
         $('.drop-wrapper').css('margin-top', '0');
         $('.drop-wrapper').addClass('drop-container');
 

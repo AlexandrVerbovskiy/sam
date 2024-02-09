@@ -18,11 +18,18 @@
 
 @endsection
 @section('content')
+
     {{--    <div style="color:#fff">--}}
     {{--        {{$builders}}--}}
     {{--    </div>--}}
-    <div class="container-nav">
-        <table style="color: lightgrey; margin-top: 56px;" class="table text-center table-dashboard">
+    <div class="container-nav" style="flex-direction: column">
+        <div class="row" style="z-index: 1">
+            <div class="mb-1 col-4">
+                <label for="searchBuilder" class="form-label mb-1">Search by id</label>
+                <input type="text" class="form-control" id="searchBuilder" name="searchBuilder" value="" placeholder="Search by id...">
+            </div>
+        </div>
+        <table style="color: lightgrey; margin-top: 20px;" class="table text-center table-dashboard">
             <thead>
             <tr>
                 <th>
@@ -82,7 +89,6 @@
                         </div>
                     </div>
                 </div>
-
                 <tr>
                     <td data-label="Board ID" class="align-middle">
                         {{$builder->id}}
@@ -114,7 +120,7 @@
                     </td>
                     <td data-label="Download" class="align-middle">
                         <a
-                                href="/storage/{{$builder->zip}}"
+                                href="/builder/export?id={{$builder->id}}"
                                 target="_blank"
                                 class="btn btn-edit"
                                 id="downloadZip"

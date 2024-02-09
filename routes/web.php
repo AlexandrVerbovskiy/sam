@@ -69,6 +69,7 @@ Route::middleware(['auth', 'blocked', 'verified'])->group(function () {
 Route::middleware(['auth', 'blocked', 'verified'])->group(function () {
     Route::get('/builder', [App\Http\Controllers\BuilderController::class, 'index'])->name('builder')->middleware("has_company");
     Route::post('/builder', [App\Http\Controllers\BuilderController::class, 'create']);
+    Route::get('/builder/export', [App\Http\Controllers\BuilderController::class, 'export']);
     Route::get('/delete-builder', [App\Http\Controllers\BuilderController::class, 'delete']);
     Route::get('/update-builder/{id}', [App\Http\Controllers\BuilderController::class, 'updateForm']);
     Route::post('/update-builder', [App\Http\Controllers\BuilderController::class, 'update']);

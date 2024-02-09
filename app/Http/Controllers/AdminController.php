@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use App\Models\Company;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
@@ -25,7 +26,7 @@ class AdminController extends Controller
 
     public function companies()
     {
-        return view("admin.company.companies", ["user" => auth()->user(), "companies" =>  $this->company->getAllCompanies()]);
+        return view("admin.company.companies", ["user" => auth()->user(), "companies" => $this->company->getAllCompanies()]);
     }
 
     public function companyFormAdd()
@@ -35,20 +36,33 @@ class AdminController extends Controller
 
     public function companyAdd(Request $request)
     {
+        $validator = Validator::make($request->all(), [
+            'name' => ['required', 'string', 'max:255', "unique:companies"],
+        ]);
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
         $this->company->addCompany($request);
         return redirect(route("companies"));
     }
 
     public function companyFormEdit($id)
     {
-        return view("admin.company.edit", ["user" => auth()->user(),"company" => $this->company->getCompany($id), "users" => $this->user->getAllActiveUsers()]);
+        return view("admin.company.edit", ["user" => auth()->user(), "company" => $this->company->getCompany($id), "users" => $this->user->getAllActiveUsers()]);
     }
 
     public function companyEdit($id, Request $request)
     {
 
         $validator = Validator::make($request->all(), [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('companies')->ignore($id),
+            ],
         ]);
         if ($validator->fails()) {
             return redirect()->back()
@@ -73,7 +87,7 @@ class AdminController extends Controller
 
     public function users()
     {
-        return view("admin.user.users", ["user" => auth()->user(), "users" =>  $this->user->getAllUsers()]);
+        return view("admin.user.users", ["user" => auth()->user(), "users" => $this->user->getAllUsers()]);
     }
 
     public function userFormAdd()
@@ -99,7 +113,7 @@ class AdminController extends Controller
 
     public function userFormEdit($id)
     {
-        return view("admin.user.edit", ["user" => auth()->user(),"userEdit" => $this->user->getUser($id)]);
+        return view("admin.user.edit", ["user" => auth()->user(), "userEdit" => $this->user->getUser($id)]);
     }
 
     public function userEdit($id, Request $request)

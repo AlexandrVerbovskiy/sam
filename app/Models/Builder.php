@@ -79,7 +79,7 @@ class Builder extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function getUserBuilders($id)
+    public function getUserBuilders($id, $search)
     {
         $builders = $this
             ->with(["user", "company", "elements"])
@@ -87,6 +87,9 @@ class Builder extends Model
             ->whereHas("company", function ($query) use ($id) {
                 $query->whereJsonContains("company_users", (string)$id)
                     ->orWhere("company_admin", $id);
+            })
+            ->when($search, function ($query) use ($search) {
+                return $query->where("id", "LIKE", $search . "%");
             })
             ->paginate(10);
         foreach ($builders as $builder) {
@@ -113,15 +116,23 @@ class Builder extends Model
     public function updateBuilder($request)
     {
         $builder = $this->where("id", $request->input("id"))->first();
-        $file = $request->file('zip');
-        if ($builder->zip)
-            Storage::disk('public')->delete($builder->zip);
-        $path = $file->storeAs('builders_zip', $builder->zip ? str_replace("builders_zip/", "", $builder->zip) : Str::random(10) . time() . ".zip", 'public');
-        return $builder->update([
-            "data" => $request->input("data"),
-            "preview" => $request->input("preview"),
-            "zip" => $path
-        ]);
+        if ($builder) {
+            $companyCheck = new Company();
+            $companyCheck = $companyCheck->checkUserInCompany($builder->company_id, auth()->id());
+            if (!$companyCheck) {
+                return false;
+            }
+            $file = $request->file('zip');
+            if ($builder->zip)
+                Storage::disk('public')->delete($builder->zip);
+            $path = $file->storeAs('builders_zip', $builder->zip ? str_replace("builders_zip/", "", $builder->zip) : Str::random(10) . time() . ".zip", 'public');
+            return $builder->update([
+                "data" => $request->input("data"),
+                "preview" => $request->input("preview"),
+                "zip" => $path
+            ]);
+        }
+        return false;
     }
 
     public function deleteBuilder($id)

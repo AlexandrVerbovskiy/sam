@@ -8,6 +8,7 @@ use App\Models\Company;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Request as RequestModel;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -87,6 +88,19 @@ class UserController extends Controller
 
     public function companyEdit($id, $userId, Request $request)
     {
+        $validator = Validator::make($request->all(), [
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('companies')->ignore($id),
+            ],
+        ]);
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
         $this->company->editCompanyCabinet($id, $request);
         return redirect(route("cabinet", ["id" => $userId]));
     }
@@ -119,7 +133,7 @@ class UserController extends Controller
             "company_users" => $res
         ]);
         $company->save();
-        $this->request->deleteRequest($userId, $companyId);
+        $this->request->deleteRequest($user, $companyId);
         return redirect(route("view_company", ["userId" => $userId, "companyId" => $companyId]));
     }
 

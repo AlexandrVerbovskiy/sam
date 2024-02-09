@@ -36,7 +36,7 @@
             @enderror
             <div class="mb-3">
                 <label for="zipcode" class="form-label">{{__("Zipcode")}}</label>
-                <input type="text" class="form-control" id="zipcode" value="{{$company->name}}" name="zipcode" alt="" required>
+                <input type="text" class="form-control" id="zipcode" value="{{$company->zipcode}}" name="zipcode" alt="" required>
             </div>
             @error("zipcode")
             <p class="text-red">{{$message}}</p>

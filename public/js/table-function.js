@@ -197,7 +197,7 @@ $("#fileTableUpload").on("change", function () {
                         var cells = rows[i].split(separator);
 
                         for (var j = 0; j < cells.length; j++) {
-                            var cell = $("<th />&nbsp;");
+                            var cell = $("<th contenteditable='true'/>&nbsp;");
                             cell.html(cells[j].replace(',', '.', ';'));
                             row.append(cell);
                         }
@@ -205,6 +205,7 @@ $("#fileTableUpload").on("change", function () {
                         if (i === 0) {
                             headerRow = row;
                             headerRow.find('th').each(function (index) {
+                                $(this).attr('contenteditable', true)
                                 $(this).text('').click(sortTable)
                                     .append($('<span >&nbsp;</span>&nbsp; <i class="fa fa-sort">').text(cells[index].trim()));
                             });
@@ -245,7 +246,7 @@ $("#fileTableUpload").on("change", function () {
                                     var cell = worksheet[cellRef];
 
                                     var cellValue = (cell ? cell.w : null);
-                                    var cellElement = $("<th />&nbsp;").html(cellValue);
+                                    var cellElement = $("<th contenteditable='true'/>&nbsp;").html(cellValue);
                                     row.append(cellElement);
                                 }
 
@@ -254,7 +255,7 @@ $("#fileTableUpload").on("change", function () {
 
                                     headerRow.find('th').each(function (index) {
                                         var cellValue = $(this).text().trim();
-
+                                        $(this).attr('contenteditable', true);
                                         $(this).text('').click(sortTable)
                                             .append($('<span>&nbsp;</span>&nbsp; <i class="fa fa-sort">').text(cellValue));
                                     });
@@ -274,6 +275,7 @@ $("#fileTableUpload").on("change", function () {
                                     var cellValue = (cell ? cell.w : null);
 
                                     var cellElement = $("<th />&nbsp;").html(cellValue);
+                                    cellElement.attr('contenteditable', true)
                                     row.append(cellElement);
                                 }
 
@@ -282,6 +284,7 @@ $("#fileTableUpload").on("change", function () {
 
                                     headerRow.find('th').each(function (index) {
                                         var cellValue = $(this).text().trim();
+                                        $(this).attr('contenteditable', true)
                                         $(this).text('').click(sortTable)
                                             .append($('<span>&nbsp;</span>&nbsp; <i class="fa fa-sort">').text(cellValue));
                                     });

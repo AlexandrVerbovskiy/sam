@@ -1125,4 +1125,11 @@ h3 {
     position: relative;
 }
 
+.pagination {
+    flex-wrap: wrap;
+    padding: 0 20px;
+    row-gap: 10px;
+}
+
+
 

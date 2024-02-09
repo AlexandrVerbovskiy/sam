@@ -79,7 +79,7 @@
 {{--                    <div class="btn-style-item-elem union-btn-style"></div>--}}
                 </div>
             </div>
-            <div class="select-block back-size" style="align-items: center; color:#fff;">
+            <div class="select-block back-fit back-size" style="align-items: center; color:#fff;">
                 <div class="select-title">Background size</div>
                 <div style="display: flex; gap: 20px;">
                     <label for="rf1" class="label-input object-fit">

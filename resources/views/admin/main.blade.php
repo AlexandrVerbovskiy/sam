@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="{{asset("plugins/fontawesome-free/css/all.min.css")}}">
+    <link rel="shortcut icon" href="{{ asset('img/DMC.svg') }}">
 
     <link href="{{asset('css/app.css')}}" rel="stylesheet">
     <link href="{{asset('css/admin-block.css')}}" rel="stylesheet">

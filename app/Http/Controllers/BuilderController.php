@@ -44,6 +44,10 @@ class BuilderController extends Controller
     public function updateForm($id)
     {
         $builder = $this->builder->getBuilder($id, null, true);
+        $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
+        if (!$companyCheck) {
+            return abort(401);
+        }
         $tenants = $this->builder->getTenantsByBuilder($id);
         $companies = $this->company->getUserCompanies(auth()->id());
         return view('builder', ["builder" => $builder, "companies" => $companies, "tenants" => $tenants]);
@@ -64,9 +68,9 @@ class BuilderController extends Controller
         return response()->json($this->response);
     }
 
-    public function myBuilder()
+    public function myBuilder(Request $request)
     {
-        $builders = $this->builder->getUserBuilders(auth()->id());
+        $builders = $this->builder->getUserBuilders(auth()->id(), $request->input("search"));
         return view('my_builder', ['builders' => $builders]);
     }
 
@@ -204,9 +208,11 @@ script1.addEventListener('load', function () {
         try {
             $request->validate([
                 'file' => 'required|file',
+                'element_id' => 'required',
+                'dashboard_id' => 'required',
             ]);
         } catch (ValidationException $e) {
-            $this->response['message'] = "The file field must not be greater than 100 megabytes.";
+            $this->response['message'] = $e->getMessage();
             return response()->json($this->response, 422);
         }
         if ($dashboardId && $id && $file) {
@@ -214,6 +220,9 @@ script1.addEventListener('load', function () {
             $data = json_decode($content);
             if (is_null($data) || !isset($data->id)) {
                 return response()->json(['error' => true, "message" => "Invalid file structure. The id key is missing."], 400);
+            }
+            if (isset($data->src) && !$data->src) {
+                return response()->json(['error' => true, "message" => "The field src can not be empty"], 400);
             }
             if ($data->id !== $id) {
                 return response()->json(['error' => true, "message" => "Id elements do not match"], 400);
@@ -270,5 +279,20 @@ script1.addEventListener('load', function () {
             }
         }
         return response()->json($this->response);
+    }
+
+    public function export(Request $request)
+    {
+        $id = $request->input("id");
+        if ($id) {
+            $jsonResponse = $this->getApiBuilder($request);
+            $dataArray = $jsonResponse->getData(true);
+            if ($dataArray && count($dataArray)) {
+                return response($dataArray["data"])
+                    ->header('Content-Type', 'text/html')
+                    ->header('Content-Disposition', 'attachment; filename="page.html"');
+            }
+        }
+        return redirect()->back();
     }
 }

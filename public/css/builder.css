@@ -264,11 +264,13 @@
     margin: 0;
     cursor: pointer;
     transition: all 0.3s ease;
+    text-decoration: none;
 }
 
 #download-html:hover {
     border: 1px solid #9B9B9B;
     color: #9B9B9B;
+    text-decoration: none;
 }
 
 .save-btn-header-save span {
@@ -805,8 +807,13 @@ select {
 }
 
 .back-size {
-    display: none;
+    display: flex !important;
 }
+
+.back-none {
+    display: none !important;
+}
+
 
 .back-position {
     display: none;
@@ -1835,5 +1842,13 @@ input[type="radio"]:checked:after {
     flex-grow: 1;
     font-weight: 600;
     color: var(--color-white);
+}
+
+#searchBuilder {
+    background-color: var(--color-blockCard) !important;
+    color: var(--color-white) !important;
+}
+#searchBuilder::placeholder {
+    color: var(--color-white) !important;
 }
 

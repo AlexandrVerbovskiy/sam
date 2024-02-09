@@ -36,6 +36,7 @@
     <link href="{{asset('css/table.css')}}" rel="stylesheet">
     <link href="{{asset('css/dashboard.css')}}" rel="stylesheet">
     <link href="{{asset('css/builder.css')}}" rel="stylesheet">
+
     <link href="{{asset('css/request-blocks.css')}}" rel="stylesheet">
     {{--    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>--}}
     {{--    <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>--}}
@@ -55,6 +56,7 @@
     <script src="{{ asset('/js/main.js') }}" defer></script>
     <script src="{{ asset('/js/card-elem.js') }}" defer></script>
     <script src="{{ asset('/js/dashboard.js') }}" defer></script>
+    <script src="{{ asset('/js/search-dashboard.js') }}" defer></script>
     <script src="{{ asset('/js/builder-functions.js') }}" defer></script>
     <script src="{{ asset('/js/chart-function.js') }}" defer></script>
     <script src="{{ asset('/js/image-function.js') }}" defer></script>

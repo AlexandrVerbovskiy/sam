@@ -168,6 +168,13 @@
     letter-spacing: 0.09em;
     padding: 4px 14px;
     height: max-content !important;
+    background-color: var(--color-modalContent) !important;
+    color: var(--color-white) !important;
+}
+
+.add-user-form-block form select {
+    background-color: var(--color-modalContent) !important;
+    color: var(--color-white) !important;
 }
 
 input:-webkit-autofill,

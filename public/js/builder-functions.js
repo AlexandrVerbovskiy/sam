@@ -381,7 +381,6 @@ function backgroundImage(classBlock, classElem) {
 
         reader.onload = function (e) {
             backgroundImageUrl = `url('${e.target.result}')`;
-            console.log(e.target.result)
             $(`${classElem}.active-element`).css('background-image', backgroundImageUrl);
         };
 

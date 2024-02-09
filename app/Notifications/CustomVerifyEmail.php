@@ -42,17 +42,17 @@ class CustomVerifyEmail extends Notification
     public function toMail($notifiable)
     {
         $verificationUrl = $this->verificationUrl($notifiable);
-
-        Log::info("4", ['pass' => $this->password]);
         $data = [
             'name' => $notifiable->name,
             'verificationUrl' => $verificationUrl,
             'password' => $this->password
         ];
-        return (new MailMessage)->view(
-            'verify-mail',
-            $data
-        );
+        return (new MailMessage)
+            ->view(
+                'verify-mail',
+                $data
+            )
+            ->subject(env("APP_NAME"));
 //        if ($this->password) {
 //            return (new MailMessage)
 //                ->subject('Email Verification for ' . env('app_name'))

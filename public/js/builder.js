@@ -33,11 +33,11 @@ if (window.location.href.indexOf('/update-builder') !== -1) {
 // }
 
 
-if (window.location.pathname === "/builder" && localStorage.getItem('isSave') === true ) {
+if (window.location.pathname === "/builder" && localStorage.getItem('isSave') === true) {
     localStorage.setItem('isSave', false);
     window.addEventListener('beforeunload', function (event) {
-            var confirmationMessage = "Are you sure you want to leave this page? All unsaved changes will be lost.";
-            event.returnValue = confirmationMessage;
+        var confirmationMessage = "Are you sure you want to leave this page? All unsaved changes will be lost.";
+        event.returnValue = confirmationMessage;
     });
 }
 
@@ -48,6 +48,8 @@ var builderDataHtml = ``;
 $(document).ready(function () {
     builderDataHtml = `${document.querySelector('.drop-wrapper').outerHTML}`;
     console.log('32421321', builderDataHtml);
+    let gap = $('.drop-wrapper').children().first().attr('data-parent-gap');
+    $('.drop-wrapper').css('gap', gap);
     var myChart;
     if ((window.location.href.indexOf('/builder') !== -1) || (window.location.href.indexOf('/update') !== -1)) {
         $('.area-eclipses').hide();
@@ -93,7 +95,6 @@ $(document).ready(function () {
         $('.drop-wrapper').addClass('drop-container');
         $('#elements-block .btn-build').each(function () {
             $(this).removeClass('disabled-btn-build');
-            $(this).attr("draggable", true);
         });
     }
 
@@ -181,7 +182,7 @@ $(document).ready(function () {
                 const ctx = canvas.getContext("2d");
                 if (chartData.labels) {
                     console.log('DATASENT-Chart', chartData.datasets)
-                    const config = {
+                    let config = {
                         type: chartData.type,
                         data: {
                             labels: chartData.labels,
@@ -200,14 +201,18 @@ $(document).ready(function () {
                             responsive: true,
                             maintainAspectRatio: true,
                             aspectRatio: 2,
+                            scales: {
+                                x: {
+                                    type: 'category',
+                                }
+                            }
                         },
                     };
-
+                    console.log(config)
                     // Check if a chart instance already exists for this canvas
                     if (myChartInstances[canvasId]) {
                         myChartInstances[canvasId].destroy();
                     }
-
                     let myChart = new Chart(ctx, config);
                     myChartInstances[canvasId] = myChart;
                 } else {
@@ -389,6 +394,7 @@ $(document).ready(function () {
                         for (let j = 0; j < Object.keys(tableDataArray[0]).length; j++) {
                             const header = Object.keys(tableDataArray[0])[j];
                             const th = document.createElement('th');
+                            th.setAttribute('contenteditable', true)
 
                             const sortingSpan = document.createElement('span');
                             sortingSpan.innerHTML = '&nbsp;<i class="fa fa-sort"></i>';
@@ -427,6 +433,8 @@ $(document).ready(function () {
                             for (let j = 0; j < Object.keys(rowData).length; j++) {
                                 const cellKey = Object.keys(rowData)[j];
                                 const cell = document.createElement('th');
+                                cell.setAttribute('contenteditable', true)
+
                                 cell.textContent = rowData[cellKey];
                                 row.appendChild(cell);
                             }
@@ -442,7 +450,6 @@ $(document).ready(function () {
                             tbody.appendChild(row);
                             tableRows.push(row);
                         }
-
 
 
                         // for (let rowData of tableDataArray) {
@@ -794,22 +801,33 @@ var alignItemCol = 'stretch';
 $('#settings-row #content-width').on('change', function () {
     contentWidth = $(this).find(':selected').val();
     $('.build-row1.active-element').css('width', `${contentWidth}`);
+    $('.build-row1.active-element').attr('data-width', `${contentWidth}`)
 });
 
 $('#settings-column #content-width').on('change', function () {
     contentWidth = $(this).find(':selected').val();
     $('.column-elem.active-element').css('width', `${contentWidth}`);
+    $('.column-elem.active-element').attr('data-width', `${contentWidth}`)
 });
 
 $('#settings-row #columns-gap').on('change', function () {
     columnGap = $(this).find(':selected').val();
     $('.drop-wrapper').css('gap', `${columnGap}px`);
+    $('.drop-wrapper').children().attr('data-parent-gap', `${columnGap}px`);
 });
 
+// $('#settings-column #columns-gap').on('change', function () {
+//     columnGap = $(this).find(':selected').val();
+//     $('.column-elem.active-element').parent().css('gap', `${columnGap}px`);
+//     $('.drop-wrapper').children().first().attr('data-parent-gap', `${columnGap}px`);
+// });
+
 $('#settings-column #columns-gap').on('change', function () {
-    columnGap = $(this).find(':selected').val();
+    var columnGap = $(this).val();
     $('.column-elem.active-element').parent().css('gap', `${columnGap}px`);
+    $('.drop-wrapper').children().first().attr('data-parent-gap', `${columnGap}px`);
 });
+
 
 $('#settings-row #height').on('change', function () {
     rowsHeight = $(this).find(':selected').val();
@@ -825,11 +843,20 @@ $('#settings-row .height-row').on('input', function () {
 //     rowsHeight = $(this).find(':selected').val();
 //     $('.column-elem.active-element').parent().css('height', `${rowsHeight}`);
 // });
+
+
+// $('#settings-column .height-col').on('input', function () {
+//     rowsHeight = $(this).val();
+//     $('.column-elem.active-element').parent().css('height', `${rowsHeight}`);
+//     $('.column-elem.active-element').css('height', `${rowsHeight}`);
+//     $('.column-elem.active-element').parent().css('padding', `0px`);
+// });
+
 $('#settings-column .height-col').on('input', function () {
-    rowsHeight = $(this).val();
-    $('.column-elem.active-element').parent().css('height', `${rowsHeight}`);
-    $('.column-elem.active-element').css('height', `${rowsHeight}`);
-    $('.column-elem.active-element').parent().css('padding', `0px`);
+    var rowsHeight = $(this).val();
+    $('.column-elem.active-element').parent().css('height', `auto`);
+    $('.column-elem.active-element').parent().find('.column-elem').css('height', `${rowsHeight}`);
+    $('.column-elem.active-element').parent().find('.column-elem').css('padding', '0px');
 });
 
 $('#tab2-row-style #shape-color').on('change', function () {
@@ -1030,8 +1057,6 @@ $(document).on('click', '#settings-card .card-down', function () {
 });
 
 
-
-
 // Click on active Element of Column
 $(document).on('click', '.column-elem', function (e) {
     // removeActiveClass('.build-column2')
@@ -1042,6 +1067,16 @@ $(document).on('click', '.column-elem', function (e) {
     $('.disabled-btn-build').each(function () {
         $(this).removeClass('disabled-btn-build')
     })
+
+    let gap = $('.drop-wrapper').css('gap');
+    console.log(gap)
+
+    heightValue = $(this).css('height');
+
+    console.log('heightValue', heightValue)
+    $('.height-col').val(heightValue)
+
+    $('#settings-column #columns-gap').val(parseInt(gap.toString()));
 
     $(this).addClass('active-element');
     borderCount = getBorderNumber($(this).css('border'))
@@ -1076,6 +1111,8 @@ $(document).on('click', '.column-elem', function (e) {
 
     $(`#settings-column input[name='col-radio'][value='${displayCol}']`).prop("checked", true);
 
+
+
     if (displayCol == "flex") {
         $('.extra-block-setting-col').show("slow");
         flexDirectionCol = $(this).css('flex-direction');
@@ -1091,6 +1128,14 @@ $(document).on('click', '.column-elem', function (e) {
     columns = $('.build-column .column-elem.active-element').parent().find('.column-elem').length;
     $('.column-result').text(columns);
     $('#settings-row').hide();
+
+    if ($(this).css('background-image') === 'none') {
+        $('.back-fit').removeClass('back-size')
+        $('.back-fit').addClass('back-none')
+    } else {
+        $('.back-fit').addClass('back-size')
+        $('.back-fit').removeClass('back-none')
+    }
 });
 
 // ROW
@@ -1106,9 +1151,26 @@ $(document).on('click', '.build-row1', function (e) {
         $(this).removeClass('disabled-btn-build')
     })
 
+    let gap = $('.drop-wrapper').css('gap');
+    console.log(parseInt(gap.toString()))
+
+    $('#settings-row #columns-gap').val(parseInt(gap.toString()));
+
     $(this).addClass('active-element');
-    borderCount = getBorderNumber($(this).css('border'))
+    borderCount = getBorderNumber($(this).css('border'));
     colorBorder = $(this).css('border-color');
+    contentWidth = $(this).attr('data-width');
+    console.log('CONTENTWidth', contentWidth)
+    $('#settings-row #content-width').val(contentWidth ? contentWidth : '100%')
+
+
+    if ($(this).css('background-image') === 'none') {
+        $('.back-fit').removeClass('back-size')
+        $('.back-fit').addClass('back-none')
+    } else {
+        $('.back-fit').addClass('back-size')
+        $('.back-fit').removeClass('back-none')
+    }
 
     $('.height-row').val($(this).css('height'));
 
@@ -1361,13 +1423,13 @@ $(document).on('drag', '.chart-build', function (e) {
     const targetElement = document.elementFromPoint(e.clientX, e.clientY);
     // Check if the target element is '.block-drag'
     if (!navigator.userAgent.includes("Firefox")) {
-    if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
-        dragChart = true;
-        // $('#settings-chart').show();
-    } else {
-        dragChart = false;
-    }
+        if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+            dragChart = true;
+            // $('#settings-chart').show();
         } else {
+            dragChart = false;
+        }
+    } else {
         dragChart = true;
     }
 });
@@ -2231,7 +2293,6 @@ $(document).on('click', '.containers-text', function () {
     // var currentStyles = $(this).attr('style') || '';
 
 
-
     var currentBackgroundColor = $(this).css('background-color');
 
     if (currentBackgroundColor) {
@@ -2399,7 +2460,7 @@ $(document).on('click', '.imageWrapper, .img-error-message', function (e) {
 
 
     var $wrapper = $(e.target).closest('.imageWrapper') || $(e.target).hasClass('imageWrapper');
-  //  $('.imageWrapper').removeClass('active-element');
+    //  $('.imageWrapper').removeClass('active-element');
     $wrapper.addClass('active-element');
 
     console.log($wrapper)
@@ -2616,7 +2677,6 @@ $(document).on('change', '#html-code-input', function () {
 // });
 
 
-
 $('.img-file-input').change(function (e) {
     let reader = new FileReader();
     let inputTarget = e.target;
@@ -2666,7 +2726,7 @@ $('.img-file-input').change(function (e) {
 
     }
 
-        reader.readAsDataURL(file);
+    reader.readAsDataURL(file);
     file = null;
 
 });
@@ -2680,8 +2740,6 @@ function validateFormat(file, allowedFormats) {
 function validateSize(file, maxFileSize) {
     return file.size <= maxFileSize;
 }
-
-
 
 
 //DELETE ELEMENTS

@@ -59,12 +59,13 @@
                 <span class="info-id-parent-block"></span>
                 <span class="info-id-text"></span>
             </div>
-{{--            <div id="download-html">--}}
-{{--                <i class="fa fa-download" aria-hidden="true"></i>--}}
-{{--                Html--}}
-{{--            </div>--}}
+
 
             @if($builder)
+                <a id="download-html" href="/builder/export?id={{$builder->id}}">
+                    <i class="fa fa-download" aria-hidden="true"></i>
+                    Html
+                </a>
                 <div class="update-btn-block" data-id="{{$builder->id}}">
                     {{--                <div class="save-btn-header-screenshot">--}}
                     {{--                    <div class="save-btn-img"></div>Screenshot--}}

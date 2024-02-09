@@ -328,57 +328,57 @@ function handleError(error) {
 //     }
 // });
 
-$(document).on('click', '#download-html', function () {
-    var buildMainField = $('.build-main-field .drop-wrapper');
-
-    var tempContainer = $('<div>');
-    buildMainField.children().each(function () {
-        tempContainer.append($(this).clone());
-    });
-    let fullHtmlCode = tempContainer.html();
-    $('.build-main-field *').each(function () {
-        var $this = $(this);
-        var elementClasses = $this.attr('class');
-        var inlineStyle = $this.attr('style');
-        var dataStyle = $this.data('style');
-        var tagName = $this.prop('tagName').toLowerCase();
-
-        if (dataStyle) {
-            collectedStyles += dataStyle + '\n';
-        }
-
-        if (inlineStyle !== undefined && inlineStyle.trim() !== '' && !/\.\s*\./.test(getSelector($this))) {
-            var selector = getSelector($this);
-
-            if (selector !== undefined) {
-                collectedStyles += selector + ' {\n' + inlineStyle + '\n}\n';
-            }
-        }
-
-        if (elementClasses == undefined && inlineStyle) {
-            if ((tagName == 'th' || tagName == 'tr') && $this.parent().prop('tagName') !== 'TBODY') {
-                var thIndex = $this.index() + 1;
-                tagName = tagName + ':nth-child(' + thIndex + ')';
-            }
-            collectedStyles += 'thead' + tagName + ' {\n' + inlineStyle + '\n}\n';
-        }
-
-    });
-
-    fullHtmlCode += '<script>var builderJson = ' + JSON.stringify(builderJson) + ';</script>';
-
-    // console.log('CODE HTML', fullHtmlCode);
-    // END parse style
-    $.get("/read-css", function (data) {
-        collectedStyles += data;
-
-        $.get("/read-html-js", function (data) {
-            collectedJS = htmlDecode(data);
-            var generatedHtmlPage = getHtmlPage(fullHtmlCode, collectedJS, collectedStyles);
-            saveHtmlToFile(generatedHtmlPage, "dashboard_page.html");
-        });
-    });
-})
+// $(document).on('click', '#download-html', function () {
+//     var buildMainField = $('.build-main-field .drop-wrapper');
+//
+//     var tempContainer = $('<div>');
+//     buildMainField.children().each(function () {
+//         tempContainer.append($(this).clone());
+//     });
+//     let fullHtmlCode = tempContainer.html();
+//     $('.build-main-field *').each(function () {
+//         var $this = $(this);
+//         var elementClasses = $this.attr('class');
+//         var inlineStyle = $this.attr('style');
+//         var dataStyle = $this.data('style');
+//         var tagName = $this.prop('tagName').toLowerCase();
+//
+//         if (dataStyle) {
+//             collectedStyles += dataStyle + '\n';
+//         }
+//
+//         if (inlineStyle !== undefined && inlineStyle.trim() !== '' && !/\.\s*\./.test(getSelector($this))) {
+//             var selector = getSelector($this);
+//
+//             if (selector !== undefined) {
+//                 collectedStyles += selector + ' {\n' + inlineStyle + '\n}\n';
+//             }
+//         }
+//
+//         if (elementClasses == undefined && inlineStyle) {
+//             if ((tagName == 'th' || tagName == 'tr') && $this.parent().prop('tagName') !== 'TBODY') {
+//                 var thIndex = $this.index() + 1;
+//                 tagName = tagName + ':nth-child(' + thIndex + ')';
+//             }
+//             collectedStyles += 'thead' + tagName + ' {\n' + inlineStyle + '\n}\n';
+//         }
+//
+//     });
+//
+//     fullHtmlCode += '<script>var builderJson = ' + JSON.stringify(builderJson) + ';</script>';
+//
+//     // console.log('CODE HTML', fullHtmlCode);
+//     // END parse style
+//     $.get("/read-css", function (data) {
+//         collectedStyles += data;
+//
+//         $.get("/read-html-js", function (data) {
+//             collectedJS = htmlDecode(data);
+//             var generatedHtmlPage = getHtmlPage(fullHtmlCode, collectedJS, collectedStyles);
+//             saveHtmlToFile(generatedHtmlPage, "dashboard_page.html");
+//         });
+//     });
+// })
 
 $(document).on('click', '.btn-copy', function () {
     let design = $(this).attr('data-design');

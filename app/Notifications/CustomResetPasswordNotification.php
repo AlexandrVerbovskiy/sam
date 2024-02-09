@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\URL;
 class CustomResetPasswordNotification extends Notification
 {
     use Queueable;
+
     protected $token;
+
     /**
      * Create a new notification instance.
      */
@@ -43,10 +45,12 @@ class CustomResetPasswordNotification extends Notification
             'name' => $notifiable->name,
             'resetUrl' => $url
         ];
-        return (new MailMessage)->view(
-            'reset-pass-mail',
-            $data
-        );
+        return (new MailMessage)
+            ->view(
+                'reset-pass-mail',
+                $data
+            )
+            ->subject(env("APP_NAME"));
     }
 
     /**

@@ -83,6 +83,11 @@ class Element extends Model
                 $item->delete();
             }
         }
+        $builderModel = new Builder();
+        $newBuilder = $builderModel->getBuilder($builderId);
+        $strData = "let dataByJson = " . json_encode($newBuilder->json) . ";\n";
+        $linkData = "dashboards/$builderId/dataByJson.js";
+        Storage::disk('s3')->put($linkData, $strData);
     }
 
     public function setAws($builderId, $element, $type, $tenant = null)

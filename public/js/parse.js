@@ -41,6 +41,7 @@ function initializeSearchState(tableId, columnCount) {
 async function index() {
     try {
         let data = dataByJson;
+        console.log(data);
         if (!data) {
             console.error("Error");
             return;
@@ -51,12 +52,14 @@ async function index() {
                 const canvas = document.getElementById(canvasId);
 
                 const ctx = canvas.getContext("2d");
+                console.log('rrr');
                 if (chartData.labels) {
                     const config = {
                         type: chartData.type,
                         data: {
                             labels: chartData.labels,
                             datasets: chartData.datasets,
+                            // showDatasetLabels: chartData.showDatasetLabels
                         },
                         options: {
                             plugins: {
@@ -74,8 +77,11 @@ async function index() {
                         },
                     };
 
+                    console.log('123', config.options.plugins.legend.display);
+
                     let myChart = new Chart(ctx, config);
                     myChartsItems[canvasId] = myChart;
+                    console.log('DATASENT-Chart', myChart);
                 } else {
                     console.error(`chartData.labels is undefined for canvas with id ${canvasId}.`);
                 }
@@ -219,7 +225,7 @@ async function index() {
                         let extraX = data.dataCharts[i].extraX;
                         let extraY = data.dataCharts[i].extraY;
                         let titleChart = data.dataCharts[i].titleChart;
-                        let isDatasetsLabels = data.dataCharts[i].showDatasetLabels === "true";
+                        let isDatasetsLabels = data.dataCharts[i].showDatasetLabels;
                         data.dataCharts[i].datasets.forEach((item) => {
                             item.type = typeChart;
                         });

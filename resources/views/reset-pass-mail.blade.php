@@ -37,7 +37,7 @@
 <p>
     Thank you for using {{ env('APP_NAME') }}.
     <br>
-    Best regards, <br> {{ env('APP_NAME') }}
+    Best regards, <br> De Meyer Consultancy
 </p>
 </body>
 </html>

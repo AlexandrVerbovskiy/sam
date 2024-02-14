@@ -339,7 +339,7 @@ function getChartData(canvas, extraDataYLabel, extraDataXLabel, title, isDataset
             labels: chart.config.data.labels,
             datasets: [],
             titleChart: title,
-            datasetsLabels: isDatasetsLabels,
+            datasetsLabels: $('#show-datasets').prop('checked'),
             extraX: extraDataXLabel,
             extraY: extraDataYLabel,
             showDatasetLabels: $('#show-datasets').prop('checked'),
@@ -462,13 +462,12 @@ $(document).on('change', '#chart-title', function() {
 
 $(document).on('change', '#show-datasets', function() {
     if($(this).prop('checked') == true) {
-        $('.label-show-datasets').text('Hide datasets title:');
+        $('.label-show-datasets').text('Show datasets title:');
         datasetsLabels = true;
     } else {
         $('.label-show-datasets').text('Show datasets title:');
         datasetsLabels = false;
     }
-
 });
 
 
@@ -724,6 +723,8 @@ $(document).ready(function () {
             } else {
                 title = chartTitle;
             }
+
+            console.log('datasetsLabel', $('#show-datasets').prop('checked'))
 
             $('.chart-container canvas.active-element').attr('data-datasets-labels', $('#show-datasets').prop('checked'));
 

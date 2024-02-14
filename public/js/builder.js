@@ -187,6 +187,7 @@ $(document).ready(function () {
                         data: {
                             labels: chartData.labels,
                             datasets: chartData.datasets,
+                            showDatasetLabels: chartData.showDatasetLabels
                         },
                         options: {
                             plugins: {
@@ -215,6 +216,7 @@ $(document).ready(function () {
                     }
                     let myChart = new Chart(ctx, config);
                     myChartInstances[canvasId] = myChart;
+                    console.log('123', myChart)
                 } else {
                     console.error(`chartData.labels is undefined for canvas with id ${canvasId}.`);
                 }
@@ -855,7 +857,8 @@ $('#settings-row .height-row').on('input', function () {
 $('#settings-column .height-col').on('input', function () {
     var rowsHeight = $(this).val();
     $('.column-elem.active-element').parent().css('height', `auto`);
-    $('.column-elem.active-element').parent().find('.column-elem').css('height', `${rowsHeight}`);
+    // $('.column-elem.active-element').parent().find('.column-elem').css('height', `${rowsHeight}`);
+    $('.column-elem.active-element').css('height', `${rowsHeight}`);
     $('.column-elem.active-element').parent().find('.column-elem').css('padding', '0px');
 });
 
@@ -2103,7 +2106,16 @@ $(document).on('click', '.containers-card', function (e) {
     let height = $(this).css('height');
     let gap = $('.containers-card-wrapper.active-element').css('gap');
 
-    console.log('GAP', gap)
+    let infoId = $(this).attr('id');
+
+    let parentId = $(this).parent().attr('id');
+
+    console.log($(this))
+
+    $('.info-id-text').text(`ID: ${infoId}`);
+    $('.info-id-parent-block').text(`ParentID: ${parentId}`);
+
+    console.log('GAP1', gap, $(this))
 
     let flexDirection = $('.containers-card-wrapper.active-element').css('flex-direction');
 
@@ -2417,6 +2429,13 @@ $(document).on('click', '.isResizable', function () {
     borderCount = border;
     $('.border-radius-chart-result').text(parseInt($(this).css('border-radius')))
 
+
+    let bool = $(this).find('canvas').attr('data-datasets-labels') == "true";
+    $('#show-datasets').prop('checked', bool);
+
+    console.log('$(#show-datasets).prop(checked)', $('#show-datasets').prop('checked'));
+
+    $('.label-show-datasets').text('Show datasets title:');
 
     $('#settings-image').hide();
     $('#settings-text').hide();

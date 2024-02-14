@@ -692,6 +692,7 @@ async function addData(designHtml) {
                             'extraY': extraY,
                             'titleChart': title,
                             'datasetsLabels': isDatasetsLabels,
+                            'showDatasetLabels': $(this).find('canvas').attr('data-datasets-labels') === 'true'
                         });
                     }
                 }

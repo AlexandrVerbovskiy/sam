@@ -42,7 +42,7 @@
 
 </p>
 <p>
-    Best regards, <br> {{ env('APP_NAME') }}
+    Thank you for using Dashboard builder. <br>Best regards,<br>De Meyer Consultancy
 </p>
 </body>
 </html>

@@ -122,7 +122,7 @@
             <!-- Sidebar user panel (optional) -->
             <div class="user-panel mt-3 pb-3 mb-3 d-flex">
                 <div class="info">
-                    <b class="d-block">{{$user->name}}</b>
+                    <b class="d-block">{{auth()->user()->name}}</b>
                 </div>
             </div>
 

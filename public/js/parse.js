@@ -326,7 +326,7 @@ async function index() {
                     tableElem.parentElement.prepend(btnTable);
 
                     btnTable.addEventListener("click", () => {
-                        getTableExcelFromTable(tableElem, fullTableJson[0].fullTable);
+                        getTableExcelFromTable(tableElem, searchState[tableId].filteredRows);
                     });
 
                     let thead = document.createElement("thead");
@@ -1311,44 +1311,67 @@ function applyBorderStyle(cell) {
 async function getTableExcelFromTable(tableElem, tableData) {
     const tableName = tableElem.getAttribute('id');
 
-    let workbook = new ExcelJS.Workbook();
-    let worksheet = workbook.addWorksheet("Test");
+    let loading = document.createElement('div');
+    loading.classList.add('loading-text');
+    loading.setAttribute('id', 'loader');
 
-    const titleCell = worksheet.getCell(1, 1);
-    titleCell.value = `Data from Table: ${tableName}`;
-    titleCell.font = {
-        size: 16,
-        bold: true,
-    };
-    worksheet.mergeCells(1, 1, 1, Object.keys(tableData[0]).length);
+    let loaderTextBlock = document.createElement('div');
+    loaderTextBlock.classList.add('loader-text-block');
 
-    let columnKeys = Object.keys(tableData[0]);
+    let wrapper = document.createElement('div');
+    wrapper.classList.add('wrapper-loader');
+    wrapper.append(loaderTextBlock);
 
-    let headerRow = worksheet.addRow(columnKeys);
-    headerRow.font = {bold: true};
-    headerRow.eachCell((cell) => {
-        cell.fill = {
-            type: "pattern",
-            pattern: "solid",
-            fgColor: {argb: "5ed690"},
+    loading.appendChild(wrapper);
+    let body = document.querySelector('body');
+
+
+    body.appendChild(loading);
+
+    let t = tableData.length;
+    let counter = Math.ceil(t / 20000);
+    for (let i = 0; i < counter; i++) {
+        let start = i * 20000;
+        let end = start + 20000 < t ? start + 20000 : t;
+        let tmpData = tableData.slice(start, end);
+        let workbook = new ExcelJS.Workbook();
+        let worksheet = workbook.addWorksheet("Test");
+
+        const titleCell = worksheet.getCell(1, 1);
+        titleCell.value = `Data from Table: ${tableName}`;
+        titleCell.font = {
+            size: 16,
+            bold: true,
         };
-        applyBorderStyle(cell);
-    });
+        worksheet.mergeCells(1, 1, 1, Object.keys(tableData[0]).length);
 
-    let t = tableData.length > 20000 ? tableData.slice(0, 20000) : tableData;
+        let columnKeys = Object.keys(tableData[0]);
 
-    t.forEach((rowData) => {
-        let dataRow = worksheet.addRow(columnKeys.map((columnName) => rowData[columnName]));
-        dataRow.eachCell((cell) => {
-            applyBorderStyle(cell);
-            cell.font = {
-                bold: false,
+        let headerRow = worksheet.addRow(columnKeys);
+        headerRow.font = {bold: true};
+        headerRow.eachCell((cell) => {
+            cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: {argb: "5ed690"},
             };
+            applyBorderStyle(cell);
         });
-    });
 
-    setColumnWidths(worksheet, tableData, columnKeys);
-    await exportExcelFile(workbook, tableName);
+        tmpData.forEach((rowData) => {
+            let dataRow = worksheet.addRow(columnKeys.map((columnName) => rowData[columnName]));
+            dataRow.eachCell((cell) => {
+                applyBorderStyle(cell);
+                cell.font = {
+                    bold: false,
+                };
+            });
+        });
+
+        setColumnWidths(worksheet, tableData, columnKeys);
+        await exportExcelFile(workbook, tableName);
+    }
+    loading.remove();
 }
 
 function setColumnWidths(worksheet, tableRows, columnKeys) {

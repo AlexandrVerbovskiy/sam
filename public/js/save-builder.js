@@ -188,6 +188,8 @@ async function updatePreviewAndSendData(id, fullHtmlCode) {
         const zipe = await getZipFileUpdate(fullHtmlCode);
         const zipBlob = await new Blob([await zipe.generateAsync({type: 'blob'})], {type: 'application/zip'});
 
+        console.log('RERERERERERE', builderJson)
+
         const formData = new FormData();
         formData.append('id', id);
         formData.append('data', fullHtmlCode);
@@ -195,6 +197,9 @@ async function updatePreviewAndSendData(id, fullHtmlCode) {
         formData.append('zip', zipBlob);
         const dataObjString = JSON.stringify(builderJson);
         formData.append('data_obj', dataObjString);
+
+
+        console.log('FORMDATA', dataObjString)
 
         await sendUpdateRequest(formData, id);
 
@@ -213,11 +218,11 @@ async function sendUpdateRequest(formData, id) {
             contentType: false
         });
 
-        //  console.log('Response Update', response);
+         console.log('Response Update', response);
         $('.box-builder').addClass('loader-hidden');
-        setTimeout(() => {
-            window.location.href = `/update-builder/${id}`;
-        }, 200);
+        // setTimeout(() => {
+        //     window.location.href = `/update-builder/${id}`;
+        // }, 200);
         $('#notif').text('Dashboard was updated');
         $('#notif').addClass('visible-notif');
         setTimeout(() => {
@@ -533,90 +538,131 @@ function getTableData(table, count, id, perPage, colorTable) {
     let data = [];
     let keys = [];
 
-    console.log('########', table);
-
     table.find('thead th').each(function () {
-        let key = $(this).text().trim();
-
-        if (key.length == 0) {
-            key = 0;
-        }
+        let key = $(this).text().trim() || 0;
         keys.push(key);
     });
 
+    let keysCopy = keys.slice(); // Создаем копию массива keys
+
     table.find('tbody tr').each(function () {
-        var values = [];
-        $(this).find('th').each(function () {
-
-            let val = $(this).text().trim()
-            values.push(val);
-        });
-
         var entry = {};
-        for (var i = 0; i < keys.length; i++) {
-            entry[keys[i]] = values[i];
-        }
+        $(this).find('th').each(function (i) {
+            entry[keysCopy[i]] = $(this).text().trim();
+        });
         data.push(entry);
     });
 
+    let jsonData = JSON.stringify(data);
 
-    var jsonData = JSON.stringify(data);
-    // let t = builderJson.dataTables.find(item => item.id === id)
-    // if (builderJson.dataTables && builderJson.dataTables.length > 0
-    //     && t.table.length >= data.length) {
-    //     jsonData = JSON.stringify(t.table);
-    //     console.log('jsonDataLength', t.table.length);
-    // } else {
-    //     jsonData = JSON.stringify(data);
-    //     console.log('jsonDataLength', data.length);
-    // }
+    console.log(jsonData)
 
     let tableName = `table${count}`;
     if (!dataTables.some(table => table.hasOwnProperty(tableName))) {
-        // table.attr('data-table', `${tableName}: ${jsonData.replace(/['\\"]/g, '')}`);
-
-        console.log('000000', builderJson.dataTables)
-
-        var tables = {};
-        // let bool = false;
-        //
-        // if (
-        //     builderJson.length > 0 &&
-        //     typeof builderJson.dataTables !== "undefined" &&
-        //     builderJson.dataTables.length > 0
-        // ) {
-        //     const dataTable = builderJson.dataTables.find(item => item.id === id);
-        //
-        //     console.log(dataTable.table.length)
-        //
-        //     if (dataTable && dataTable.table.length > 100) {
-        //         dataTable.short = true;
-        //         bool = true;
-        //     } else {
-        //         if (dataTable) {
-        //             dataTable.short = false;
-        //         }
-        //     }
-        // }
-
-        let short = builderJson.dataTables ? builderJson.dataTables.find(item => item.id === id) : null;
-
-        console.log(short)
-
-         short = builderJson.dataTables && typeof short !== "undefined" ?  short.short : false
-        tables[tableName] = JSON.parse(jsonData);
+        let short = builderJson.dataTables ? builderJson.dataTables.find(item => item.id === id)?.short : false;
+        let parsedData = JSON.parse(jsonData);
         dataTables.push({
             'id': id,
-            'table': JSON.parse(jsonData),
+            'table': parsedData,
             'short': short,
             'perPage': perPage,
             'colorTable': colorTable
         });
-         console.log('dataTables', dataTables);
+        console.log('dataTables', dataTables);
     }
-    // saveJson.push(dataTables);
-    // console.log('SAVEJSON-Table', saveJson);
 }
+
+
+
+
+// function getTableData(table, count, id, perPage, colorTable) {
+//     let data = [];
+//     let keys = [];
+//
+//     console.log('########', table);
+//
+//     table.find('thead th').each(function () {
+//         let key = $(this).text().trim();
+//
+//         if (key.length == 0) {
+//             key = 0;
+//         }
+//         keys.push(key);
+//     });
+//
+//     table.find('tbody tr').each(function () {
+//         var values = [];
+//         $(this).find('th').each(function () {
+//
+//             let val = $(this).text().trim()
+//             values.push(val);
+//         });
+//
+//         var entry = {};
+//         for (var i = 0; i < keys.length; i++) {
+//             entry[keys[i]] = values[i];
+//         }
+//         data.push(entry);
+//     });
+//
+//
+//     var jsonData = JSON.stringify(data);
+//     // let t = builderJson.dataTables.find(item => item.id === id)
+//     // if (builderJson.dataTables && builderJson.dataTables.length > 0
+//     //     && t.table.length >= data.length) {
+//     //     jsonData = JSON.stringify(t.table);
+//     //     console.log('jsonDataLength', t.table.length);
+//     // } else {
+//     //     jsonData = JSON.stringify(data);
+//     //     console.log('jsonDataLength', data.length);
+//     // }
+//
+//     let tableName = `table${count}`;
+//     if (!dataTables.some(table => table.hasOwnProperty(tableName))) {
+//         // table.attr('data-table', `${tableName}: ${jsonData.replace(/['\\"]/g, '')}`);
+//
+//         console.log('000000', builderJson.dataTables)
+//
+//         var tables = {};
+//         // let bool = false;
+//         //
+//         // if (
+//         //     builderJson.length > 0 &&
+//         //     typeof builderJson.dataTables !== "undefined" &&
+//         //     builderJson.dataTables.length > 0
+//         // ) {
+//         //     const dataTable = builderJson.dataTables.find(item => item.id === id);
+//         //
+//         //     console.log(dataTable.table.length)
+//         //
+//         //     if (dataTable && dataTable.table.length > 100) {
+//         //         dataTable.short = true;
+//         //         bool = true;
+//         //     } else {
+//         //         if (dataTable) {
+//         //             dataTable.short = false;
+//         //         }
+//         //     }
+//         // }
+//
+//         let short = builderJson.dataTables ? builderJson.dataTables.find(item => item.id === id) : null;
+//
+//         console.log(short)
+//
+//          short = builderJson.dataTables && typeof short !== "undefined" ?  short.short : false
+//         tables[tableName] = JSON.parse(jsonData);
+//         dataTables.push({
+//             'id': id,
+//             'table': JSON.parse(jsonData),
+//             'short': short,
+//             'perPage': perPage,
+//             'colorTable': colorTable
+//         });
+//          console.log('dataTables', dataTables);
+//     }
+//     // saveJson.push(dataTables);
+//     // console.log('SAVEJSON-Table', saveJson);
+// }
 
 async function addData(designHtml) {
     // await getZipFile(designHtml);
@@ -634,7 +680,7 @@ async function addData(designHtml) {
             let backColorRowOdd = $(this).find('tbody tr:nth-child(odd)').css('background-color');
             let colorTextTableRow = $(this).find('tbody th').css('color');
 
-            console.log('eweewjwyheujwhjkqwhqweqweqweqweqwe', colorTextTableRow)
+            console.log('table color', colorTextTableRow)
             let colorTable = {
                 'colorOdd': colorOdd,
                 'colorEven': colorEven,
@@ -753,7 +799,7 @@ async function addData(designHtml) {
 
     builderJson = saveJson;
 
-    // console.log('SAveJSOUPDATE', builderJson);
+    console.log('SAveJSOUPDATE', builderJson);
 }
 
 async function getZipFileUpdate(designHtml) {

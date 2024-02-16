@@ -258,14 +258,14 @@ script1.addEventListener('load', function () {
                 $this->element->setElement($dashboardId, $id, $element->type, $res, $tenant);
                 $newBuilder = $this->builder->getBuilder($dashboardId, $tenant);
                 $strData = "let dataByJson = " . json_encode($newBuilder->json) . ";\n";
-                Storage::disk('s3')->put($linkData, $strData);
+                $res2 = Storage::disk('s3')->put($linkData, $strData);
                 $sizeNewFile = round(Storage::disk('s3')->size($linkData) / 1024 / 1024, 2);
                 if ($sizeNewFile > 100) {
                     if ($oldFile) {
                         Storage::disk('s3')->put($linkData, $oldFile);
                     }
                     if ($oldFileEl) {
-                        Storage::disk('s3')->put($path, $oldFileEl);
+                        Storage::disk('s3')->put($res, $oldFileEl);
                     }
                     $this->response['error'] = true;
                     $this->response['message'] = "The file with full dashboard should be no more than 100 MB. Old file $sizeOldFile MB, but with your element $sizeNewFile MB.";

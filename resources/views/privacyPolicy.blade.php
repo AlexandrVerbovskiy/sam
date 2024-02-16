@@ -144,7 +144,7 @@
                                                                                  ?></span>
                         </div>
                         <div class="ydc-accordion-content">
-                            Your privacy is important to us. This Privacy Policy outlines how Dashboard ("we," "our," or "us")
+                            Your privacy is important to us. This Privacy Policy outlines how Dashboard builder ("we," "our," or "us")
                             collects, uses, shares, and protects your personal information when you use our website or services.
                         </div>
                     </div>

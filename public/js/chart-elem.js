@@ -613,17 +613,27 @@ $(document).on('click', '.extra-info-y-axis', function() {
       <button class="save-extra-y-label" id="save-extra-y-label">Save</button>
     </div>`
 
+
+
     if($(this).parent().find('.extra-data-block').length == 0) {
         $(this).parent().append(extraBlock);
         $(this).text('-Delete exta info');
     } else {
+        let title = $(this).parent().find('.label-y-title').val();
+        let text = $(this).parent().find('.label-y-text').val();
+        let link = $(this).parent().find('.label-y-link').val();
+
+        console.log(title, text, link)
         $(this).closest('.dataset-coordinate-item').find('.extra-data-block').remove();
         $(this).text('+Add exta info');
         $(this).removeClass('active');
-        if((this).parent().find('.extra-data-block').length == 0) {
+
+        myData.extraY = myData.extraY.filter(item => {item.title !== title && item.link !== link && item.text !== text})
+        console.log(myData.extraY)
+        $('#popupChart').remove();
+        if($(this).parent().find('.extra-data-block').length == 0) {
             let datasetName = $(this).closest('.dataset-block').find('.dataset-name').val().trim();
             let yAxis = $(this).closest('.dataset-coordinate-item').find('.y-axis').val().trim();
-            // extraDataYLabel = extraDataYLabel.filter((item) => !(item.datasetName === datasetName && item.y === yAxis));
         }
     }
 })

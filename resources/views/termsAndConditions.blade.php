@@ -146,7 +146,7 @@
                                           echo date('M-Y', $timestamp);
                                           ?>
                             <br>
-                            Please read these Terms and Conditions ("Terms") carefully before using Dashboard ("us," "we," or "our") website and services.
+                            Please read these Terms and Conditions ("Terms") carefully before using Dashboard builder ("us," "we," or "our") website and services.
                         </div>
                     </div>
                     <div class="ydc-accordion-item">
@@ -168,8 +168,6 @@
                             <span class="ydc-accordion-title-text">Use of Our Services</span>
                         </div>
                         <div class="ydc-accordion-content">
-                            You must be at least 18 years old to use our services.
-                            <br>
                             You are responsible for maintaining the confidentiality of your account credentials and for all activities conducted through your account.
                         </div>
                     </div>
@@ -181,7 +179,8 @@
                             <span class="ydc-accordion-title-text">Intellectual Property</span>
                         </div>
                         <div class="ydc-accordion-content">
-                            All content on this website, including text, graphics, logos, images, audio, and video, is the property of Dashboard and is protected by copyright and other intellectual property laws.
+                            All content on this website, including text, graphics, logos, images, audio, and video,
+                            is the property of De Meyer Consultancy and is protected by copyright and other intellectual property laws.
                             <br>
                             You may not use, reproduce, distribute, or create derivative works based on our content without our express written permission.
                         </div>
@@ -206,7 +205,7 @@
                             <span class="ydc-accordion-title-text">User Conduct</span>
                         </div>
                         <div class="ydc-accordion-content">
-                            You agree not to engage in any conduct that violates any applicable laws or regulations or is harmful to other users or Dashboard.
+                            You agree not to engage in any conduct that violates any applicable laws or regulations or is harmful to other users or Dashboard builder.
                         </div>
                     </div>
                     <div class="ydc-accordion-item">
@@ -240,7 +239,7 @@
                             <span class="ydc-accordion-title-text">Limitation of Liability</span>
                         </div>
                         <div class="ydc-accordion-content">
-                            Dashboard and its affiliates shall not be liable for any direct, indirect, incidental, special, or consequential damages arising out of or in any way connected with the use of our website or services.
+                            "Dashboard" with "De Meyer Consultancy" shall not be liable for any direct, indirect, incidental, special, or consequential damages arising out of or in any way connected with the use of our website or services.
                         </div>
                     </div>
 

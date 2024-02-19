@@ -295,4 +295,9 @@ script1.addEventListener('load', function () {
         }
         return redirect()->back();
     }
+
+    public function exportExcel(Request $request)
+    {
+
+    }
 }

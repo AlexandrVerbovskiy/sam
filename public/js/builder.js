@@ -1245,8 +1245,33 @@ $(document).on('dragover', '.block-drag', function (e) {
     e.preventDefault();
 });
 
+function deleteElementFromJson(elements, arr) {
+    elements.each(function() {
+        let id = $(this).attr('id');
+        arr = arr.filter(item => item.id !== id);
+    });
+    return arr;
+}
+
+function getAllElementsInBlock(classElem) {
+    var buildTableElementsTable = classElem.find('.build-table-wrapper .build-table');
+    builderJson.dataTables = builderJson.dataTables ? deleteElementFromJson(buildTableElementsTable, builderJson.dataTables) : [];
+    var buildTableElementsCharts = classElem.find('.isResizable active-element canvas');
+    builderJson.dataCharts = builderJson.dataCharts ? deleteElementFromJson(buildTableElementsCharts, builderJson.dataCharts) : [];
+
+    var buildTableElementsCards = classElem.find('.containers-card');
+    builderJson.cards = builderJson.cards ? deleteElementFromJson(buildTableElementsCards, builderJson.cards) : [];
+    var buildTableElementsText = classElem.find('.containers-text');
+    builderJson.textEditor = builderJson.textEditor ? deleteElementFromJson(buildTableElementsText, builderJson.textEditor) : [];
+    var buildTableElementsImgs = classElem.find('.imageWrapper .image');
+    builderJson.images = builderJson.images ? deleteElementFromJson(buildTableElementsImgs, builderJson.images) : [];
+}
+
 // delete Row
 $(document).on('click', '.delete-row', function () {
+    getAllElementsInBlock($('.build-row1.active-element'))
+
+    console.log(builderJson)
     $('.build-row1.active-element').remove();
     $('.build-row1').each(function () {
         if (!$(this).hasClass('active-element')) {
@@ -1269,6 +1294,9 @@ $(document).on('click', '.delete-row', function () {
 
 // delete Column
 $(document).on('click', '.delete-column', function () {
+    getAllElementsInBlock($('.column-elem.active-element').parent())
+
+    console.log(builderJson)
     $('.column-elem.active-element').parent().remove();
     $('.column-elem').each(function () {
         if (!$(this).hasClass('active-element')) {
@@ -1704,17 +1732,16 @@ $(document).on('drag', '.text-build', function (e) {
         }
         parentElement = parentElement.parentElement;
     }
-    if (!navigator.userAgent.includes("Firefox")) {
-        if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
-            dragText = true;
-            $('#settings-text').show();
-        } else {
-            dragText = false;
-        }
-    } else {
-        dragText = true;
-        $('#settings-text').show();
-    }
+    // if (!navigator.userAgent.includes("Firefox")) {
+    //     if (targetElement.classList.contains('block-drag') || targetElement.classList.contains('temp-span')) {
+    //         dragText = true;
+    //       // $('#settings-text').show();
+    //     } else {
+    //         dragText = false;
+    //     }
+    // } else {
+    //     dragText = true;
+    // }
 });
 
 $(document).on('dragend', '.text-build', function (e) {

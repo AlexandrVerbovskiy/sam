@@ -220,9 +220,9 @@ async function sendUpdateRequest(formData, id) {
 
          console.log('Response Update', response);
         $('.box-builder').addClass('loader-hidden');
-        // setTimeout(() => {
-        //     window.location.href = `/update-builder/${id}`;
-        // }, 200);
+        setTimeout(() => {
+            window.location.href = `/update-builder/${id}`;
+        }, 200);
         $('#notif').text('Dashboard was updated');
         $('#notif').addClass('visible-notif');
         setTimeout(() => {

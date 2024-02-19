@@ -23,5 +23,6 @@ Route::group(['middleware' => ['auth:api']], function () {
 });
 Route::post('/get-token', [App\Http\Controllers\UserController::class, 'getToken']);
 Route::get('/dashboard/tenant', [App\Http\Controllers\BuilderController::class, 'getBuilderByTenant']);
+Route::get('/export-excel', [App\Http\Controllers\BuilderController::class, 'exportExcel']);
 
 

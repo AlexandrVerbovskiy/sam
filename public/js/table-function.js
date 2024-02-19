@@ -776,6 +776,10 @@ function increaseBorderDownTable() {
 //Delete Table
 $(document).on('click', '.delete-table', function () {
     var activeElement = $('.build-table-wrapper.active-element');
+    let id = $('.build-table-wrapper.active-element .build-table').attr('id');
+    console.log('id', id);
+    let tables = builderJson.dataTables ? builderJson.dataTables.filter(item => item.id !== id) : [];
+    builderJson.dataTables = tables;
     activeElement.next().remove();
     activeElement.remove();
     $('#settings-table').hide();

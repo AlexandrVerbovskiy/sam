@@ -18,7 +18,6 @@ class Builder extends Model
         "data",
         "preview",
         "status",
-        "zip",
     ];
 
     public function company()
@@ -96,16 +95,12 @@ class Builder extends Model
 
     public function createBuilder($request, $id)
     {
-        $randomName = $request->input("name") . "_" . Str::random(10) . time() . ".zip";
-        $file = $request->file('zip');
-        $path = $file->storeAs('builders_zip', $randomName, 'public');
         return $this->create([
             "name" => $request->input("name"),
             "data" => $request->input("data"),
             "company_id" => $request->input("company_id"),
             "user_id" => $id,
             "preview" => $request->input("preview"),
-            "zip" => $path,
         ]);
     }
 
@@ -118,14 +113,9 @@ class Builder extends Model
             if (!$companyCheck) {
                 return false;
             }
-            $file = $request->file('zip');
-            if ($builder->zip)
-                Storage::disk('public')->delete($builder->zip);
-            $path = $file->storeAs('builders_zip', $builder->zip ? str_replace("builders_zip/", "", $builder->zip) : Str::random(10) . time() . ".zip", 'public');
             return $builder->update([
                 "data" => $request->input("data"),
                 "preview" => $request->input("preview"),
-                "zip" => $path
             ]);
         }
         return false;

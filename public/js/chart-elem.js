@@ -495,16 +495,15 @@ $(document).on('click', '#save-extra-y-label', function() {
 
     let indexXAxis = $(this).closest('.dataset-coordinate-item').index();
 
-  console.log(extraDataYLabel, yAxis, indexXAxis);
     let xAxis = $('.x-axis').val().split(',')[indexXAxis];
 
- console.log('labels y', extraText, extraTitle, xAxis)
+
 
     if(yAxis.length > 0) {
         const index = extraDataYLabel.findIndex(obj => obj.datasetName == datasetName
             && obj.y == yAxis
             && obj.x == xAxis);
-       console.log(index)
+
         if (index === -1) {
             let obj = {
                 datasetName: datasetName,
@@ -526,12 +525,12 @@ $(document).on('click', '#save-extra-y-label', function() {
             extraDataYLabel[index].title = extraTitle;
             extraDataYLabel[index].text = extraText;
             extraDataYLabel[index].link = extraLink;
-            console.log(extraDataYLabel)
+
             myData = {
                 ...myData,
                 extraY: extraDataYLabel,
             };
-            console.log('SAVE EXTRA Y-repeat', myData);
+
             $('.chart-container canvas.active-element').attr('data-extray', JSON.stringify(extraDataYLabel));
         }
     }
@@ -623,13 +622,13 @@ $(document).on('click', '.extra-info-y-axis', function() {
         let text = $(this).parent().find('.label-y-text').val();
         let link = $(this).parent().find('.label-y-link').val();
 
-        console.log(title, text, link)
+
         $(this).closest('.dataset-coordinate-item').find('.extra-data-block').remove();
         $(this).text('+Add exta info');
         $(this).removeClass('active');
 
         myData.extraY = myData.extraY.filter(item => {item.title !== title && item.link !== link && item.text !== text})
-        console.log(myData.extraY)
+
         $('#popupChart').remove();
         if($(this).parent().find('.extra-data-block').length == 0) {
             let datasetName = $(this).closest('.dataset-block').find('.dataset-name').val().trim();
@@ -703,7 +702,6 @@ $(document).ready(function () {
             const borderColor = $(this).find('#shape-color-chart-border').val();
             const backColor = $(this).find('#shape-color-chart-back').val();
 
-            console.log(yInputValues)
 
             yInputValues.each(function () {
                 datasetData.push(parseFloat($(this).val()));
@@ -733,8 +731,6 @@ $(document).ready(function () {
             } else {
                 title = chartTitle;
             }
-
-            console.log('datasetsLabel', $('#show-datasets').prop('checked'))
 
             $('.chart-container canvas.active-element').attr('data-datasets-labels', $('#show-datasets').prop('checked'));
 

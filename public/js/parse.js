@@ -1039,7 +1039,7 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
 
 
     console.log(searchState[tableId]);
-    
+
     updateTableDisplay(sortedRows, 1, maxRows, pagTableId, columnIndex);
     setupPagination(tableId, sortedRows.length, pagTableId, maxRows, 0, sortedRows);
     showRowCount(maxRows, 1, sortedRows.length, pagTableId);

@@ -2,14 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Company;
 use App\Models\Element;
 use App\Models\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
+use Spatie\SimpleExcel\SimpleExcelWriter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use function Symfony\Component\Translation\t;
 
 class BuilderController extends Controller
 {
@@ -76,7 +81,7 @@ class BuilderController extends Controller
 
     public function create(Request $request)
     {
-        if ($request->input("data_obj") && $request->input("name") && $request->input("data") && $request->input("company_id") && $request->input("preview") && $request->file("zip")) {
+        if ($request->input("data_obj") && $request->input("name") && $request->input("data") && $request->input("company_id") && $request->input("preview")) {
             $res = $this->builder->createBuilder($request, auth()->id());
             if ($res && $res->id) {
                 $this->element->setElements($res->id, $request->input("data_obj"));
@@ -93,7 +98,7 @@ class BuilderController extends Controller
 
     public function update(Request $request)
     {
-        if ($request->input("data_obj") && $request->input("id") && $request->input("data") && $request->input("preview") && $request->file("zip")) {
+        if ($request->input("data_obj") && $request->input("id") && $request->input("data") && $request->input("preview")) {
             $res = $this->builder->updateBuilder($request);
             if ($res) {
                 $this->element->setElements($request->input("id"), $request->input("data_obj"));
@@ -140,7 +145,7 @@ class BuilderController extends Controller
                     $cssLinks .= "<link rel='stylesheet' href='$item'>";
                 }
                 $jsLink = env("APP_URL") . '/js/parse.js';
-                $strData = "let dataByJson = " . json_encode($builder->json) . ";\n";
+                $strData = "let domain = '" . env("APP_URL") . "';\nlet dataByJson = " . json_encode($builder->json) . ";\n";
                 $linkData = $tenant ? "dashboards/$builder->id/tenants/$tenant/dataByJson.js" : "dashboards/$builder->id/dataByJson.js";
                 Storage::disk('s3')->put($linkData, $strData);
                 $pathDataByJson = env("AWS_URL") . $linkData;
@@ -257,7 +262,7 @@ script1.addEventListener('load', function () {
             if ($res && $element) {
                 $this->element->setElement($dashboardId, $id, $element->type, $res, $tenant);
                 $newBuilder = $this->builder->getBuilder($dashboardId, $tenant);
-                $strData = "let dataByJson = " . json_encode($newBuilder->json) . ";\n";
+                $strData = "let domain = '" . env("APP_URL") . "';\nlet dataByJson = " . json_encode($newBuilder->json) . ";\n";
                 $res2 = Storage::disk('s3')->put($linkData, $strData);
                 $sizeNewFile = round(Storage::disk('s3')->size($linkData) / 1024 / 1024, 2);
                 if ($sizeNewFile > 100) {
@@ -298,6 +303,163 @@ script1.addEventListener('load', function () {
 
     public function exportExcel(Request $request)
     {
+        $dataRequest = $request->input("data");
+        $tenant = $request->input("tenant");
+        try {
+            $request->validate([
+                'data' => 'required',
+            ]);
+        } catch (ValidationException $e) {
+            $this->response['message'] = $e->getMessage();
+            return response()->json($this->response, 404);
+        }
+        $dataRequest = json_decode($dataRequest, true);
+        $dashboardId = $dataRequest["dashboard_id"];
+        $id = $dataRequest["element_id"];
+        $filters = $dataRequest["filters"];
+        $sort = $dataRequest["sort"];
+        if ($dashboardId && $id) {
+            $builder = $this->builder->getBuilder($dashboardId, $tenant);
+            if (!$builder) {
+                return response()->json(['error' => true, 'message' => 'Dashboard not found.'], 404);
+            }
+            $element = $this->element->getElement($dashboardId, $id, $tenant);
+            if (!$element) {
+                return response()->json(['error' => true, 'message' => 'Element not found.'], 404);
+            }
+            switch ($element->type) {
+                case "table":
+                    $data = Storage::disk('s3')->get($element->data);
+                    $data = json_decode($data);
+                    if (!$data && !isset($data->table)) {
+                        return response()->json(['error' => true, 'message' => 'Something went wrong'], 500);
+                    }
+                    $table = $this->filterData($data->table, $filters);
+                    $table = $this->sortData($table, $sort);
+                    $i = 0;
+                    $query = new Collection($table);
+                    $writer = SimpleExcelWriter::streamDownload("$element->custom_id.xlsx");
+                    if (count($table)) {
+                        $writer->addHeader(array_keys((array)$table[0]));
+                        foreach ($query->lazy(1000) as $record) {
+                            $writer->addRow(array_values((array)$record));
+                            if ($i % 1000 === 0) {
+                                flush();
+                            }
+                            $i++;
+                        }
+                    }
+                    return $writer->toBrowser();
+                default:
+                    return response()->json(['error' => true, 'message' => 'Element type has been table or chart.'], 422);
+            }
+        }
+        return response()->json(['error' => true, 'message' => 'dashboard_id and element_id are required fields'], 400);
+    }
 
+    public function filterData($data, $filters)
+    {
+        if ($filters && is_array($filters)) {
+            foreach ($filters as $filter) {
+                $column = $filter["column"] ?? "";
+                $query = $filter["query"] ?? "";
+                switch ($filter["operator"]) {
+                    case "between":
+                        $from = $filter["from"] ?? "";
+                        $to = $filter["to"] ?? "";
+                        $typeColumn = $filter["type_column"] ?? "";
+                        switch ($typeColumn) {
+                            case 'string':
+                                $from = strtolower($from);
+                                $to = strtolower($to);
+                                foreach ($data as $key => $item) {
+                                    if (isset($item->{$column})) {
+                                        $text = strtolower($item->{$column});
+                                        if ($from > $text || $text > $to) {
+                                            unset($data[$key]);
+                                        }
+                                    }
+                                }
+                                break;
+                            case 'date':
+                                $from = Carbon::parse($from);
+                                $to = Carbon::parse($to);
+                                foreach ($data as $key => $item) {
+                                    if (isset($item->{$column})) {
+                                        $text = Carbon::parse($item->{$column});
+                                        if ($from > $text || $text > $to) {
+                                            unset($data[$key]);
+                                        }
+                                    }
+                                }
+                                break;
+                            case 'number':
+                                $from = (double)$from;
+                                $to = (double)$to;
+                                foreach ($data as $key => $item) {
+                                    if (isset($item->{$column})) {
+                                        $text = (double)$item->{$column};
+                                        if ($from > $text || $text > $to) {
+                                            unset($data[$key]);
+                                        }
+                                    }
+                                }
+                                break;
+                            default:
+                                break;
+                        }
+                        break;
+                    case "contains":
+                        foreach ($data as $key => $item) {
+                            if (isset($item->{$column})) {
+                                if (!str_contains($item->{$column}, $query)) {
+                                    unset($data[$key]);
+                                }
+                            }
+                        }
+                        break;
+                    case "start_with":
+                        foreach ($data as $key => $item) {
+                            if (isset($item->{$column})) {
+                                if (!str_starts_with($item->{$column}, $query)) {
+                                    unset($data[$key]);
+                                }
+                            }
+                        }
+                        break;
+                    case "exact":
+                        foreach ($data as $key => $item) {
+                            if (isset($item->{$column})) {
+                                if (!($item->{$column} === $query)) {
+                                    unset($data[$key]);
+                                }
+                            }
+                        }
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+        return array_values($data);
+    }
+
+    public function sortData($data, $sort)
+    {
+        if (isset($sort["column"]) && $sort["column"]) {
+            $sortDirection = $sort["direction"] ?? "descending";
+            $sortKey = $sort["column"];
+            usort($data, function ($item1, $item2) use ($sortKey, $sortDirection) {
+                if ($item1->$sortKey == $item2->$sortKey) {
+                    return 0;
+                }
+                $comparison = ($item1->$sortKey < $item2->$sortKey) ? -1 : 1;
+                if ($sortDirection == 'descending') {
+                    $comparison = -$comparison;
+                }
+                return $comparison;
+            });
+        }
+        return $data;
     }
 }

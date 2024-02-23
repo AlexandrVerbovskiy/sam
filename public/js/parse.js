@@ -33,7 +33,7 @@ function initializeSearchState(tableId, columnCount) {
             filteredRows: [],
             queries: new Array(columnCount).fill(''),
             types: new Array(columnCount).fill('contains'),
-            between: new Array(columnCount).fill({ 'from': "", "to": "" }),
+            between: new Array(columnCount).fill({'from': "", "to": ""}),
             type_column: new Array(columnCount).fill(''),
             columnsNames: [],
             visibleRows: [],
@@ -720,13 +720,13 @@ function handleSearchTypeChange(tableElem, tableId, pagTableId, columnIndex, per
             });
             input.dispatchEvent(event);
         });
-        searchState[tableId].between[columnIndex] = { 'from': "", 'to': "" };
+        searchState[tableId].between[columnIndex] = {'from': "", 'to': ""};
     }
 }
 
 function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, canvas) {
     if (currentChart) {
-        var elements = currentChart.getElementsAtEventForMode(event, "point", { intersect: true });
+        var elements = currentChart.getElementsAtEventForMode(event, "point", {intersect: true});
 
         if (elements.length) {
             var canvasPosition = canvas.getBoundingClientRect();
@@ -973,7 +973,7 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
     }
 
     if (searchType === 'between') {
-        searchState[tableId].between[columnIndex] = { 'from': '', 'to': '' };
+        searchState[tableId].between[columnIndex] = {'from': '', 'to': ''};
         const fromInput = document.querySelector(`#searchFrom-${tableId}-${columnIndex}`);
         const toInput = document.querySelector(`#searchTo-${tableId}-${columnIndex}`);
         searchState[tableId].between[columnIndex]['from'] = fromInput.value || '';
@@ -1115,30 +1115,30 @@ function parseCustomDate(text) {
             regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/,
             mapper: (d, m, y, h, min, s) => new Date(y, m - 1, d, h, min, s)
         },
-        { regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, mapper: (d, m, y) => new Date(y, m - 1, d) },
+        {regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, mapper: (d, m, y) => new Date(y, m - 1, d)},
         {
             regex: /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/,
             mapper: (y, m, d, h, min, s) => new Date(y, m - 1, d, h, min, s)
         },
-        { regex: /^(\d{4})-(\d{2})-(\d{2})$/, mapper: (y, m, d) => new Date(y, m - 1, d) },
+        {regex: /^(\d{4})-(\d{2})-(\d{2})$/, mapper: (y, m, d) => new Date(y, m - 1, d)},
         {
             regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/,
             mapper: (m, d, y, h, min, s) => new Date(y, m - 1, d, h, min, s)
         },
-        { regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, mapper: (m, d, y) => new Date(y, m - 1, d) },
+        {regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, mapper: (m, d, y) => new Date(y, m - 1, d)},
         {
             regex: /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})$/,
             mapper: (y, m, d, h, min, s) => new Date(y, m - 1, d, h, min, s)
         },
-        { regex: /^(\d{4})\/(\d{2})\/(\d{2})$/, mapper: (y, m, d) => new Date(y, m - 1, d) },
+        {regex: /^(\d{4})\/(\d{2})\/(\d{2})$/, mapper: (y, m, d) => new Date(y, m - 1, d)},
         {
             regex: /^(\d{1,2})-(\d{1,2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})$/,
             mapper: (d, m, y, h, min, s) => new Date(y, m - 1, d, h, min, s)
         },
-        { regex: /^(\d{1,2})-(\d{1,2})-(\d{4})$/, mapper: (d, m, y) => new Date(y, m - 1, d) }
+        {regex: /^(\d{1,2})-(\d{1,2})-(\d{4})$/, mapper: (d, m, y) => new Date(y, m - 1, d)}
     ];
 
-    for (const { regex, mapper } of formats) {
+    for (const {regex, mapper} of formats) {
         const match = text.match(regex);
         if (match) {
             return mapper(...match.slice(1).map(Number));
@@ -1286,67 +1286,17 @@ function getActivePage(currentPage, pagTableId) {
 }
 
 async function getTableExcelFromChart(nameChart, chart) {
-    if (domain) {
-        let dataObj = {
-            "dashboard_id": document.querySelector('body').getAttribute('data-id'),
-            "element_id": nameChart,
-            "sort": {},
-            "filters": []
-        };
-        let raw = JSON.stringify(dataObj);
-        let url = domain + "/api/export-excel?data=" + encodeURIComponent(raw);
-        console.log(dataObj);
-        window.location.href = url;
-    } else {
-        const chartData = {
-            type: chart.type,
-            labels: chart.labels,
-            datasets: chart.datasets,
-        };
-
-        let workbook = new ExcelJS.Workbook();
-        let worksheet = workbook.addWorksheet("Test");
-
-        const titleCell = worksheet.getCell(1, 1);
-        titleCell.value = `Data from Chart ${nameChart}`;
-        titleCell.font = {
-            size: 14,
-            bold: true,
-        };
-        worksheet.mergeCells(1, 1, 1, chartData.labels.length);
-
-        let labels = chartData.labels;
-        let temp = [" "];
-        labels = temp.concat(labels);
-        labels.forEach((label, idx) => {
-            let cell = worksheet.getCell(3, idx + 1);
-            cell.value = label;
-            cell.fill = {
-                type: "pattern",
-                pattern: "solid",
-                fgColor: { argb: "5ed690" },
-            };
-            applyBorderStyle(cell);
-            cell.font = {
-                bold: true,
-            };
-        });
-
-        chartData.datasets.forEach((dataset) => {
-            let rowIdx = chartData.datasets.indexOf(dataset) + 4;
-            let labelCell = worksheet.getCell(rowIdx, 1);
-            labelCell.value = dataset.label;
-            applyBorderStyle(labelCell);
-            dataset.data.forEach((data, colIdx) => {
-                let dataCell = worksheet.getCell(rowIdx, colIdx + 2);
-                dataCell.value = data;
-
-                applyBorderStyle(dataCell);
-            });
-        });
-
-        await exportExcelFile(workbook, nameChart);
-    }
+    let newDomain = domain ? domain : 'https://builder.demec.io';
+    let dataObj = {
+        "dashboard_id": document.querySelector('body').getAttribute('data-id'),
+        "element_id": nameChart,
+        "sort": {},
+        "filters": []
+    };
+    let raw = JSON.stringify(dataObj);
+    let url = newDomain + "/api/export-excel?data=" + encodeURIComponent(raw);
+    console.log(dataObj);
+    window.location.href = url;
 }
 
 async function exportExcelFile(workbook, nameChart) {
@@ -1356,10 +1306,10 @@ async function exportExcelFile(workbook, nameChart) {
 
 function applyBorderStyle(cell) {
     cell.border = {
-        top: { style: "thin" },
-        left: { style: "thin" },
-        bottom: { style: "thin" },
-        right: { style: "thin" },
+        top: {style: "thin"},
+        left: {style: "thin"},
+        bottom: {style: "thin"},
+        right: {style: "thin"},
     };
 }
 
@@ -1429,56 +1379,10 @@ async function getTableExcelFromTable(tableElem, tableData) {
     }
 
     console.log(filteredObj);
-
-    if (domain) {
-        let raw = JSON.stringify(filteredObj);
-        let url = domain + "/api/export-excel?data=" + encodeURIComponent(raw);
-        window.location.href = url;
-    } else {
-        let t = tableData.length;
-        let counter = Math.ceil(t / 20000);
-        for (let i = 0; i < counter; i++) {
-            let start = i * 20000;
-            let end = start + 20000 < t ? start + 20000 : t;
-            let tmpData = tableData.slice(start, end);
-            let workbook = new ExcelJS.Workbook();
-            let worksheet = workbook.addWorksheet("Test");
-
-            const titleCell = worksheet.getCell(1, 1);
-            titleCell.value = `Data from Table: ${tableName}`;
-            titleCell.font = {
-                size: 16,
-                bold: true,
-            };
-            worksheet.mergeCells(1, 1, 1, Object.keys(tableData[0]).length);
-
-            let columnKeys = Object.keys(tableData[0]);
-
-            let headerRow = worksheet.addRow(columnKeys);
-            headerRow.font = { bold: true };
-            headerRow.eachCell((cell) => {
-                cell.fill = {
-                    type: "pattern",
-                    pattern: "solid",
-                    fgColor: { argb: "5ed690" },
-                };
-                applyBorderStyle(cell);
-            });
-
-            tmpData.forEach((rowData) => {
-                let dataRow = worksheet.addRow(columnKeys.map((columnName) => rowData[columnName]));
-                dataRow.eachCell((cell) => {
-                    applyBorderStyle(cell);
-                    cell.font = {
-                        bold: false,
-                    };
-                });
-            });
-
-            setColumnWidths(worksheet, tableData, columnKeys);
-            await exportExcelFile(workbook, tableName);
-        }
-    }
+    let newDomain = domain ? domain : 'https://builder.demec.io';
+    let raw = JSON.stringify(filteredObj);
+    let url = newDomain + "/api/export-excel?data=" + encodeURIComponent(raw);
+    window.location.href = url;
     loading.remove();
 }
 

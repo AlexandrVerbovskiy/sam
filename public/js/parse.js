@@ -384,7 +384,7 @@ async function index() {
                     <label for="searchContains-${tableId}-${j}" class="radio-filter-table-label">Contains</label>
                 </div>
                 <div class="radio-filter-table">
-                    <input type="radio" name="searchType-${tableId}-${j}" value="startsWith" id="searchStartsWith-${tableId}-${j}">
+                    <input type="radio" name="searchType-${tableId}-${j}" value="start_with" id="searchStartsWith-${tableId}-${j}">
                     <label for="searchStartsWith-${tableId}-${j}" class="radio-filter-table-label">Start with</label>
                 </div>
                 <div class="radio-filter-table">
@@ -994,7 +994,7 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
             const lowerQuery = query.toLowerCase();
             return lowerText.includes(lowerQuery);
         },
-        'startsWith': (text, query) => {
+        'start_with': (text, query) => {
             const words = text.split(' ');
             const sanitizedQuery = query.toLowerCase().trim();
             return words.some(word => word.toLowerCase().startsWith(sanitizedQuery));
@@ -1051,7 +1051,7 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
             switch (searchType) {
                 case 'exact':
                 case 'contains':
-                case 'startsWith':
+                case 'start_with':
                     match = match && filterMethods[searchType](cell.toLowerCase(), query);
                     break;
                 case 'between':

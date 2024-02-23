@@ -342,6 +342,7 @@ script1.addEventListener('load', function () {
                     $table = $this->sortData($table, $sort);
                     $i = 0;
                     $query = new Collection($table);
+                    dd($table, $query);
                     $writer = SimpleExcelWriter::streamDownload("$element->custom_id.$format");
                     if (count($table)) {
                         $writer->addHeader(array_keys((array)$table[0]));

@@ -952,8 +952,6 @@ function createCardHTML(cardData) {
 
 
 let flag = false;
-let count1 = 0;
-let count2 = 0;
 
 function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRows, pagTableId, searchType) {
     let tableData = fullTableJson.filter(item => item.id === tableId);

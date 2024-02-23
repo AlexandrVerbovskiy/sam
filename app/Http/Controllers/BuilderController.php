@@ -9,6 +9,7 @@ use App\Models\Company;
 use App\Models\Element;
 use App\Models\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use Spatie\SimpleExcel\SimpleExcelWriter;
@@ -342,8 +343,8 @@ script1.addEventListener('load', function () {
                     $table = $this->sortData($table, $sort);
                     $i = 0;
                     $query = new Collection($table);
-                    dd($table, $query);
                     $writer = SimpleExcelWriter::streamDownload("$element->custom_id.$format");
+                    Log::info("res", ['writer' => $writer]);
                     if (count($table)) {
                         $writer->addHeader(array_keys((array)$table[0]));
                         foreach ($query->lazy(1000) as $record) {

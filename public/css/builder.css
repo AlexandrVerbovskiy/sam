@@ -1605,7 +1605,7 @@ input[type="radio"]:checked:after {
 .show-btn-filter {
     position: absolute;
     right: 10px;
-    z-index: 99999999;
+    z-index: 9;
     top: 0px;
     cursor: pointer;
 }

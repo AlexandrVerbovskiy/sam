@@ -344,7 +344,6 @@ script1.addEventListener('load', function () {
                     $i = 0;
                     $query = new Collection($table);
                     $writer = SimpleExcelWriter::streamDownload("$element->custom_id.$format");
-                    Log::info("res", ['writer' => $writer]);
                     if (count($table)) {
                         $writer->addHeader(array_keys((array)$table[0]));
                         foreach ($query->lazy(1000) as $record) {
@@ -386,7 +385,7 @@ script1.addEventListener('load', function () {
             foreach ($filters as $filter) {
                 $column = $filter["column"] ?? "";
                 $query = $filter["query"] ?? "";
-                $query = strtolower($filter["query"]);
+                $query = strtolower($query);
                 switch ($filter["operator"]) {
                     case "between":
                         $from = $filter["from"] ?? "";

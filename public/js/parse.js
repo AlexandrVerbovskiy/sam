@@ -1287,6 +1287,8 @@ async function getTableExcelFromChart(nameChart, chart) {
     let newDomain = domain ? domain : 'https://builder.demec.io';
     let dataObj = {
         "dashboard_id": document.querySelector('body').getAttribute('data-id'),
+        "tenant": document.querySelector('body').getAttribute('data-tenant') !== ""
+            ? document.querySelector('body').getAttribute('data-tenant') : null,
         "element_id": nameChart,
         "sort": {},
         "filters": []
@@ -1364,6 +1366,8 @@ async function getTableExcelFromTable(tableElem, tableData) {
 
     let filteredObj = {
         "dashboard_id": document.querySelector('body').getAttribute('data-id'),
+        "tenant": document.querySelector('body').getAttribute('data-tenant') !== ""
+            ? document.querySelector('body').getAttribute('data-tenant') : null,
         "element_id": tableName,
         "sort": {
             "column": searchState[tableName].sort.column || "",
@@ -1380,8 +1384,8 @@ async function getTableExcelFromTable(tableElem, tableData) {
     let newDomain = domain ? domain : 'https://builder.demec.io';
     let raw = JSON.stringify(filteredObj);
     let url = newDomain + "/api/export-excel?data=" + encodeURIComponent(raw);
-    window.location.href = url;
     loading.remove();
+    window.location.href = url;
 }
 
 function setColumnWidths(worksheet, tableRows, columnKeys) {

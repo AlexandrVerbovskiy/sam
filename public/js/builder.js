@@ -114,8 +114,8 @@ $(document).ready(function () {
                         $('#notif').addClass('visible-notif');
                         document.getElementsByClassName('drop-wrapper')[0].innerHTML = builderDataHtml;
                         renderingBuilder(response.data.json);
-                        $('#download-html').hide();
                         $('.update-btn-block').hide();
+                        $('#download-html').attr('href', `/builder/export?id=${builderId}&tenant=${tenant}`)
                     }
                 },
                 error: function (xhr, status, error) {

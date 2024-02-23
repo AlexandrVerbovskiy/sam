@@ -138,8 +138,9 @@ class Element extends Model
 //                "data" => json_encode($data),
 //                "tenant" => $tenant,
 //            ]);
-            $element = $this->where("builder_id", $dashboardId)->where("custom_id", $id)->where("tenant", $tenant)->first();
+//            $element = $this->where("builder_id", $dashboardId)->where("custom_id", $id)->where("tenant", $tenant)->first();
         }
+        $element = $this->where("builder_id", $dashboardId)->where("custom_id", $id)->where("tenant", $tenant)->first();
         return $element;
     }
 }

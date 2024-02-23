@@ -176,14 +176,15 @@ script1.addEventListener('load', function () {
         console.log('script1 загружен и выполнен');
         document.head.appendChild(script2);
         script2.addEventListener('load', function () {
-            document.getElementById('loader').style.display = 'none';
+            document.getElementById('loader').remove();
         })
 })
 });
 </script>
                 ";
                 $fileJContents = "$startJs";
-                $html = file_get_contents($fileLibPath) . "$cssLinks $fileJContents<body data-id='$builder->id' class='api'>" . $builder->data . "</body></html>";
+                $textTenant = $tenant ?: "";
+                $html = file_get_contents($fileLibPath) . "$cssLinks $fileJContents<body data-id='$builder->id' data-tenant='$textTenant' class='api'>" . $builder->data . "</body></html>";
                 $html = str_replace(["\n", "\r"], "", $html);
                 $this->response = [
                     "error" => false,
@@ -305,7 +306,6 @@ script1.addEventListener('load', function () {
     public function exportExcel(Request $request)
     {
         $dataRequest = $request->input("data");
-        $tenant = $request->input("tenant");
         try {
             $request->validate([
                 'data' => 'required',
@@ -319,6 +319,7 @@ script1.addEventListener('load', function () {
         $id = $dataRequest["element_id"];
         $filters = $dataRequest["filters"];
         $sort = $dataRequest["sort"];
+        $tenant = $dataRequest["tenant"] ?? null;
         $format = $dataRequest["format"] ?? "xlsx";
         if ($format !== "xlsx" && $format !== "csv") {
             $format = "xlsx";

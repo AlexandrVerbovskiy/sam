@@ -1,6 +1,7 @@
 var myChartsItems = {};
 var data;
 var body = document.querySelector("body");
+
 var iconExcel =
     '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><defs><linearGradient id="a" x1="4.494" y1="-2092.086" x2="13.832" y2="-2075.914" gradientTransform="translate(0 2100)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#18884f"></stop><stop offset="0.5" stop-color="#117e43"></stop><stop offset="1" stop-color="#0b6631"></stop></linearGradient></defs><title>file_type_excel</title><path d="M19.581,15.35,8.512,13.4V27.809A1.192,1.192,0,0,0,9.705,29h19.1A1.192,1.192,0,0,0,30,27.809h0V22.5Z" style="fill:#185c37"></path><path d="M19.581,3H9.705A1.192,1.192,0,0,0,8.512,4.191h0V9.5L19.581,16l5.861,1.95L30,16V9.5Z" style="fill:#21a366"></path><path d="M8.512,9.5H19.581V16H8.512Z" style="fill:#107c41"></path><path d="M16.434,8.2H8.512V24.45h7.922a1.2,1.2,0,0,0,1.194-1.191V9.391A1.2,1.2,0,0,0,16.434,8.2Z" style="opacity:0.10000000149011612;isolation:isolate"></path><path d="M15.783,8.85H8.512V25.1h7.271a1.2,1.2,0,0,0,1.194-1.191V10.041A1.2,1.2,0,0,0,15.783,8.85Z" style="opacity:0.20000000298023224;isolation:isolate"></path><path d="M15.783,8.85H8.512V23.8h7.271a1.2,1.2,0,0,0,1.194-1.191V10.041A1.2,1.2,0,0,0,15.783,8.85Z" style="opacity:0.20000000298023224;isolation:isolate"></path><path d="M15.132,8.85H8.512V23.8h6.62a1.2,1.2,0,0,0,1.194-1.191V10.041A1.2,1.2,0,0,0,15.132,8.85Z" style="opacity:0.20000000298023224;isolation:isolate"></path><path d="M3.194,8.85H15.132a1.193,1.193,0,0,1,1.194,1.191V21.959a1.193,1.193,0,0,1-1.194,1.191H3.194A1.192,1.192,0,0,1,2,21.959V10.041A1.192,1.192,0,0,1,3.194,8.85Z" style="fill:url(#a)"></path><path d="M5.7,19.873l2.511-3.884-2.3-3.862H7.758L9.013,14.6c.116.234.2.408.238.524h.017c.082-.188.169-.369.26-.546l1.342-2.447h1.7l-2.359,3.84,2.419,3.905H10.821l-1.45-2.711A2.355,2.355,0,0,1,9.2,16.8H9.176a1.688,1.688,0,0,1-.168.351L7.515,19.873Z" style="fill:#fff"></path><path d="M28.806,3H19.581V9.5H30V4.191A1.192,1.192,0,0,0,28.806,3Z" style="fill:#33c481"></path><path d="M19.581,16H30v6.5H19.581Z" style="fill:#107c41"></path></g></svg>';
 
@@ -33,7 +34,13 @@ function initializeSearchState(tableId, columnCount) {
             queries: new Array(columnCount).fill(''),
             types: new Array(columnCount).fill('contains'),
             between: new Array(columnCount).fill({'from': "", "to": ""}),
+            type_column: new Array(columnCount).fill(''),
+            columnsNames: [],
             visibleRows: [],
+            sort: {
+                "column": "",
+                "direction": ""
+            },
         };
     }
 }
@@ -50,43 +57,38 @@ async function index() {
             data.dataCharts.forEach((chartData) => {
                 const canvasId = chartData.id;
                 const canvas = document.getElementById(canvasId);
-
-                const ctx = canvas.getContext("2d");
-                console.log('rrr');
-                if (chartData.labels) {
-                    const config = {
-                        type: chartData.type,
-                        data: {
-                            labels: chartData.labels,
-                            datasets: chartData.datasets,
-                            // showDatasetLabels: chartData.showDatasetLabels
-                        },
-                        options: {
-                            plugins: {
-                                legend: {
-                                    display: chartData.showDatasetLabels,
-                                },
-                                title: {
-                                    display: chartData.titleChart.display,
-                                    text: chartData.titleChart.text,
-                                },
-                            },
-                            responsive: true,
-                            maintainAspectRatio: true,
-                            aspectRatio: 2,
-                        },
-                    };
-
-                    console.log('123', config.options.plugins.legend.display);
-
-                    let myChart = new Chart(ctx, config);
-                    myChartsItems[canvasId] = myChart;
-                    console.log('DATASENT-Chart', myChart);
-                } else {
-                    console.error(`chartData.labels is undefined for canvas with id ${canvasId}.`);
-                }
-
                 if (canvas) {
+                    const ctx = canvas.getContext("2d");
+                    if (chartData.labels) {
+                        const config = {
+                            type: chartData.type,
+                            data: {
+                                labels: chartData.labels,
+                                datasets: chartData.datasets,
+                            },
+                            options: {
+                                plugins: {
+                                    legend: {
+                                        display: chartData.showDatasetLabels,
+                                    },
+                                    title: {
+                                        display: chartData.titleChart.display,
+                                        text: chartData.titleChart.text,
+                                    },
+                                },
+                                responsive: true,
+                                maintainAspectRatio: true,
+                                aspectRatio: 2,
+                            },
+                        };
+
+                        let myChart = new Chart(ctx, config);
+                        myChartsItems[canvasId] = myChart;
+                        console.log('DATASENT-Chart', myChart);
+                    } else {
+                        console.error(`chartData.labels is undefined for canvas with id ${canvasId}.`);
+                    }
+
                     const chartContainer = canvas.closest(".isResizable");
                     const table = chartContainer.querySelector(".chart-table");
 
@@ -209,7 +211,7 @@ async function index() {
                         let chart = data.dataCharts.find((item) => item.id == nameChart);
 
                         btnChart.addEventListener("click", () => {
-                            getTableExcelFromChart(canvas, nameChart, chart);
+                            getTableExcelFromChart(nameChart, chart);
                         });
 
                         canvas.closest(".isResizable").prepend(btnChart);
@@ -293,7 +295,10 @@ async function index() {
                         'fullTable': data.dataTables[index].table
                     });
 
-                    let tableRows = data.dataTables[index].table.length > data.dataTables[index].perPage ? data.dataTables[index].table.splice(0, data.dataTables[index].perPage) : data.dataTables[index].table;
+                    let columnsNames = Object.keys(data.dataTables[index].table[0])
+
+                    let tableRows = data.dataTables[index].table.length > data.dataTables[index].perPage ? data.dataTables[index].table.slice(0, data.dataTables[index].perPage) : data.dataTables[index].table.slice();
+
                     let tableId = data.dataTables[index].id;
                     let perPage = data.dataTables[index].perPage;
 
@@ -409,6 +414,8 @@ async function index() {
                                 initializeSearchState(tableId, columnCount);
                             }
 
+                            searchState[tableId].columnsNames = columnsNames
+
                             searchState[tableId].queries[[columnIndex]] = query;
                             searchType = searchState[tableId].types[columnIndex];
 
@@ -438,6 +445,14 @@ async function index() {
                     });
 
                     tableElem.appendChild(tbody);
+
+                    if (!searchState[data.dataTables[index].id]) {
+                        let columnsNames = Object.keys(data.dataTables[index].table[0]);
+                        console.log(data.dataTables[index].id, columnsNames.length)
+                        initializeSearchState(data.dataTables[index].id, columnsNames.length);
+                        searchState[data.dataTables[index].id].columnsNames = columnsNames;
+                        searchState[data.dataTables[index].id].filteredRows = fullTableJson[index].fullTable;
+                    }
 
                     setupPagination(tableId, fullTableJson[index].fullTable.length, pagTableId, perPage, 0, blockT);
                     showRowCount(perPage, 1, fullTableJson[index].fullTable.length, pagTableId);
@@ -491,6 +506,11 @@ async function index() {
                 let tableId = table.getAttribute('id');
                 let maxRows = table.closest(".build-table-wrapper").getAttribute("data-perpage");
                 let columnIndex = Array.from(th.parentElement.children).indexOf(th);
+
+                let childNodes = th.childNodes;
+                let textNode = Array.from(childNodes).find(node => node.nodeType === Node.TEXT_NODE);
+                let columnName = textNode ? textNode.textContent.trim() : '';
+
                 let tbody = table.querySelector("tbody");
                 let pagBlock = table.closest(".build-table-wrapper").nextElementSibling;
                 let pagTableId = pagBlock.getAttribute("id");
@@ -503,8 +523,13 @@ async function index() {
                 filterBlock.classList.remove('visible-block');
                 let showBlock = th.querySelector('.show-btn-filter');
                 showBlock.innerHTML = hideFilter;
+                let direction = currentDirection === "asc" ? "ascending" : "descending";
 
                 let filteredRows = [];
+                searchState[tableId].sort = {
+                    "column": columnName,
+                    "direction": direction
+                }
 
                 if (searchState[tableId] && searchState[tableId].filteredRows.length > 0) {
                     filteredRows = searchState[tableId].filteredRows;
@@ -535,8 +560,17 @@ async function index() {
                         let aTds = Object.values(a);
                         let bTds = Object.values(b);
 
-                        let aValue = aTds[columnIndex] ? aTds[columnIndex].trim() : "";
-                        let bValue = bTds[columnIndex] ? bTds[columnIndex].trim() : "";
+                        let aValue = aTds[columnIndex] !== undefined && aTds[columnIndex] !== null
+                            ? typeof aTds[columnIndex] !== 'number'
+                                ? aTds[columnIndex].trim()
+                                : aTds[columnIndex]
+                            : "";
+
+                        let bValue = bTds[columnIndex] !== undefined && bTds[columnIndex] !== null
+                            ? typeof bTds[columnIndex] !== 'number'
+                                ? bTds[columnIndex].trim()
+                                : bTds[columnIndex]
+                            : "";
 
                         let aIsNumber = !isNaN(aValue);
                         let bIsNumber = !isNaN(bValue);
@@ -555,6 +589,7 @@ async function index() {
 
                         return currentDirection === "asc" ? compareResult : -compareResult;
                     });
+
 
                     loading.remove();
 
@@ -966,10 +1001,11 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
         },
         'between': (text, from, to) => {
             if (from.length > 0 && to.length > 0) {
-                const dataType = isDateTimeOrDate(text) ? isDateTimeOrDate(text) : (isNumeric(text) ? 'numeric' : 'text');
+                const dataType = isDateTimeOrDate(text) ? isDateTimeOrDate(text) : (isNumeric(text) ? 'number' : 'string');
                 switch (dataType) {
                     case 'datetime':
                     case 'date':
+                        searchState[tableId].type_column[columnIndex] = dataType;
                         text = new Date(text.trim());
                         from = new Date(from.trim());
                         to = new Date(to.trim());
@@ -978,7 +1014,8 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
                         } else {
                             return false;
                         }
-                    case 'numeric':
+                    case 'number':
+                        searchState[tableId].type_column[columnIndex] = dataType;
                         const numericText = parseFloat(text);
                         const numericFrom = parseFloat(from.trim());
                         const numericTo = parseFloat(to.trim());
@@ -987,13 +1024,15 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
                         } else {
                             return false;
                         }
-                    case 'text':
+                    case 'string':
+                        searchState[tableId].type_column[columnIndex] = dataType;
                         const words = text.split(' ');
                         if (words.some(word => word.toLowerCase() >= from.toLowerCase() && word.toLowerCase() <= to.toLowerCase())) {
                             return true;
                         } else {
                             return false;
                         }
+
                     default:
                         return false;
                 }
@@ -1246,55 +1285,18 @@ function getActivePage(currentPage, pagTableId) {
     }
 }
 
-async function getTableExcelFromChart(chartCanvas, nameChart, chart) {
-    const chartData = {
-        type: chart.type,
-        labels: chart.labels,
-        datasets: chart.datasets,
+async function getTableExcelFromChart(nameChart, chart) {
+    let newDomain = domain ? domain : 'https://builder.demec.io';
+    let dataObj = {
+        "dashboard_id": document.querySelector('body').getAttribute('data-id'),
+        "element_id": nameChart,
+        "sort": {},
+        "filters": []
     };
-
-    let workbook = new ExcelJS.Workbook();
-    let worksheet = workbook.addWorksheet("Test");
-
-    const titleCell = worksheet.getCell(1, 1);
-    titleCell.value = `Data from Chart ${nameChart}`;
-    titleCell.font = {
-        size: 14,
-        bold: true,
-    };
-    worksheet.mergeCells(1, 1, 1, chartData.labels.length);
-
-    let labels = chartData.labels;
-    let temp = [" "];
-    labels = temp.concat(labels);
-    labels.forEach((label, idx) => {
-        let cell = worksheet.getCell(3, idx + 1);
-        cell.value = label;
-        cell.fill = {
-            type: "pattern",
-            pattern: "solid",
-            fgColor: {argb: "5ed690"},
-        };
-        applyBorderStyle(cell);
-        cell.font = {
-            bold: true,
-        };
-    });
-
-    chartData.datasets.forEach((dataset) => {
-        let rowIdx = chartData.datasets.indexOf(dataset) + 4;
-        let labelCell = worksheet.getCell(rowIdx, 1);
-        labelCell.value = dataset.label;
-        applyBorderStyle(labelCell);
-        dataset.data.forEach((data, colIdx) => {
-            let dataCell = worksheet.getCell(rowIdx, colIdx + 2);
-            dataCell.value = data;
-
-            applyBorderStyle(dataCell);
-        });
-    });
-
-    await exportExcelFile(workbook, nameChart);
+    let raw = JSON.stringify(dataObj);
+    let url = newDomain + "/api/export-excel?data=" + encodeURIComponent(raw);
+    console.log(dataObj);
+    window.location.href = url;
 }
 
 async function exportExcelFile(workbook, nameChart) {
@@ -1309,6 +1311,36 @@ function applyBorderStyle(cell) {
         bottom: {style: "thin"},
         right: {style: "thin"},
     };
+}
+
+function createFilters(sourceObject) {
+    console.log(sourceObject)
+    let filters = [];
+    sourceObject.queries.forEach((query, index) => {
+        if (query.trim() !== "") {
+            let filter = {
+                "operator": sourceObject.types[index],
+                "column": sourceObject.columnsNames[index],
+                "query": query
+            };
+            filters.push(filter);
+        }
+    });
+
+    sourceObject.between.forEach((betweenObj, index) => {
+        if (betweenObj.from.trim() !== "" && betweenObj.to.trim() !== "") {
+            let filter = {
+                "operator": "between",
+                "column": sourceObject.columnsNames[index],
+                "type_column": sourceObject.type_column[index],
+                "from": betweenObj.from,
+                "to": betweenObj.to
+            };
+            filters.push(filter);
+        }
+    });
+
+    return filters;
 }
 
 async function getTableExcelFromTable(tableElem, tableData) {
@@ -1328,52 +1360,29 @@ async function getTableExcelFromTable(tableElem, tableData) {
     loading.appendChild(wrapper);
     let body = document.querySelector('body');
 
-
     body.appendChild(loading);
 
-    let t = tableData.length;
-    let counter = Math.ceil(t / 20000);
-    for (let i = 0; i < counter; i++) {
-        let start = i * 20000;
-        let end = start + 20000 < t ? start + 20000 : t;
-        let tmpData = tableData.slice(start, end);
-        let workbook = new ExcelJS.Workbook();
-        let worksheet = workbook.addWorksheet("Test");
+    let filters = createFilters(searchState[tableName]);
 
-        const titleCell = worksheet.getCell(1, 1);
-        titleCell.value = `Data from Table: ${tableName}`;
-        titleCell.font = {
-            size: 16,
-            bold: true,
-        };
-        worksheet.mergeCells(1, 1, 1, Object.keys(tableData[0]).length);
+    let filteredObj = {
+        "dashboard_id": document.querySelector('body').getAttribute('data-id'),
+        "element_id": tableName,
+        "sort": {
+            "column": searchState[tableName].sort.column || "",
+            "direction": searchState[tableName].sort.direction || "",
+        },
+        "filters": filters
+    };
 
-        let columnKeys = Object.keys(tableData[0]);
-
-        let headerRow = worksheet.addRow(columnKeys);
-        headerRow.font = {bold: true};
-        headerRow.eachCell((cell) => {
-            cell.fill = {
-                type: "pattern",
-                pattern: "solid",
-                fgColor: {argb: "5ed690"},
-            };
-            applyBorderStyle(cell);
-        });
-
-        tmpData.forEach((rowData) => {
-            let dataRow = worksheet.addRow(columnKeys.map((columnName) => rowData[columnName]));
-            dataRow.eachCell((cell) => {
-                applyBorderStyle(cell);
-                cell.font = {
-                    bold: false,
-                };
-            });
-        });
-
-        setColumnWidths(worksheet, tableData, columnKeys);
-        await exportExcelFile(workbook, tableName);
+    if (!filteredObj.sort.column && !filteredObj.sort.direction) {
+        filteredObj.sort = {};
     }
+
+    console.log(filteredObj);
+    let newDomain = domain ? domain : 'https://builder.demec.io';
+    let raw = JSON.stringify(filteredObj);
+    let url = newDomain + "/api/export-excel?data=" + encodeURIComponent(raw);
+    window.location.href = url;
     loading.remove();
 }
 

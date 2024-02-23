@@ -318,6 +318,10 @@ script1.addEventListener('load', function () {
         $id = $dataRequest["element_id"];
         $filters = $dataRequest["filters"];
         $sort = $dataRequest["sort"];
+        $format = $dataRequest["format"] ?? "xlsx";
+        if ($format !== "xlsx" && $format !== "csv") {
+            $format = "xlsx";
+        }
         if ($dashboardId && $id) {
             $builder = $this->builder->getBuilder($dashboardId, $tenant);
             if (!$builder) {
@@ -338,7 +342,7 @@ script1.addEventListener('load', function () {
                     $table = $this->sortData($table, $sort);
                     $i = 0;
                     $query = new Collection($table);
-                    $writer = SimpleExcelWriter::streamDownload("$element->custom_id.xlsx");
+                    $writer = SimpleExcelWriter::streamDownload("$element->custom_id.$format");
                     if (count($table)) {
                         $writer->addHeader(array_keys((array)$table[0]));
                         foreach ($query->lazy(1000) as $record) {
@@ -347,6 +351,23 @@ script1.addEventListener('load', function () {
                                 flush();
                             }
                             $i++;
+                        }
+                    }
+                    return $writer->toBrowser();
+                case "chart":
+                    $data = Storage::disk('s3')->get($element->data);
+                    $data = json_decode($data);
+                    if (!$data) {
+                        return response()->json(['error' => true, 'message' => 'Something went wrong'], 500);
+                    }
+                    array_unshift($data->labels, "");
+                    $writer = SimpleExcelWriter::streamDownload("$element->custom_id.$format");
+                    if ($data) {
+                        $writer->addHeader($data->labels);
+                        foreach ($data->datasets as $record) {
+                            $tmp = [$record->label];
+                            $arr = array_merge($tmp, $record->data);
+                            $writer->addRow($arr);
                         }
                     }
                     return $writer->toBrowser();
@@ -449,17 +470,22 @@ script1.addEventListener('load', function () {
         if (isset($sort["column"]) && $sort["column"]) {
             $sortDirection = $sort["direction"] ?? "descending";
             $sortKey = $sort["column"];
-            usort($data, function ($item1, $item2) use ($sortKey, $sortDirection) {
-                if ($item1->$sortKey == $item2->$sortKey) {
+            if (!isset($data[0]->{$sortKey})) {
+                return false;
+            }
+            $compareFunction = function ($a, $b) use ($sortKey, $sortDirection) {
+                if ($a->{$sortKey} == $b->{$sortKey}) {
                     return 0;
                 }
-                $comparison = ($item1->$sortKey < $item2->$sortKey) ? -1 : 1;
-                if ($sortDirection == 'descending') {
-                    $comparison = -$comparison;
+                if ($sortDirection == 'ascending') {
+                    return ($a->{$sortKey} < $b->{$sortKey}) ? -1 : 1;
+                } else {
+                    return ($a->{$sortKey} > $b->{$sortKey}) ? -1 : 1;
                 }
-                return $comparison;
-            });
+            };
+            uasort($data, $compareFunction);
         }
         return $data;
     }
+
 }

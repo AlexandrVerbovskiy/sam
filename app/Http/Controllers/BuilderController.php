@@ -384,6 +384,7 @@ script1.addEventListener('load', function () {
             foreach ($filters as $filter) {
                 $column = $filter["column"] ?? "";
                 $query = $filter["query"] ?? "";
+                $query = strtolower($filter["query"]);
                 switch ($filter["operator"]) {
                     case "between":
                         $from = $filter["from"] ?? "";
@@ -433,7 +434,7 @@ script1.addEventListener('load', function () {
                     case "contains":
                         foreach ($data as $key => $item) {
                             if (isset($item->{$column})) {
-                                if (!str_contains($item->{$column}, $query)) {
+                                if (!str_contains(strtolower($item->{$column}), $query)) {
                                     unset($data[$key]);
                                 }
                             }
@@ -442,7 +443,7 @@ script1.addEventListener('load', function () {
                     case "start_with":
                         foreach ($data as $key => $item) {
                             if (isset($item->{$column})) {
-                                if (!str_starts_with($item->{$column}, $query)) {
+                                if (!str_starts_with(strtolower($item->{$column}), $query)) {
                                     unset($data[$key]);
                                 }
                             }
@@ -451,7 +452,7 @@ script1.addEventListener('load', function () {
                     case "exact":
                         foreach ($data as $key => $item) {
                             if (isset($item->{$column})) {
-                                if (!($item->{$column} === $query)) {
+                                if (!(strtolower($item->{$column}) === $query)) {
                                     unset($data[$key]);
                                 }
                             }

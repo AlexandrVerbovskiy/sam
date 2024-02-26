@@ -606,7 +606,7 @@ async function index() {
                     });
 
                     let pathDataAsc =
-                        "M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z";
+                        "M182.6 41.4c-12.5-12.5-32.8-12.5-45.3 0l-128 128c-9.2 9.2-11.9 22.9-6.9 34.9s16.6 19.8 29.6 19.8H288c12.9 0 24.6-7.8 29.6-19.8s2.2-25.7-6.9-34.9l-128-128z";
                     let pathDataDesc =
                         "M182.6 470.6c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128z";
                     let pathDataNeutral =
@@ -1294,8 +1294,14 @@ async function getTableExcelFromChart(nameChart, chart) {
         "filters": []
     };
     let raw = JSON.stringify(dataObj);
-    let url = newDomain + "/api/export-excel?data=" + encodeURIComponent(raw);
-    console.log(dataObj);
+    let url = domain + "/api/export-excel?data=" + encodeURIComponent(raw);
+    fetch(url, {
+        method: 'GET',
+        mode: 'no-cors',
+        headers: { "Content-Type": "application/json" }
+    }).then(() => {
+        loading.remove();
+    })
     window.location.href = url;
 }
 
@@ -1383,8 +1389,14 @@ async function getTableExcelFromTable(tableElem, tableData) {
     console.log(filteredObj);
     let newDomain = domain ? domain : 'https://builder.demec.io';
     let raw = JSON.stringify(filteredObj);
-    let url = newDomain + "/api/export-excel?data=" + encodeURIComponent(raw);
-    loading.remove();
+    let url = domain + "/api/export-excel?data=" + encodeURIComponent(raw);
+    fetch(url, {
+        method: 'GET',
+        mode: 'no-cors',
+        headers: { "Content-Type": "application/json" }
+    }).then(() => {
+        loading.remove();
+    })
     window.location.href = url;
 }
 

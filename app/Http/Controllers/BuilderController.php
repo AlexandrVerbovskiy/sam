@@ -315,10 +315,12 @@ script1.addEventListener('load', function () {
             return response()->json($this->response, 404);
         }
         $dataRequest = json_decode($dataRequest, true);
-        $dashboardId = $dataRequest["dashboard_id"];
-        $id = $dataRequest["element_id"];
-        $filters = $dataRequest["filters"];
-        $sort = $dataRequest["sort"];
+        $dashboardId = $dataRequest["dashboard_id"] ?? null;
+        $id = $dataRequest["element_id"] ?? null;
+        $filters = $dataRequest["filters"] ?? null;
+        $group = $dataRequest["group_by"] ?? null;
+        $newColumns = $dataRequest["new_columns"] ?? null;
+        $sort = $dataRequest["sort"] ?? null;
         $tenant = $dataRequest["tenant"] ?? null;
         $format = $dataRequest["format"] ?? "xlsx";
         if ($format !== "xlsx" && $format !== "csv") {
@@ -341,6 +343,8 @@ script1.addEventListener('load', function () {
                         return response()->json(['error' => true, 'message' => 'Something went wrong'], 500);
                     }
                     $table = $this->filterData($data->table, $filters);
+//                    $table = $this->groupData($table, $group);
+//                    $table = $this->hideColumn($table, $newColumns);
                     $table = $this->sortData($table, $sort);
                     $i = 0;
                     $query = new Collection($table);
@@ -362,6 +366,7 @@ script1.addEventListener('load', function () {
                     if (!$data) {
                         return response()->json(['error' => true, 'message' => 'Something went wrong'], 500);
                     }
+                    $data = $this->filterChart($data, $filters);
                     array_unshift($data->labels, "");
                     $writer = SimpleExcelWriter::streamDownload("$element->custom_id.$format");
                     if ($data) {
@@ -372,7 +377,8 @@ script1.addEventListener('load', function () {
                             $writer->addRow($arr);
                         }
                     }
-                    return $writer->toBrowser();
+                    return $writer;
+//                    return $writer->toBrowser();
                 default:
                     return response()->json(['error' => true, 'message' => 'Element type has been table or chart.'], 422);
             }
@@ -491,4 +497,104 @@ script1.addEventListener('load', function () {
         return $data;
     }
 
+    public function filterChart($data, $filters)
+    {
+        if ($filters) {
+            if (isset($filters["axis-x"]) && is_array($filters["axis-x"])) {
+                foreach ($data->labels as $key => $label) {
+                    if (!in_array($label, $filters["axis-x"])) {
+                        foreach ($data->datasets as $dataset) {
+                            unset($dataset->data[$key]);
+                        }
+                        ($data->labels[$key]);
+                    }
+                }
+            }
+            if (isset($filters["datasets"]) && is_array($filters["datasets"])) {
+                foreach ($data->datasets as $key => $dataset) {
+                    if (!in_array($dataset->label, $filters["datasets"])) {
+                        unset($data->datasets[$key]);
+                    }
+                }
+            }
+        }
+        return $data;
+    }
+
+    public function hideColumn($table, $newColumns)
+    {
+        if ($newColumns && is_array($newColumns)) {
+            foreach ($table as $key => $item) {
+                foreach ($item as $key => $value) {
+                    if (!in_array($key, $newColumns)) {
+                        unset($item->{$key});
+                    }
+                }
+            }
+        }
+        return $table;
+    }
+
+    public function groupData($table, $group)
+    {
+        if ($group && isset($group['group_columns']) && is_array($group['group_columns'])) {
+            $result = [];
+            foreach ($table as $item) {
+                $key = '';
+                foreach ($group['group_columns'] as $group_column) {
+                    $key .= ($item->{$group_column} ?? '') . "*|*";
+                }
+                if (!isset($result[$key])) {
+                    $result[$key] = [];
+                }
+                $tmp = [];
+                foreach ($group['group_columns'] as $group_column) {
+                    $tmp[$group_column] = $item->{$group_column} ?? "";
+                }
+                if (isset($group['settings_columns']) && is_array($group['settings_columns'])) {
+                    foreach ($group['settings_columns'] as $settings_column) {
+                        if (isset($settings_column['column'])) {
+                            $tmp[$settings_column['column']] = $item->{$settings_column['column']} ?? "";
+                        }
+                    }
+                }
+                $result[$key][] = $tmp;
+            }
+            $data = [];
+            foreach ($result as $item) {
+                $tmp = [];
+                foreach ($item as $record) {
+                    foreach ($group['group_columns'] as $group_column) {
+                        $tmp[$group_column] = $record[$group_column] ?? "";
+                    }
+                    if (isset($group['settings_columns']) && is_array($group['settings_columns'])) {
+                        foreach ($group['settings_columns'] as $settings_column) {
+                            if (isset($settings_column['column']) && isset($settings_column['operator'])) {
+                                switch ($settings_column['operator']) {
+                                    case "sum":
+                                        $tmp[$settings_column['column']] = array_sum(array_column($item, $settings_column['column']));
+                                        break;
+                                    case "max":
+                                        $tmp[$settings_column['column']] = max(array_column($item, $settings_column['column']));
+                                        break;
+                                    case "min":
+                                        $tmp[$settings_column['column']] = min(array_column($item, $settings_column['column']));
+                                        break;
+                                    case "count":
+                                        $tmp[$settings_column['column']] = count(array_column($item, $settings_column['column']));
+                                        break;
+                                    case "avg":
+                                        $tmp[$settings_column['column']] = round(array_sum(array_column($item, $settings_column['column'])) / count(array_column($item, $settings_column['column'])), 2);
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                    break;
+                }
+                $data[] = $tmp;
+            }
+        }
+        return $data ?? $table;
+    }
 }

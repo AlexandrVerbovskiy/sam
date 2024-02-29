@@ -1037,6 +1037,7 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
             return queries.some(query => {
                 if (from.length > 0 && to.length > 0) {
                     const dataType = isDateTimeOrDate(text) ? isDateTimeOrDate(text) : (isNumeric(text) ? 'number' : 'string');
+                    searchState[tableId].type_column[columnIndex] = dataType;
                     switch (dataType) {
                         case 'datetime':
                         case 'date':
@@ -1488,7 +1489,7 @@ function applySearch(filteredData, tableElem, columnIndex, query, paginationList
         }
 
         searchState[tableId].filteredRows = filteredData;
-        filterTableByColumn(tableId, columnIndex, queries, paginationList, perPage, pagTableId, searchType);
+        filterTableByColumn(tableId, columnIndex, query, paginationList, perPage, pagTableId, searchType);
     };
 }
 

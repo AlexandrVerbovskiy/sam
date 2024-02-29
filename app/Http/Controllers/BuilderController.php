@@ -392,13 +392,14 @@ script1.addEventListener('load', function () {
             foreach ($filters as $filter) {
                 $column = $filter["column"] ?? "";
                 $query = $filter["query"] ?? "";
-                if (is_array($query)) {
-                    $query = array_map('strtolower', $query);
+                if (is_array($query) || $filter["operator"] === "between") {
+                    $query = is_array($query) ? array_map('strtolower', $query) : "";
                     switch ($filter["operator"]) {
                         case "between":
                             $from = $filter["from"] ?? "";
                             $to = $filter["to"] ?? "";
                             $typeColumn = $filter["type_column"] ?? "";
+
                             switch ($typeColumn) {
                                 case 'string':
                                     $from = Str::lower($from);

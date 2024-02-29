@@ -343,9 +343,9 @@ script1.addEventListener('load', function () {
                         return response()->json(['error' => true, 'message' => 'Something went wrong'], 500);
                     }
                     $table = $this->filterData($data->table, $filters);
-//                    $table = $this->groupData($table, $group);
-//                    $table = $this->hideColumn($table, $newColumns);
+                    $table = $this->groupData($table, $group);
                     $table = $this->sortData($table, $sort);
+                    $table = $this->hideColumn($table, $newColumns);
                     $i = 0;
                     $query = new Collection($table);
                     $writer = SimpleExcelWriter::streamDownload("$element->custom_id.$format");
@@ -367,6 +367,7 @@ script1.addEventListener('load', function () {
                         return response()->json(['error' => true, 'message' => 'Something went wrong'], 500);
                     }
                     $data = $this->filterChart($data, $filters);
+                    $data = $this->groupChart($data, $group);
                     array_unshift($data->labels, "");
                     $writer = SimpleExcelWriter::streamDownload("$element->custom_id.$format");
                     if ($data) {
@@ -377,8 +378,7 @@ script1.addEventListener('load', function () {
                             $writer->addRow($arr);
                         }
                     }
-                    return $writer;
-//                    return $writer->toBrowser();
+                    return $writer->toBrowser();
                 default:
                     return response()->json(['error' => true, 'message' => 'Element type has been table or chart.'], 422);
             }
@@ -388,86 +388,102 @@ script1.addEventListener('load', function () {
 
     public function filterData($data, $filters)
     {
-        if ($filters && is_array($filters)) {
+        if ($filters && is_array($filters) && count($filters) > 0) {
             foreach ($filters as $filter) {
                 $column = $filter["column"] ?? "";
                 $query = $filter["query"] ?? "";
-                $query = strtolower($query);
-                switch ($filter["operator"]) {
-                    case "between":
-                        $from = $filter["from"] ?? "";
-                        $to = $filter["to"] ?? "";
-                        $typeColumn = $filter["type_column"] ?? "";
-                        switch ($typeColumn) {
-                            case 'string':
-                                $from = strtolower($from);
-                                $to = strtolower($to);
-                                foreach ($data as $key => $item) {
-                                    if (isset($item->{$column})) {
-                                        $text = strtolower($item->{$column});
-                                        if ($from > $text || $text > $to) {
-                                            unset($data[$key]);
+                if (is_array($query)) {
+                    $query = array_map('strtolower', $query);
+                    switch ($filter["operator"]) {
+                        case "between":
+                            $from = $filter["from"] ?? "";
+                            $to = $filter["to"] ?? "";
+                            $typeColumn = $filter["type_column"] ?? "";
+                            switch ($typeColumn) {
+                                case 'string':
+                                    $from = Str::lower($from);
+                                    $to = Str::lower($to);
+                                    foreach ($data as $key => $item) {
+                                        if (isset($item->{$column})) {
+                                            $text = Str::lower($item->{$column});
+                                            if ($from > $text || $text > $to) {
+                                                unset($data[$key]);
+                                            }
                                         }
                                     }
-                                }
-                                break;
-                            case 'date':
-                                $from = Carbon::parse($from);
-                                $to = Carbon::parse($to);
-                                foreach ($data as $key => $item) {
-                                    if (isset($item->{$column})) {
-                                        $text = Carbon::parse($item->{$column});
-                                        if ($from > $text || $text > $to) {
-                                            unset($data[$key]);
+                                    break;
+                                case 'date':
+                                    $from = Carbon::parse($from);
+                                    $to = Carbon::parse($to);
+                                    foreach ($data as $key => $item) {
+                                        if (isset($item->{$column})) {
+                                            $text = Carbon::parse($item->{$column});
+                                            if ($from > $text || $text > $to) {
+                                                unset($data[$key]);
+                                            }
                                         }
                                     }
-                                }
-                                break;
-                            case 'number':
-                                $from = (double)$from;
-                                $to = (double)$to;
-                                foreach ($data as $key => $item) {
-                                    if (isset($item->{$column})) {
-                                        $text = (double)$item->{$column};
-                                        if ($from > $text || $text > $to) {
-                                            unset($data[$key]);
+                                    break;
+                                case 'number':
+                                    $from = (double)$from;
+                                    $to = (double)$to;
+                                    foreach ($data as $key => $item) {
+                                        if (isset($item->{$column})) {
+                                            $text = (double)$item->{$column};
+                                            if ($from > $text || $text > $to) {
+                                                unset($data[$key]);
+                                            }
                                         }
                                     }
-                                }
-                                break;
-                            default:
-                                break;
-                        }
-                        break;
-                    case "contains":
-                        foreach ($data as $key => $item) {
-                            if (isset($item->{$column})) {
-                                if (!str_contains(strtolower($item->{$column}), $query)) {
-                                    unset($data[$key]);
+                                    break;
+                                default:
+                                    break;
+                            }
+                            break;
+                        case "contains":
+                            foreach ($data as $key => $item) {
+                                if (isset($item->{$column})) {
+                                    $found = false;
+                                    foreach ($query as $q) {
+                                        if (str_contains(Str::lower($item->{$column}), Str::lower($q))) {
+                                            $found = true;
+                                            break;
+                                        }
+                                    }
+                                    if (!$found) {
+                                        unset($data[$key]);
+                                    }
                                 }
                             }
-                        }
-                        break;
-                    case "start_with":
-                        foreach ($data as $key => $item) {
-                            if (isset($item->{$column})) {
-                                if (!str_starts_with(strtolower($item->{$column}), $query)) {
-                                    unset($data[$key]);
+                            break;
+                        case "start_with":
+                            foreach ($data as $key => $item) {
+                                if (isset($item->{$column})) {
+                                    $matchFound = false;
+                                    foreach ($query as $q) {
+                                        if (str_starts_with(Str::lower($item->{$column}), Str::lower($q))) {
+                                            $matchFound = true;
+                                            break;
+                                        }
+                                    }
+                                    if (!$matchFound) {
+                                        unset($data[$key]);
+                                    }
                                 }
                             }
-                        }
-                        break;
-                    case "exact":
-                        foreach ($data as $key => $item) {
-                            if (isset($item->{$column})) {
-                                if (!(strtolower($item->{$column}) === $query)) {
-                                    unset($data[$key]);
+                            break;
+                        case "exact":
+                            foreach ($data as $key => $item) {
+                                if (isset($item->{$column})) {
+                                    if (!in_array(Str::lower($item->{$column}), $lowercaseQuery)) {
+                                        unset($data[$key]);
+                                    }
                                 }
                             }
-                        }
-                        break;
-                    default:
-                        break;
+                            break;
+                        default:
+                            break;
+                    }
                 }
             }
         }
@@ -480,7 +496,7 @@ script1.addEventListener('load', function () {
             $sortDirection = $sort["direction"] ?? "descending";
             $sortKey = $sort["column"];
             if (!isset($data[0]->{$sortKey})) {
-                return false;
+                return $data;
             }
             $compareFunction = function ($a, $b) use ($sortKey, $sortDirection) {
                 if ($a->{$sortKey} == $b->{$sortKey}) {
@@ -506,7 +522,7 @@ script1.addEventListener('load', function () {
                         foreach ($data->datasets as $dataset) {
                             unset($dataset->data[$key]);
                         }
-                        ($data->labels[$key]);
+                        unset($data->labels[$key]);
                     }
                 }
             }
@@ -524,12 +540,13 @@ script1.addEventListener('load', function () {
     public function hideColumn($table, $newColumns)
     {
         if ($newColumns && is_array($newColumns)) {
-            foreach ($table as $key => $item) {
+            foreach ($table as $index => $item) {
                 foreach ($item as $key => $value) {
                     if (!in_array($key, $newColumns)) {
                         unset($item->{$key});
                     }
                 }
+                $table[$index] = $item;
             }
         }
         return $table;
@@ -537,64 +554,106 @@ script1.addEventListener('load', function () {
 
     public function groupData($table, $group)
     {
-        if ($group && isset($group['group_columns']) && is_array($group['group_columns'])) {
+        if ($group && ((isset($group['group_columns']) && is_array($group['group_columns']) && count($group['group_columns'])) ||
+                (isset($group['settings_columns']) && is_array($group['settings_columns']) && count($group['settings_columns'])))){
             $result = [];
-            foreach ($table as $item) {
-                $key = '';
-                foreach ($group['group_columns'] as $group_column) {
-                    $key .= ($item->{$group_column} ?? '') . "*|*";
+        foreach ($table as $item) {
+            $key = '';
+            foreach ($group['group_columns'] as $key1 => $group_column) {
+                if (!isset($item->{$group_column})) {
+                    unset($group['group_columns'][$key1]);
+                } else {
+                    $key .= $item->{$group_column} . "*|*";
                 }
-                if (!isset($result[$key])) {
-                    $result[$key] = [];
-                }
-                $tmp = [];
-                foreach ($group['group_columns'] as $group_column) {
-                    $tmp[$group_column] = $item->{$group_column} ?? "";
-                }
-                if (isset($group['settings_columns']) && is_array($group['settings_columns'])) {
-                    foreach ($group['settings_columns'] as $settings_column) {
-                        if (isset($settings_column['column'])) {
-                            $tmp[$settings_column['column']] = $item->{$settings_column['column']} ?? "";
-                        }
-                    }
-                }
-                $result[$key][] = $tmp;
             }
-            $data = [];
-            foreach ($result as $item) {
-                $tmp = [];
-                foreach ($item as $record) {
-                    foreach ($group['group_columns'] as $group_column) {
-                        $tmp[$group_column] = $record[$group_column] ?? "";
+            if (!isset($result[$key])) {
+                $result[$key] = [];
+            }
+            $tmp = [];
+            foreach ($group['group_columns'] as $group_column) {
+                if (isset($item->{$group_column})) {
+                    $tmp[$group_column] = $item->{$group_column};
+                }
+            }
+            if (isset($group['settings_columns']) && is_array($group['settings_columns']) && count($group['settings_columns']) > 0) {
+                foreach ($group['settings_columns'] as $key1 => $settings_column) {
+                    if (!isset($item->{$settings_column['column']})) {
+                        unset($group['settings_columns'][$key1]);
+                        continue;
                     }
-                    if (isset($group['settings_columns']) && is_array($group['settings_columns'])) {
-                        foreach ($group['settings_columns'] as $settings_column) {
-                            if (isset($settings_column['column']) && isset($settings_column['operator'])) {
-                                switch ($settings_column['operator']) {
-                                    case "sum":
-                                        $tmp[$settings_column['column']] = array_sum(array_column($item, $settings_column['column']));
-                                        break;
-                                    case "max":
-                                        $tmp[$settings_column['column']] = max(array_column($item, $settings_column['column']));
-                                        break;
-                                    case "min":
-                                        $tmp[$settings_column['column']] = min(array_column($item, $settings_column['column']));
-                                        break;
-                                    case "count":
-                                        $tmp[$settings_column['column']] = count(array_column($item, $settings_column['column']));
-                                        break;
-                                    case "avg":
-                                        $tmp[$settings_column['column']] = round(array_sum(array_column($item, $settings_column['column'])) / count(array_column($item, $settings_column['column'])), 2);
-                                        break;
-                                }
+                    if (isset($settings_column['column'])) {
+                        $tmp[$settings_column['column']] = $item->{$settings_column['column']};
+                    }
+                }
+            }
+            $result[$key][] = $tmp;
+        }
+        $data = [];
+        foreach ($result as $item) {
+            $tmp = [];
+            foreach ($item as $record) {
+                foreach ($group['group_columns'] as $group_column) {
+                    $tmp[$group_column] = $record[$group_column] ?? "";
+                }
+                if (isset($group['settings_columns']) && is_array($group['settings_columns']) && count($group['settings_columns']) > 0) {
+                    foreach ($group['settings_columns'] as $settings_column) {
+                        if (isset($settings_column['column']) && isset($settings_column['operator'])) {
+                            switch ($settings_column['operator']) {
+                                case "sum":
+                                    $tmp[$settings_column['column'] . " (Sum)"] = array_sum(array_column($item, $settings_column['column']));
+                                    break;
+                                case "max":
+                                    $tmp[$settings_column['column'] . " (Max)"] = max(array_column($item, $settings_column['column']));
+                                    break;
+                                case "min":
+                                    $tmp[$settings_column['column'] . " (Min)"] = min(array_column($item, $settings_column['column']));
+                                    break;
+                                case "count":
+                                    $tmp[$settings_column['column'] . " (Count)"] = count(array_column($item, $settings_column['column']));
+                                    break;
+                                case "avg":
+                                    $tmp[$settings_column['column'] . " (Average)"] = round(array_sum(array_column($item, $settings_column['column'])) / count(array_column($item, $settings_column['column'])), 2);
+                                    break;
                             }
                         }
                     }
-                    break;
                 }
-                $data[] = $tmp;
+                break;
+            }
+            $data[] = $tmp;
+        }
+    }
+        return $data ?? $table;
+    }
+
+    public function groupChart($data, $group)
+    {
+        if ($group && isset($group['operator'])) {
+            foreach ($data->datasets as $item) {
+                switch ($group['operator']) {
+                    case "sum":
+                        $item->data = [array_sum($item->data)];
+                        $data->labels = ["Sum"];
+                        break;
+                    case "max":
+                        $item->data = [max($item->data)];
+                        $data->labels = ["Max"];
+                        break;
+                    case "min":
+                        $item->data = [min($item->data)];
+                        $data->labels = ["Min"];
+                        break;
+                    case "count":
+                        $item->data = [count($item->data)];
+                        $data->labels = ["Count"];
+                        break;
+                    case "avg":
+                        $item->data = [array_sum($item->data) / (count($item->data) ?: 1)];
+                        $data->labels = ["Average"];
+                        break;
+                }
             }
         }
-        return $data ?? $table;
+        return $data;
     }
 }

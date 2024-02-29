@@ -50,9 +50,9 @@
                 <th>
                     {{__("Update data")}}
                 </th>
-                <th>
-                    {{__("Copy design")}}
-                </th>
+{{--                <th>--}}
+{{--                    {{__("Copy design")}}--}}
+{{--                </th>--}}
                 <th>
                     {{__("Download File")}}
                 </th>
@@ -113,11 +113,11 @@
                         {{$builder->updated_at}}
                     </td>
 
-                    <td data-label="Copy Design" class="align-middle">
-                        <button class="btn btn-copy"
-                                data-obj="{{json_encode($builder->json)}}" data-design="{{$builder->data}}"
-                                type="button">{{__("Copy Design")}}</button>
-                    </td>
+{{--                    <td data-label="Copy Design" class="align-middle">--}}
+{{--                        <button class="btn btn-copy"--}}
+{{--                                data-obj="{{json_encode($builder->json)}}" data-design="{{$builder->data}}"--}}
+{{--                                type="button">{{__("Copy Design")}}</button>--}}
+{{--                    </td>--}}
                     <td data-label="Download" class="align-middle">
                         <a
                                 href="/builder/export?id={{$builder->id}}"

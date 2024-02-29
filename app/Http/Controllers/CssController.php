@@ -28,6 +28,7 @@ class CssController extends Controller
             'css/app.css',
             'css/builder.css',
             'css/text-button-editor.css',
+            'css/parse.css',
         ];
         $cssContent = '';
 
@@ -81,6 +82,7 @@ class CssController extends Controller
             'css/builder.css',
             'css/app.css',
             'css/builder.css',
+            'css/parse.css',
             'css/text-button-editor.css',
         ];
         foreach ($cssFiles as $key => $cssFile) {

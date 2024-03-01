@@ -542,6 +542,7 @@ script1.addEventListener('load', function () {
                     }
                 }
             }
+            $data->datasets = array_values($data->datasets);
         }
         return $data;
     }
@@ -637,7 +638,7 @@ script1.addEventListener('load', function () {
 
     public function groupChart($data, $group)
     {
-        if ($group && isset($group['operator']) && $group['operator'] != "none") {
+        if ($group && isset($group['operator']) && $group['operator'] != "none" && $group['operator'] != "") {
             $tmp = [];
             foreach ($data->datasets as $item) {
                 foreach ($data->labels as $key => $label) {

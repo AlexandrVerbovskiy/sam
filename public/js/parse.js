@@ -1793,6 +1793,7 @@ function calculateChart(rule, data) {
                 });
                 return acc;
             }, []);
+            newData = newData.map(num => parseFloat(num).toFixed(2));
             break;
         case 'Min':
             newData = dataArr.reduce((acc, arr) => {
@@ -1827,7 +1828,7 @@ function calculateChart(rule, data) {
                 });
                 return acc;
             }, []);
-            newData = newData.map((total, index) => total / dataArr.length);
+            newData = newData.map((total, index) => (total / dataArr.length).toFixed(2));
             break;
         default:
             break;
@@ -2090,7 +2091,7 @@ function getGroupData(filteredRows, groupColumns, settingColumns) {
                                 } else {
                                     return acc;
                                 }
-                            }, 0) : 0;
+                            }, 0).toFixed(2) : 0;
                         break;
                     case 'Min':
                         tmp[setCol.column + "(Min)"] = columnValues.reduce((min, val) => {
@@ -2103,9 +2104,18 @@ function getGroupData(filteredRows, groupColumns, settingColumns) {
                         });
                         break;
                     case 'Average':
-                        const sum = columnValues.reduce((acc, value) => acc + +value, 0);
+                        const sum = res.length > 0 ? res.map(item => item[setCol.column])
+                            .reduce((acc, value) => {
+                                const parsedValue = parseFloat(value);
+                                if (!isNaN(parsedValue)) {
+                                    return acc + parsedValue;
+                                } else {
+                                    return acc;
+                                }
+                            }, 0).toFixed(2) : 0;
+
                         const average = columnValues.length ? (sum / columnValues.length) : 0;
-                        tmp[`${setCol.column} (Average)`] = Math.round(average * 100 / 100, 2);
+                        tmp[`${setCol.column} (Average)`] = Math.round(average * 100 / 100, 2).toFixed(2);
                         break;
                     case 'Count':
                         tmp[setCol.column + "(Count)"] = columnValues.length;

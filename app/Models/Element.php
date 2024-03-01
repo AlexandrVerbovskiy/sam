@@ -85,7 +85,7 @@ class Element extends Model
         }
         $builderModel = new Builder();
         $newBuilder = $builderModel->getBuilder($builderId);
-        $strData = "let dataByJson = " . json_encode($newBuilder->json) . ";\n";
+        $strData = "let domain = '" . env("APP_URL") . "';\nlet dataByJson = " . json_encode($newBuilder->json) . ";\n";
         $linkData = "dashboards/$builderId/dataByJson.js";
         Storage::disk('s3')->put($linkData, $strData);
     }

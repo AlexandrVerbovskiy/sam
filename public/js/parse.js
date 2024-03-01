@@ -1336,6 +1336,22 @@ function replaceOperator(operator) {
 
 async function getTableExcelFromChart(nameChart, chart) {
     let newDomain = domain ? domain : 'https://builder.demec.io';
+    let loading = document.createElement('div');
+    loading.classList.add('loading-text');
+    loading.setAttribute('id', 'loader');
+
+    let loaderTextBlock = document.createElement('div');
+    loaderTextBlock.classList.add('loader-text-block');
+
+    let wrapper = document.createElement('div');
+    wrapper.classList.add('wrapper-loader');
+    wrapper.append(loaderTextBlock);
+
+    loading.appendChild(wrapper);
+    let body = document.querySelector('body');
+
+    body.appendChild(loading);
+    
     let operator = replaceOperator(stateChart[nameChart].group_by.operator);
     let dataObj = {
         "dashboard_id": document.querySelector('body').getAttribute('data-id'),
@@ -1344,7 +1360,9 @@ async function getTableExcelFromChart(nameChart, chart) {
         "element_id": nameChart,
         "sort": {},
         "filters": stateChart[nameChart].filters,
-        "group_by": operator
+        "group_by": {
+            "operator": operator
+        },
     };
 
     let raw = JSON.stringify(dataObj);
@@ -1762,7 +1780,7 @@ function calculateChart(rule, data) {
     let dataArr = [];
     data.datasets.map(arr => dataArr.push(arr.data));
 
-    console.log('Count Arr', dataArr.length)
+    console.log('Count Arr', dataArr);
 
     switch (rule) {
         case 'Sum':
@@ -2054,7 +2072,7 @@ function getGroupData(filteredRows, groupColumns, settingColumns) {
     let data = [];
     result = Object.values(result);
     result.forEach(res => {
-        let tmp = [];
+        let tmp = {};
         res.forEach(record => {
             groupColumns.forEach(col => {
                 tmp[col] = record[col];
@@ -2064,16 +2082,28 @@ function getGroupData(filteredRows, groupColumns, settingColumns) {
                 const columnValues = res.map(item => item[setCol.column]);
                 switch (setCol.operator) {
                     case 'Sum':
-                        tmp[setCol.column + "(Sum)"] = res.length > 0 ? res.map(item => item[setCol.column]).reduce((acc, value) => acc + parseFloat(value).toFixed(2), 0) : 0;
+                        tmp[setCol.column + "(Sum)"] = res.length > 0 ? res.map(item => item[setCol.column])
+                            .reduce((acc, value) => {
+                                const parsedValue = parseFloat(value);
+                                if (!isNaN(parsedValue)) {
+                                    return acc + parsedValue;
+                                } else {
+                                    return acc;
+                                }
+                            }, 0) : 0;
                         break;
                     case 'Min':
-                        tmp[setCol.column + "(Min)"] = Math.max(...columnValues);
+                        tmp[setCol.column + "(Min)"] = columnValues.reduce((min, val) => {
+                            return min < val ? min : val;
+                        });
                         break;
                     case 'Max':
-                        tmp[setCol.column + "(Max)"] = Math.max(...columnValues);
+                        tmp[setCol.column + "(Max)"] = columnValues.reduce((max, val) => {
+                            return max > val ? max : val;
+                        });
                         break;
                     case 'Average':
-                        const sum = columnValues.reduce((acc, value) => acc + value, 0);
+                        const sum = columnValues.reduce((acc, value) => acc + +value, 0);
                         const average = columnValues.length ? (sum / columnValues.length) : 0;
                         tmp[`${setCol.column} (Average)`] = Math.round(average * 100 / 100, 2);
                         break;
@@ -2087,15 +2117,68 @@ function getGroupData(filteredRows, groupColumns, settingColumns) {
     })
     return data;
 }
-
 function getGroupTable(id, pagTableId, perPage) {
     searchState[id].groupTable = [];
 
     let arr = getGroupData(searchState[id].filteredRows, searchState[id].groupBy.group_columns, searchState[id].groupBy.settings_columns);
     searchState[id].groupTable = arr;
-    setupPagination(id, arr.length, pagTableId, perPage, 0, arr);
-    showRowCount(perPage, 1, arr.length, pagTableId);
-    createTableGroupDisplay(arr, 1, perPage, pagTableId, 0);
+
+    if (Object.keys(searchState[id].groupTable[0]).length === 0) {
+        return;
+    }
+
+    const tablePaginationBlock = document.getElementById(`${pagTableId}`);
+    const paginationList = tablePaginationBlock.querySelector(".ydc-pagination");
+
+    let currentPage = 1;
+    
+    setupPagination(id, searchState[id].groupTable.length, pagTableId, perPage, 0, searchState[id].groupTable);
+    showRowCount(perPage, 1, searchState[id].groupTable.length, pagTableId);
+    updateGroupPagination(searchState[id].groupTable, paginationList, searchState[id].groupTable.length, perPage, currentPage, pagTableId, 0)
+    createTableGroupDisplay(searchState[id].groupTable, 1, perPage, pagTableId, 0);
+}
+
+function updateGroupPagination(visibleRows, paginationList, totalRows, maxRows, currentPage, pagTableId, columnIndex) {
+    paginationList.innerHTML = "";
+    const maxVisiblePages = 3;
+    const totalPages = Math.ceil(totalRows / maxRows);
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+    if (endPage - startPage < maxVisiblePages - 1) {
+        startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+
+    if (startPage > 1) {
+        paginationList.insertAdjacentHTML(
+            "beforeend",
+            '<li data-page="1" class="activeg">1</li>' + '<li data-text="...">...</li>',
+        );
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+        paginationList.insertAdjacentHTML("beforeend", `<li data-page="${i}">${i}</li>`);
+    }
+
+    if (endPage < totalPages) {
+        paginationList.insertAdjacentHTML(
+            "beforeend",
+            '<li data-text="...">...</li>' + `<li data-page="${totalPages}">${totalPages}</li>`,
+        );
+    }
+    paginationList.querySelectorAll("li").forEach((pageItem) => {
+        const pageNum = parseInt(pageItem.getAttribute("data-page"));
+        pageItem.addEventListener("click", () => {
+            if (!isNaN(pageNum)) {
+                currentPage = pageNum;
+                createTableGroupDisplay(visibleRows, currentPage, maxRows, pagTableId, columnIndex);
+                updateGroupPagination(visibleRows, paginationList, totalRows, maxRows, currentPage, pagTableId, columnIndex);
+                showRowCount(maxRows, currentPage, totalRows, pagTableId);
+                getActivePage(currentPage, pagTableId);
+            }
+        });
+        getActivePage(currentPage, pagTableId);
+    });
 }
 
 function createTableGroupDisplay(rows, currentPage, maxRows, pagTableId, columnIndex) {

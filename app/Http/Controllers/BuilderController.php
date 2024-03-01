@@ -630,30 +630,40 @@ script1.addEventListener('load', function () {
     public function groupChart($data, $group)
     {
         if ($group && isset($group['operator'])) {
+            $tmp = [];
             foreach ($data->datasets as $item) {
+                foreach ($data->labels as $key => $label) {
+                    if (!isset($tmp[$key])) {
+                        $tmp[$key] = [];
+                    }
+                    $tmp[$key][] = $item->data[$key];
+                }
+            }
+            foreach ($tmp as $key => $item) {
                 switch ($group['operator']) {
                     case "sum":
-                        $item->data = [array_sum($item->data)];
-                        $data->labels = ["Sum"];
+                        $data->datasets[0]->data[$key] = array_sum($item);
+                        $data->datasets[0]->label = "Sum";
                         break;
                     case "max":
-                        $item->data = [max($item->data)];
-                        $data->labels = ["Max"];
+                        $data->datasets[0]->data[$key]  = max($item);
+                        $data->datasets[0]->label = "Max";
                         break;
                     case "min":
-                        $item->data = [min($item->data)];
-                        $data->labels = ["Min"];
+                        $data->datasets[0]->data[$key]  = min($item);
+                        $data->datasets[0]->label = "Min";
                         break;
                     case "count":
-                        $item->data = [count($item->data)];
-                        $data->labels = ["Count"];
+                        $data->datasets[0]->data[$key]  = count($item);
+                        $data->datasets[0]->label = "Count";
                         break;
                     case "avg":
-                        $item->data = [array_sum($item->data) / (count($item->data) ?: 1)];
-                        $data->labels = ["Average"];
+                        $data->datasets[0]->data[$key]  = array_sum($item) / (count($item) ?: 1);
+                        $data->datasets[0]->label = "Average";
                         break;
                 }
             }
+            $data->datasets = array_slice($data->datasets, 0, 1);
         }
         return $data;
     }

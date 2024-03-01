@@ -476,7 +476,14 @@ script1.addEventListener('load', function () {
                         case "exact":
                             foreach ($data as $key => $item) {
                                 if (isset($item->{$column})) {
-                                    if (!in_array(Str::lower($item->{$column}), $lowercaseQuery)) {
+                                    $matchFound = false;
+                                    foreach ($query as $q) {
+                                        if (Str::lower($item->{$column}) == Str::lower($q)) {
+                                            $matchFound = true;
+                                            break;
+                                        }
+                                    }
+                                    if (!$matchFound) {
                                         unset($data[$key]);
                                     }
                                 }
@@ -528,8 +535,9 @@ script1.addEventListener('load', function () {
                 }
             }
             if (isset($filters["datasets"]) && is_array($filters["datasets"])) {
+                $trimmedArray = array_map('trim', $filters["datasets"]);
                 foreach ($data->datasets as $key => $dataset) {
-                    if (!in_array($dataset->label, $filters["datasets"])) {
+                    if (!in_array($dataset->label, $trimmedArray)) {
                         unset($data->datasets[$key]);
                     }
                 }
@@ -629,7 +637,7 @@ script1.addEventListener('load', function () {
 
     public function groupChart($data, $group)
     {
-        if ($group && isset($group['operator'])) {
+        if ($group && isset($group['operator']) && $group['operator'] != "none") {
             $tmp = [];
             foreach ($data->datasets as $item) {
                 foreach ($data->labels as $key => $label) {

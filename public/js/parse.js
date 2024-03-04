@@ -265,7 +265,9 @@ async function index() {
 
                         canvas.closest(".isResizable").prepend(btnChart);
 
-                        let popupRules = document.querySelector('.isResizable .popup-group');
+                        let blockCanvas = canvas.closest(".isResizable");
+                        let popupRules = blockCanvas.querySelector('.popup-group');
+
                         let datasetsLabel = []
                         data.dataCharts[i].datasets.map(item => {
                             datasetsLabel.push(item.label)
@@ -330,7 +332,24 @@ async function index() {
                             getExtraData(event, extraX, extraY, currentChart, this);
                         });
 
-                        btnFilter.addEventListener('click', function (e) {
+                        btnFilter.addEventListener('click', async function (e) {
+                            let loading = document.createElement('div');
+                            loading.classList.add('loading-text');
+                            loading.setAttribute('id', 'loader');
+
+                            let loaderTextBlock = document.createElement('div');
+                            loaderTextBlock.classList.add('loader-text-block');
+
+                            let wrapper = document.createElement('div');
+                            wrapper.classList.add('wrapper-loader');
+                            wrapper.append(loaderTextBlock);
+
+                            loading.appendChild(wrapper);
+                            let body = document.querySelector('body');
+                            body.appendChild(loading);
+
+                            await new Promise(resolve => setTimeout(resolve, 1000));
+
                             let datasetsSelect = e.target.closest('.popup-group').querySelector('.msd_label[data-label="datasets"]');
                             let newDatasets = datasetsSelect.getAttribute('data-value') ? datasetsSelect.getAttribute('data-value').split(',') : datasetsLabel;
 
@@ -349,7 +368,13 @@ async function index() {
                             stateChart[canvasId].filters['axis-x'] = filteredChart.labels;
 
                             currentChart.update();
+                            let popupGr = document.querySelectorAll('.popup-group');
+                            popupGr.forEach(p => {
+                                p.classList.remove('movePopup');
+                            })
+                            loading.remove();
                         });
+
 
                     }
                 }
@@ -380,7 +405,7 @@ async function index() {
                     fullTableJson.push({
                         'id': data.dataTables[index].id,
                         'perPage': data.dataTables[index].perPage,
-                        'fullTable': data.dataTables[index].table
+                        'fullTable': data.dataTables[index].table.slice(),
                     });
 
                     let columnsNames = Object.keys(data.dataTables[index].table[0])
@@ -462,11 +487,35 @@ async function index() {
                     btnFilter.innerHTML = '<button class="get-filter-btn">Filter</button><button class="get-filter-btn reset-filter-btn">Reset Filter</button>';
                     popupRules.appendChild(btnFilter);
 
-                    btnFilter.querySelector('.get-filter-btn').addEventListener('click', function () {
-                        getGroupTable(data.dataTables[index].id, pagTableId, perPage);
+                    btnFilter.querySelector('.get-filter-btn').addEventListener('click', async function (e) {
+                        let loading = document.createElement('div');
+                        loading.classList.add('loading-text');
+                        loading.setAttribute('id', 'loader');
+
+                        let loaderTextBlock = document.createElement('div');
+                        loaderTextBlock.classList.add('loader-text-block');
+
+                        let wrapper = document.createElement('div');
+                        wrapper.classList.add('wrapper-loader');
+                        wrapper.append(loaderTextBlock);
+
+                        loading.appendChild(wrapper);
+                        let body = document.querySelector('body');
+                        body.appendChild(loading);
+                        
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+
+                        getGroupTable(data.dataTables[index].id, pagTableId, perPage, e);
+                        let popupGr = document.querySelectorAll('.popup-group');
+                        popupGr.forEach(p => {
+                            p.classList.remove('movePopup');
+                        })
+
+                        loading.remove();
                     });
 
                     btnFilter.querySelector('.reset-filter-btn').addEventListener('click', function () {
+                        console.log(data.dataTables[index].table);
                         searchState[tableId].newColumns = columnsNames;
                         let select = popupRules.querySelector('[data-label="columns names"]');
                         select.setAttribute('data-value', columnsNames);
@@ -489,6 +538,12 @@ async function index() {
                                 }
                             });
                         });
+
+                        searchState[tableId].queries = searchState[tableId].queries.map(q => q = []);
+                        searchState[tableId].filteredRows = data.dataTables[index].table.slice();
+                        searchState[tableId].visibleRows = data.dataTables[index].table.slice();
+                        searchState[tableId].sort.column = "";
+                        searchState[tableId].sort.direction = "";
 
                         updateTableDisplay(searchState[tableId].filteredRows, 1, perPage, pagTableId, 0);
                         setupPagination(tableId, searchState[tableId].filteredRows.length, pagTableId, perPage, 0, searchState[tableId].filteredRows);
@@ -577,6 +632,8 @@ async function index() {
                     "column": columnName,
                     "direction": direction
                 }
+
+                searchState[tableId].visibleRows = searchState[tableId].filteredRows;
 
                 filteredRows = searchState[tableId].filteredRows;
 
@@ -1577,8 +1634,22 @@ function createSingleSelect(options, id, name) {
                     if (!searchState[id].groupBy.group_columns.includes(optionName) && optionName === 'Group') {
                         searchState[id].groupBy.group_columns.push(column);
                         searchState[id].groupBy.settings_columns = searchState[id].groupBy.settings_columns.filter(item => {
+                            if (item.column === column && item.operator !== optionName) {
+                                item.operator === optionName;
+                            }
                             return item.column !== column;
                         })
+                    }
+
+                    else if (optionName === 'none') {
+                        searchState[id].groupBy.group_columns = searchState[id].groupBy.group_columns.filter(item => {
+                            return item !== name;
+                        });
+                        const existingSetting =
+                            searchState[id].groupBy.settings_columns.find(setting => setting.column === column);
+                        if (existingSetting) {
+                            existingSetting.operator = optionName;
+                        }
                     }
                     else {
                         const existingSetting =
@@ -1599,7 +1670,7 @@ function createSingleSelect(options, id, name) {
 
                 if (searchState[id]?.groupBy) {
                     searchState[id].groupBy.group_columns =
-                        searchState[id].groupBy.group_columns.filter(column => column !== name);
+                        searchState[id].groupBy.group_columns.filter(column => {column !== name});
                 }
 
                 searchState[id].groupBy.settings_columns =
@@ -1723,7 +1794,6 @@ function createMultiSelect(options, id, name) {
     return msdElement;
 }
 
-
 function filterChart(originalChart, newDatasets, newLabels, rule) {
     newDatasets = newDatasets.map(item => item.trim());
     newLabels = newLabels.map(item => item.trim());
@@ -1780,8 +1850,6 @@ function calculateChart(rule, data) {
     let dataArr = [];
     data.datasets.map(arr => dataArr.push(arr.data));
 
-    console.log('Count Arr', dataArr);
-
     switch (rule) {
         case 'Sum':
             newData = dataArr.reduce((acc, arr) => {
@@ -1816,7 +1884,7 @@ function calculateChart(rule, data) {
             }, []);
             break;
         case 'Count':
-            newData = data.datasets.map(dataset => dataset.data.length);
+            newData = data.labels.map(d => data.datasets.length);
             break;
         case 'Average':
             newData = dataArr.reduce((acc, arr) => {
@@ -1848,7 +1916,7 @@ function getShowHideColumns(columnsNames, popupRules, tableId, fullTable, tableE
     let columnsSelect = popupRules.querySelector('.msd_label[data-label="columns names"]');
     let select = columnsSelect.closest('.msd');
     select.querySelector('.msd_options').addEventListener('change', function () {
-        let newColumns = columnsSelect.getAttribute('data-value')
+        let newColumns = columnsSelect.getAttribute('data-value');
         let originalColumns = Object.keys(fullTable[0]);
         newColumns = sortColumnsByOriginalOrder(newColumns, originalColumns);
         searchState[tableId].newColumns = newColumns;
@@ -1882,8 +1950,6 @@ function sortColumnsByOriginalOrder(newColumns, originalColumns) {
 }
 
 function updateTable(newColumns, tableId, fullTable, tableElem, pagTableId, perPage, blockT) {
-
-    console.log('updateTable', newColumns);
     searchState[tableId].filteredRows = updateFilteredRows(newColumns, fullTable);
 
     let tablePaginationBlock = document.getElementById(`${pagTableId}`);
@@ -1896,7 +1962,6 @@ function updateTable(newColumns, tableId, fullTable, tableElem, pagTableId, perP
 
     let originalColumns = Object.keys(fullTable[0]);
 
-    console.log(originalColumns)
     clearObj(newColumns, tableId);
 
     let tbody = tableElem.querySelector("tbody");
@@ -2127,13 +2192,21 @@ function getGroupData(filteredRows, groupColumns, settingColumns) {
     })
     return data;
 }
-function getGroupTable(id, pagTableId, perPage) {
+
+function getGroupTable(id, pagTableId, perPage, e) {
     searchState[id].groupTable = [];
 
     let arr = getGroupData(searchState[id].filteredRows, searchState[id].groupBy.group_columns, searchState[id].groupBy.settings_columns);
     searchState[id].groupTable = arr;
-
-    if (Object.keys(searchState[id].groupTable[0]).length === 0) {
+    console.log(searchState[id].groupTable);
+    if (searchState[id].filteredRows.length !== 0 && Object.keys(searchState[id].groupTable[0]).length === 0) {
+        searchState[id].groupTable = searchState[id].filteredRows;
+        let wrapper = e.target.closest('.table-filter-btn');
+        setTimeout(() => {
+            let btn = wrapper.querySelector('.reset-filter-btn');
+            btn.click();
+        }, 10);
+    } else if (searchState[id].filteredRows.length === 0) {
         return;
     }
 
@@ -2141,10 +2214,11 @@ function getGroupTable(id, pagTableId, perPage) {
     const paginationList = tablePaginationBlock.querySelector(".ydc-pagination");
 
     let currentPage = 1;
-    
+
+    console.log('TABLE', searchState[id]);
     setupPagination(id, searchState[id].groupTable.length, pagTableId, perPage, 0, searchState[id].groupTable);
     showRowCount(perPage, 1, searchState[id].groupTable.length, pagTableId);
-    updateGroupPagination(searchState[id].groupTable, paginationList, searchState[id].groupTable.length, perPage, currentPage, pagTableId, 0)
+    updateGroupPagination(searchState[id].groupTable, paginationList, searchState[id].groupTable.length, perPage, currentPage, pagTableId, 0);
     createTableGroupDisplay(searchState[id].groupTable, 1, perPage, pagTableId, 0);
 }
 
@@ -2198,7 +2272,9 @@ function createTableGroupDisplay(rows, currentPage, maxRows, pagTableId, columnI
     let id = activeTableId.querySelector("table").getAttribute("id");
 
     let data = [];
-    data = rows;
+    let from = (currentPage - 1) * maxRows;
+    let to = (currentPage * maxRows);
+    data = rows.slice(from, to);
 
     let columnKeys = data.length > 0 ? Object.keys(data[0]) : '';
 
@@ -2207,14 +2283,14 @@ function createTableGroupDisplay(rows, currentPage, maxRows, pagTableId, columnI
     columnKeys.forEach(columnName => {
         let operator = "";
         searchState[id].groupBy.settings_columns.forEach(item => {
-            operator = item.operator
-            item.column === columnName ? operator = item.operator : "none"
+            operator = item.operator;
+            item.column === columnName ? operator = item.operator : "none";
         })
         searchState[id].groupBy.group_columns.forEach(item => {
-            item === columnName ? operator = 'Group' : operator
+            item === columnName ? operator = 'Group' : operator;
         })
         let th = document.createElement("th");
-        if(operator === 'Group') {
+        if (operator === 'Group') {
             th.textContent = `${columnName} (Group)`;
         } else {
             th.textContent = `${columnName}`;
@@ -2337,6 +2413,38 @@ function renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, 
 
     thead.appendChild(headerRow);
     tableElem.prepend(thead);
+
+    let showFilterBtns = document.querySelectorAll('.show-btn-filter');
+    showFilterBtns.forEach((btn) => {
+        btn.innerHTML = hideFilter;
+        btn.addEventListener('click', function (e) {
+            console.log('$', e.target)
+            e.stopPropagation();
+            let filterBlock = this.parentNode;
+
+            let filterPopup = filterBlock.querySelector('.filter-table-wrapper');
+            let containerFilterBlock = filterBlock.querySelector('.container-filter-block');
+            containerFilterBlock.classList.toggle('visible-block');
+            filterPopup.classList.toggle('show-popup');
+
+            let extraBetween = filterBlock.querySelector('.extra-block-between');
+
+            let radioButtons = filterBlock.querySelectorAll('.radio-filter-table input[type="radio"]');
+            radioButtons.forEach(radio => {
+                if (radio.value === 'between' && radio.checked && containerFilterBlock.classList.contains('visible-block')) {
+                    extraBetween.classList.add('extra-visible-block');
+                } else {
+                    extraBetween.classList.remove('extra-visible-block');
+                }
+            });
+
+            if (containerFilterBlock.classList.contains('visible-block')) {
+                this.innerHTML = showFilter;
+            } else {
+                this.innerHTML = hideFilter;
+            }
+        });
+    });
 }
 
 

@@ -1,3 +1,31 @@
+.build-table-wrapper::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.3) !important;
+    background-color: var(--color-cancelBtn) !important;
+    border-radius: 40px !important;
+    cursor: pointer !important;
+    width: 10px !important;
+    z-index: 10 !important;
+}
+
+.build-table-wrapper::-webkit-scrollbar {
+    width: 14px !important;
+    background-color: gray !important;
+    border-radius: 40px !important;
+    height: 10px !important;
+}
+
+.build-table-wrapper::-webkit-scrollbar-thumb {
+    background-color: #dadada !important;
+    border: 1px solid #000;
+    border-radius: 40px !important;
+    z-index: 1000 !important;
+}
+
+.build-table-wrapper::-webkit-scrollbar-corner {
+    background-color: transparent !important;
+}
+
+
 .msd {
     width: 200px;
     position: relative;
@@ -120,12 +148,13 @@
     border-top-right-radius: 7px;
     border-bottom-right-radius: 7px;
     width: max-content;
+    max-width: 100%;
     height: 100%;
     height: max-content;
     position: absolute;
     top: 35px;
     border: 1px solid gray;
-    z-index: 10;
+    z-index: -1;
 }
 
 .rule-btn {
@@ -147,6 +176,19 @@
 
 .movePopup {
     left: 0;
+    animation: moveRule 0.3s ease forwards;
+}
+@keyframes moveRule {
+    0% {
+        left: -10%;
+    }
+    90% {
+        left: -1%
+    }
+    100% {
+        left: 0;
+        z-index: 10;
+    }
 }
 
 .get-filter-btn {
@@ -165,6 +207,15 @@
     justify-content: center;
     margin-bottom: 8px;
     line-height: 1.6;
+    transition: all 0.3s ease;
+}
+
+.get-filter-btn:hover {
+    background-color: #fff;
+    color: #032196;
+}
+.get-filter-btn:active {
+    transform: scale(0.95);
 }
 
 .isResizable .get-filter-btn {
@@ -173,6 +224,15 @@
 
 .reset-filter-btn {
     background-color: #ea5724;
+    border: 1px solid #ea5724;
+}
+
+.reset-filter-btn:hover {
+    background-color: #fff;
+    color: #ea5724;
+}
+.reset-filter-btn:active {
+    transform: scale(0.95);
 }
 
 .hideRow {
@@ -183,6 +243,7 @@
     display: flex;
     width: 650px;
     flex-wrap: wrap;
+    max-width: 100%;
     /* justify-content: space-between; */
 }
 

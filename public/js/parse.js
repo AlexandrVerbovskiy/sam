@@ -516,6 +516,8 @@ async function index() {
 
                     btnFilter.querySelector('.reset-filter-btn').addEventListener('click', function () {
                         console.log(data.dataTables[index].table);
+                        searchState[tableId].filteredRows = Array.from(fullTableJson[index].fullTable);
+                        let arr = Array.from(fullTableJson[index].fullTable);
                         searchState[tableId].newColumns = columnsNames;
                         let select = popupRules.querySelector('[data-label="columns names"]');
                         select.setAttribute('data-value', columnsNames);
@@ -539,18 +541,19 @@ async function index() {
                             });
                         });
 
-                        searchState[tableId].queries = searchState[tableId].queries.map(q => q = []);
-                        searchState[tableId].filteredRows = data.dataTables[index].table.slice();
-                        searchState[tableId].visibleRows = data.dataTables[index].table.slice();
+                        searchState[tableId].queries = searchState[tableId].queries.map(q => Array.isArray(q) ? q = [] : q = "");
+                        searchState[tableId].visibleRows = arr;
                         searchState[tableId].sort.column = "";
                         searchState[tableId].sort.direction = "";
 
-                        updateTableDisplay(searchState[tableId].filteredRows, 1, perPage, pagTableId, 0);
-                        setupPagination(tableId, searchState[tableId].filteredRows.length, pagTableId, perPage, 0, searchState[tableId].filteredRows);
-                        showRowCount(perPage, 1, searchState[tableId].filteredRows.length, pagTableId);
-                        renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, backgroundTableOdd, colorOdd, tableId, pagTableId, paginationList, perPage);
+                        console.log('Reset', arr, searchState[tableId]);
+                        setTimeout(() => {
+                            updateTableDisplay(searchState[tableId].filteredRows, 1, perPage, pagTableId, 0);
+                            setupPagination(tableId, searchState[tableId].filteredRows.length, pagTableId, perPage, 0, searchState[tableId].filteredRows);
+                            showRowCount(perPage, 1, searchState[tableId].filteredRows.length, pagTableId);
+                            renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, backgroundTableOdd, colorOdd, tableId, pagTableId, paginationList, perPage);
+                        }, 1000)
                     });
-
 
                     getShowHideColumns(columnsNames, popupRules, tableId, fullTableJson[index].fullTable, tableElem, pagTableId, perPage, blockT);
                     parseGroupSelects(tableId, popupRules);
@@ -567,37 +570,6 @@ async function index() {
                 })
             }
         }
-
-        let showFilterBtns = document.querySelectorAll('.show-btn-filter');
-        showFilterBtns.forEach((btn) => {
-            btn.innerHTML = hideFilter;
-            btn.addEventListener('click', function (e) {
-                e.stopPropagation();
-                let filterBlock = this.parentNode;
-
-                let filterPopup = filterBlock.querySelector('.filter-table-wrapper');
-                let containerFilterBlock = filterBlock.querySelector('.container-filter-block');
-                containerFilterBlock.classList.toggle('visible-block');
-                filterPopup.classList.toggle('show-popup');
-
-                let extraBetween = filterBlock.querySelector('.extra-block-between');
-
-                let radioButtons = filterBlock.querySelectorAll('.radio-filter-table input[type="radio"]');
-                radioButtons.forEach(radio => {
-                    if (radio.value === 'between' && radio.checked && containerFilterBlock.classList.contains('visible-block')) {
-                        extraBetween.classList.add('extra-visible-block');
-                    } else {
-                        extraBetween.classList.remove('extra-visible-block');
-                    }
-                });
-
-                if (containerFilterBlock.classList.contains('visible-block')) {
-                    this.innerHTML = showFilter;
-                } else {
-                    this.innerHTML = hideFilter;
-                }
-            });
-        });
 
         document.addEventListener("click", async function (e) {
             if (e.target.closest(".build-table thead th") && !e.target.closest("input") && !e.target.closest('.filter-table-wrapper')) {
@@ -1051,11 +1023,11 @@ let flag = false;
 function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRows, pagTableId, searchType) {
     let tableData = fullTableJson.filter(item => item.id === tableId);
 
-    let columnCount = Object.keys(tableData[0].fullTable[0]).length;
+    let columnCount = searchState[tableId].columnsNames.length;
 
-    console.log('filterTableByColumn-Start', searchState[tableId]);
+    console.log('filterTableByColumn-Start', searchState[tableId], tableData);
 
-    let queries = query.split(',').map(q => q.toString().toLowerCase().trim());
+    let queries = Array.isArray(query) ? query : query.split(',').map(q => q.toString().toLowerCase().trim());
 
     searchState[tableId].queries[columnIndex] = queries;
 
@@ -1064,9 +1036,9 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
     let filteredData = [];
 
     if (searchState[tableId] && searchState[tableId].hasOwnProperty('filteredRows')) {
-        filteredData = searchState[tableId].filteredRows;
+        filteredData = Array.from(searchState[tableId].filteredRows);
     } else {
-        filteredData = tableData[0].fullTable.slice();
+        filteredData = Array.from(tableData[0].fullTable);
     }
 
     if (searchType === 'between') {
@@ -1118,10 +1090,9 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
         }
     };
 
-
     let newTable = [];
     if (searchState[tableId].newColumns) {
-        newTable = tableData[0].fullTable.map(row => {
+        newTable = filteredData.map(row => {
             let newRow = {};
             searchState[tableId].newColumns.forEach(column => {
                 if (column in row) {
@@ -1131,8 +1102,10 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
             return newRow;
         });
     } else {
-        newTable = tableData[0].fullTable;
+        newTable = filteredData;
     }
+
+    console.log('newTable', newTable);
 
     let sortedRows = newTable.filter((r) => {
         let match = true;
@@ -1146,7 +1119,9 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
                     case 'exact':
                     case 'contains':
                     case 'start_with':
+                        console.log(cell.toLowerCase(), queries);
                         match = match && filterMethods[searchType](cell.toLowerCase(), queries);
+                        console.log(match);
                         break;
                     case 'between':
                         let from = searchState[tableId].between[i]['from'];
@@ -1164,9 +1139,10 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
                 }
             }
         }
-
         return match;
     });
+
+    console.log('Sort', sortedRows);
 
     searchState[tableId].filteredRows = sortedRows;
 
@@ -1244,7 +1220,8 @@ function updateTableDisplay(rows, currentPage, maxRows, pagTableId, columnIndex)
     var activeTableId = pagination.previousElementSibling;
     let id = activeTableId.querySelector("table").getAttribute("id");
 
-    let tableData = fullTableJson.filter(item => item.id === id);
+    let tableData = Array.from(fullTableJson).filter(item => item.id === id);
+    console.log('table', tableData);
 
     let from = (currentPage - 1) * maxRows;
     let to = (currentPage * maxRows);
@@ -1254,17 +1231,12 @@ function updateTableDisplay(rows, currentPage, maxRows, pagTableId, columnIndex)
     let tbody = table.querySelector("tbody");
     tbody.innerHTML = '';
     tbody.classList.remove('max-height');
-
+    console.log('232323-table', searchState[id].filteredRows);
     let data = [];
-
-    if (flag === true) {
-        data = tableData[0].fullTable.slice(from, to);
-        searchState[id].filteredRows = tableData[0].fullTable;
+    if (searchState[id] && searchState[id].filteredRows.length === 0) {
+        data = tableData.fullTable.slice(from, to);
     } else {
-        data = searchState[id].filteredRows.slice(from, to);
-    }
-    if (searchState[id].filteredRows.length === 0 && flag === false) {
-        data = searchState[id].filteredRows.slice(from, to);
+        data = Array.from(searchState[id].filteredRows).slice(from, to);
     }
 
     let columnKeys = data.length > 0 ? Object.keys(data[0]) : '';
@@ -1355,7 +1327,7 @@ function setupPagination(tableId, totalRows, pagTableId, perPage, columnIndex, t
 
 
     getActivePage(currentPage, pagTableId);
-    updateTableDisplay(tableRows, currentPage, maxRows, pagTableId, columnIndex);
+   updateTableDisplay(tableRows, currentPage, maxRows, pagTableId, columnIndex);
     updatePagination(tableRows, paginationList, totalRows, maxRows, currentPage, pagTableId, columnIndex);
 }
 
@@ -2035,7 +2007,6 @@ function clearObj(newColumns, tableId) {
     }
 }
 
-
 function parseGroupSelects(id, popupRules) {
     let wrapper = popupRules.querySelector('.block-group-rule');
     if (!wrapper) {
@@ -2195,17 +2166,17 @@ function getGroupData(filteredRows, groupColumns, settingColumns) {
 
 function getGroupTable(id, pagTableId, perPage, e) {
     searchState[id].groupTable = [];
-
-    let arr = getGroupData(searchState[id].filteredRows, searchState[id].groupBy.group_columns, searchState[id].groupBy.settings_columns);
+    let arr = getGroupData(Array.from(searchState[id].filteredRows), searchState[id].groupBy.group_columns, searchState[id].groupBy.settings_columns);
     searchState[id].groupTable = arr;
-    console.log(searchState[id].groupTable);
+
     if (searchState[id].filteredRows.length !== 0 && Object.keys(searchState[id].groupTable[0]).length === 0) {
-        searchState[id].groupTable = searchState[id].filteredRows;
+        searchState[id].groupTable = Array.from(searchState[id].filteredRows);
         let wrapper = e.target.closest('.table-filter-btn');
+        console.log('getGroupTable-1', searchState[id]);
         setTimeout(() => {
             let btn = wrapper.querySelector('.reset-filter-btn');
             btn.click();
-        }, 10);
+        }, 2500);
     } else if (searchState[id].filteredRows.length === 0) {
         return;
     }
@@ -2318,7 +2289,6 @@ function createTableGroupDisplay(rows, currentPage, maxRows, pagTableId, columnI
     tbody.classList.add('max-height');
 }
 
-
 function renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, backgroundTableOdd, colorOdd,
                          tableId, pagTableId, paginationList, perPage) {
     let oldThead = tableElem.querySelector('thead');
@@ -2391,62 +2361,58 @@ function renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, 
         th.append(b);
 
         headerRow.appendChild(th);
-
         searchInput.addEventListener("input", function () {
             let query = this.value;
             let columnIndex = this.closest('th').getAttribute('data-column-index');
             let tableId = tableElem.getAttribute('id');
 
-            searchState[tableId].queries[[columnIndex]] = query;
+            searchState[tableId].queries[columnIndex] = query;
             searchType = searchState[tableId].types[columnIndex];
+            searchState[tableId].filteredRows = Array.from(searchState[tableId].filteredRows);
 
-            filterTableByColumn(tableId, columnIndex, query, paginationList, perPage, pagTableId,
-                searchState[tableId].types[columnIndex]);
+            setTimeout(()=> {
+                console.log('input', columnIndex, searchState[tableId]);
+
+                filterTableByColumn(tableId, columnIndex, query, paginationList, perPage, pagTableId,
+                    searchState[tableId].types[columnIndex]);
+            }, 500);
         });
 
         setTimeout(() => {
             document.querySelectorAll(`input[name="searchType-${tableId}-${j}"]`).forEach((radio) => {
                 radio.addEventListener('change', handleSearchTypeChange.bind(null, tableElem, tableId, pagTableId, columnIndex, perPage));
             });
-        }, 200);
+        }, 400);
     });
 
     thead.appendChild(headerRow);
     tableElem.prepend(thead);
 
+    createShowFilterBtns();
+}
+
+function createShowFilterBtns() {
+    let isFilterBlockVisible = false;
     let showFilterBtns = document.querySelectorAll('.show-btn-filter');
     showFilterBtns.forEach((btn) => {
-        btn.innerHTML = hideFilter;
         btn.addEventListener('click', function (e) {
-            console.log('$', e.target)
             e.stopPropagation();
-            let filterBlock = this.parentNode;
 
+            let filterBlock = this.parentNode;
             let filterPopup = filterBlock.querySelector('.filter-table-wrapper');
             let containerFilterBlock = filterBlock.querySelector('.container-filter-block');
-            containerFilterBlock.classList.toggle('visible-block');
-            filterPopup.classList.toggle('show-popup');
 
-            let extraBetween = filterBlock.querySelector('.extra-block-between');
-
-            let radioButtons = filterBlock.querySelectorAll('.radio-filter-table input[type="radio"]');
-            radioButtons.forEach(radio => {
-                if (radio.value === 'between' && radio.checked && containerFilterBlock.classList.contains('visible-block')) {
-                    extraBetween.classList.add('extra-visible-block');
-                } else {
-                    extraBetween.classList.remove('extra-visible-block');
-                }
-            });
-
-            if (containerFilterBlock.classList.contains('visible-block')) {
-                this.innerHTML = showFilter;
+            if (isFilterBlockVisible) {
+                containerFilterBlock.classList.remove('visible-block');
+                filterPopup.classList.remove('show-popup');
+                isFilterBlockVisible = false;
             } else {
-                this.innerHTML = hideFilter;
+                containerFilterBlock.classList.add('visible-block');
+                filterPopup.classList.add('show-popup');
+                isFilterBlockVisible = true;
             }
         });
     });
 }
-
-
 
 index();

@@ -1220,7 +1220,25 @@ function updateTableDisplay(rows, currentPage, maxRows, pagTableId, columnIndex)
     tbody.classList.remove('max-height');
     let data = [];
 
-    console.log('Tableupdate', tableData);
+    console.log('Tableupdate', tableData, searchState[id].types);
+
+    let indexCol = [];
+    searchState[id].types.forEach((type, index) => {
+        if (type === 'between') {
+            indexCol.push(index);
+        }
+    });
+
+    if (indexCol.length > 0) {
+        indexCol.forEach(index => {
+            let column = table.querySelector(`thead th[data-column-index="${index}"]`);
+            let filterBlock = column.querySelector('.extra-block-between');
+            if (filterBlock) {
+                filterBlock.classList.add('extra-visible-block');
+            }
+        });
+    }
+
     if (searchState[id] && searchState[id].filteredRows.length === 0) {
         data = tableData[0].fullTable.slice(from, to);
     } else {
@@ -2383,16 +2401,13 @@ function createShowFilterBtns() {
             let filterBlock = this.parentNode;
             let filterPopup = filterBlock.querySelector('.filter-table-wrapper');
             let containerFilterBlock = filterBlock.querySelector('.container-filter-block');
-            let extraBetween = filterBlock.querySelector('.extra-block-between');
             if (isFilterBlockVisible) {
                 containerFilterBlock.classList.remove('visible-block');
                 filterPopup.classList.remove('show-popup');
-                extraBetween.classList.remove('extra-visible-block');
                 isFilterBlockVisible = false;
             } else {
                 containerFilterBlock.classList.add('visible-block');
                 filterPopup.classList.add('show-popup');
-                extraBetween.classList.add('extra-visible-block');
                 isFilterBlockVisible = true;
             }
         });

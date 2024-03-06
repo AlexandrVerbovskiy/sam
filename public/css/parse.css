@@ -196,10 +196,8 @@
     font-size: 0.75rem;
     letter-spacing: 0.4px;
     font-weight: 500;
-    padding: 1px 0px;
     border-radius: 7px;
     cursor: pointer;
-    min-width: 118px;
     display: flex;
     justify-content: center;
     margin-bottom: 8px;

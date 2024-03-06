@@ -280,7 +280,7 @@ async function index() {
                         popupRules.appendChild(createSingleSelect(rules, nameChart, 'Group By'));
 
                         let btnFilter = document.createElement('div');
-                        btnFilter.innerHTML = '<button class="get-filter-btn">Filter</button>';
+                        btnFilter.innerHTML = '<button class="get-filter-btn btn btn-outline-success">Filter</button>';
                         popupRules.appendChild(btnFilter);
 
                         let canvasId = canvas.getAttribute("id");
@@ -483,7 +483,7 @@ async function index() {
 
                     let btnFilter = document.createElement('div');
                     btnFilter.classList.add('table-filter-btn');
-                    btnFilter.innerHTML = '<button class="get-filter-btn">Filter</button><button class="get-filter-btn reset-filter-btn">Reset Filter</button>';
+                    btnFilter.innerHTML = '<button class="get-filter-btn reset-filter-btn btn btn-outline-warning">Reset Filter</button><button class="get-filter-btn btn btn-outline-success">Filter</button>';
                     popupRules.appendChild(btnFilter);
 
                     btnFilter.querySelector('.get-filter-btn').addEventListener('click', async function (e) {

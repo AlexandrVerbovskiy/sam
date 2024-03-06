@@ -193,12 +193,9 @@
 
 .get-filter-btn {
     margin: auto;
-    border: 1px solid gray;
-    font-size: 14px;
+    font-size: 0.75rem;
     letter-spacing: 0.4px;
     font-weight: 500;
-    background-color: #032196;
-    color: #fff;
     padding: 1px 0px;
     border-radius: 7px;
     cursor: pointer;
@@ -210,10 +207,7 @@
     transition: all 0.3s ease;
 }
 
-.get-filter-btn:hover {
-    background-color: #fff;
-    color: #032196;
-}
+
 .get-filter-btn:active {
     transform: scale(0.95);
 }
@@ -222,15 +216,10 @@
     margin-top: 10px;
 }
 
-.reset-filter-btn {
-    background-color: #ea5724;
-    border: 1px solid #ea5724;
+.reset-filter-btn:hover {
+    color: #fff !important;
 }
 
-.reset-filter-btn:hover {
-    background-color: #fff;
-    color: #ea5724;
-}
 .reset-filter-btn:active {
     transform: scale(0.95);
 }

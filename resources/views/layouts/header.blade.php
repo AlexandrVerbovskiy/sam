@@ -33,6 +33,7 @@
     <link href="{{asset('css/app.css')}}" rel="stylesheet">
     <link href="{{asset('css/mobile.css')}}" rel="stylesheet">
     <link href="{{asset('css/users.css')}}" rel="stylesheet">
+    <link href="{{asset('css/projects.css')}}" rel="stylesheet">
     <link href="{{asset('css/table.css')}}" rel="stylesheet">
     <link href="{{asset('css/dashboard.css')}}" rel="stylesheet">
     <link href="{{asset('css/builder.css')}}" rel="stylesheet">
@@ -66,6 +67,7 @@
     <script src="{{ asset('/js/chart-elem.js') }}" defer></script>
     <script src="{{ asset('/js/save-builder.js') }}" defer></script>
     <script src="{{ asset('/js/download-files.js') }}" defer></script>
+    <script src="{{ asset('/js/projects.js') }}" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2 " defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.5/jszip.min.js"></script>
 
@@ -138,6 +140,9 @@
                                         Builder
                                     </a>
                                 @endif
+                                    <a class="dropdown-item" href="/projects">
+                                        Available Projects
+                                    </a>
                                 <a class="dropdown-item" href="/my_builder">
                                     Available Dashboards
                                 </a>

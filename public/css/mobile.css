@@ -135,6 +135,12 @@
         right: 0 !important;
     }
 
+    .add-projects {
+        background-color: transparent !important;
+        top: 50px !important;
+        right: 0 !important;
+    }
+
     #my-builder-header .add-builder {
         top: auto !important;
     }

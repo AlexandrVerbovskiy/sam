@@ -121,8 +121,8 @@ $(document).on('click', '#delete-builder', function () {
             $('#notif').addClass('visible-notif');
             setTimeout(() => {
                 $('#notif').removeClass('visible-notif');
-                window.location.href = "/my_builder"
-            }, 3500)
+              //  window.location.href = window.location.href;
+            }, 2000)
 
         },
         error: function (xhr, status, error) {

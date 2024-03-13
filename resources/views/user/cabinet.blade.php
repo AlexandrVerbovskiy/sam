@@ -177,6 +177,8 @@
                                     @if($company->active)
                                         <a href="{{route("view_company", ['companyId' => $company->id, "userId" => $user->id])}}"
                                            class="btn mx-2 btn-view mb-1" type="button">{{__("View")}}</a>
+                                        <a href="{{ route('view_projects', ['companyId' => $company->id]) }}" class="btn mx-2 btn-project mb-1"
+                                           type="button">{{ __("Projects") }}</a>
                                         <a href="{{route("form_edit_company_cabinet", ['id' => $company->id, "userId" => $user->id])}}"
                                            class="btn btn-edit mx-2 mb-1" type="button">{{__("Edit")}}</a>
                                         <button data-bs-toggle="modal" data-bs-target="#disable_{{$company->id}}"

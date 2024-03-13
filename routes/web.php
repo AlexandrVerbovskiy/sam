@@ -33,6 +33,20 @@ Route::middleware(['auth', 'blocked', 'verified'])->group(function () {
         Route::post('/edit_company/{id}/{userId}', [App\Http\Controllers\UserController::class, 'companyEdit'])->name('edit_company_cabinet');
         Route::get('/kick_user/{userId}/{companyId}/{user}', [App\Http\Controllers\UserController::class, 'userKick'])->name('kick_user');
         Route::get('/view_company/{userId}/{companyId}', [App\Http\Controllers\UserController::class, 'viewCompany'])->name('view_company');
+        Route::get('/company/{companyId}/projects', [App\Http\Controllers\ProjectController::class, 'viewProjects'])->name('view_projects');
+        Route::get('/company/{companyId}/project', [App\Http\Controllers\ProjectController::class, 'formAddProject'])->name('form_add_project'); //form add project
+        Route::post('/company/{companyId}/project', [App\Http\Controllers\ProjectController::class, 'addProject'])->name('add_project'); //action add project
+        Route::delete('/company/{companyId}/project/{projectId}', [App\Http\Controllers\ProjectController::class, 'deleteProject'])->name('delete_project'); //action delete project
+        Route::get('/company/{companyId}/project-update/{projectId}', [App\Http\Controllers\ProjectController::class, 'formUpdateProject'])->name('form_update_project'); //form update project
+        Route::post('/company/{companyId}/project-update/{projectId}', [App\Http\Controllers\ProjectController::class, 'updateProject'])->name('update_project'); //action update project
+
+        Route::get('/project/{projectId}/users', [App\Http\Controllers\ProjectController::class, 'viewUsers'])->name('view_users'); //view users by project
+        Route::get('/project/{projectId}/user', [App\Http\Controllers\ProjectController::class, 'formAddUser'])->name('form_add_api_user'); //form add user
+        Route::post('/project/{projectId}/user', [App\Http\Controllers\ProjectController::class, 'addUser'])->name('add_api_user'); //action add user
+        Route::delete('/project/{projectId}/user/{userId}', [App\Http\Controllers\ProjectController::class, 'deleteUser'])->name('delete_user'); //action delete user
+        Route::get('/project/{projectId}/user-update/{userId}', [App\Http\Controllers\ProjectController::class, 'formUpdateUser'])->name('form_update_user'); //form update user
+        Route::post('/project/{projectId}/user-update/{userId}', [App\Http\Controllers\ProjectController::class, 'updateUser'])->name('update_user'); //action update user
+
         Route::get('/accept_request/{user}/{companyId}/{userId}', [App\Http\Controllers\CompanyController::class, 'acceptRequest'])->name('accept_request');
         Route::get('/decline_request/{user}/{companyId}/{userId}', [App\Http\Controllers\CompanyController::class, 'declineRequest'])->name('decline_request');
         Route::get('/accept_request_block/{id}/{companyId}/{userId}', [App\Http\Controllers\BlocksRequestController::class, 'acceptRequest'])->name('accept_request_block');
@@ -41,6 +55,7 @@ Route::middleware(['auth', 'blocked', 'verified'])->group(function () {
         Route::get('/view_requests_blocks/{companyId}/{userId}', [App\Http\Controllers\BlocksRequestController::class, 'viewRequestsBlocks'])->name('view_requests_blocks');
     });
     Route::middleware(['me'])->group(function () {
+        Route::get('/cabinet/{id}', [App\Http\Controllers\UserController::class, 'index'])->name('cabinet');
         Route::get('/cabinet/{id}', [App\Http\Controllers\UserController::class, 'index'])->name('cabinet');
         Route::get('/edit_user_cabinet/{id}', [App\Http\Controllers\UserController::class, 'userFormEdit'])->name('form_edit_user_cabinet');
         Route::post('/edit_user_cabinet/{id}', [App\Http\Controllers\UserController::class, 'userEdit'])->name('edit_user_cabinet');
@@ -75,6 +90,8 @@ Route::middleware(['auth', 'blocked', 'verified'])->group(function () {
     Route::post('/update-builder', [App\Http\Controllers\BuilderController::class, 'update']);
     Route::post('/builder', [App\Http\Controllers\BuilderController::class, 'create']);
     Route::get('/my_builder', [App\Http\Controllers\BuilderController::class, 'myBuilder'])->name('my_builder');
+    Route::get('/projects', [App\Http\Controllers\ProjectController::class, 'projects'])->name('projects');
+    Route::get('/project/{projectId}/dashboards', [App\Http\Controllers\ProjectController::class, 'dashboardsByProject'])->name('dashboards_by_projects');
 });
 
 

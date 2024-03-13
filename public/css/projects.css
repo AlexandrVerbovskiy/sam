@@ -1,0 +1,182 @@
+.table th, .table td {
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.add-projects {
+    top: 85px;
+    position: absolute;
+    right: 25px;
+    padding: 15px !important;
+    transform: scale(0);
+    animation: moveBlock .6s ease forwards;
+    animation-delay: 0.5s;
+}
+
+.add-project-btn {
+    margin: auto;
+    display: flex;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    margin-top: 29px;
+}
+
+/*Multiselect*/
+.msd {
+    width: 100%;
+    position: relative;
+    user-select: none;
+    color: #434B3A;
+    margin: 0 0 15px;
+}
+
+.msd_label {
+    min-height: 40px;
+    max-height: max-content;
+    word-break: break-word;
+    line-height: 40px;
+    display: block;
+    padding: 0 20px;
+    border-radius: 10px;
+    border: 1px solid gray;
+    position: relative;
+    background-color: var(--color-modalContent) !important;
+    color: var(--color-white) !important;
+}
+
+.msd_label svg {
+    right: 10px;
+    top: 50%;
+    transform: translate(0px, -50%);
+    position: absolute;
+}
+
+.msd_label:after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    color: var(--color-white) !important;
+    /*background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M201.4 342.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 274.7 86.6 137.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></svg>');*/
+    /*background-position: center;*/
+    /*background-size: contain;*/
+    /*background-repeat: no-repeat;*/
+    top: 10px;
+    right: 10px;
+}
+
+.msd_options {
+    overflow-y: scroll;
+    max-height: 130px;
+    border-radius: 5px;
+    max-height: 130px;
+    min-height: max-content;
+}
+
+.msd_options_container {
+    /*background: #fff;*/
+    width: 100%;
+    display: none;
+    z-index: 9999;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px grey;
+}
+
+.msd_options_option {
+    padding: 8px 10px 8px 35px;
+    font-size: 14px;
+    line-height: 1.3;
+    background-color: var(--color-modalContent) !important;
+    color: var(--color-white) !important;
+    position: relative;
+    display: block;
+}
+
+/*.msd_options_option:nth-child(even) {*/
+/*    !*background: #ededed;*!*/
+
+/*    background-color: var(--color-modalContent) !important;*/
+/*    color: var(--color-white) !important;*/
+/*}*/
+
+.msd_options_option:before {
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    font-size: 18px;
+    line-height: 1;
+    border: 1px solid var(--color-btn-active);
+    /* top: 15px; */
+    left: 4px;
+    content: "";
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.add-project-form-block {
+    margin: 30px auto;
+}
+
+.msd_options_option-check:before {
+    /*background: #284863;*/
+    color: #fff;
+    font-weight: 600;
+    content: "+";
+    font-size: 18px;
+    line-height: 15px;
+    text-align: center;
+    background: var(--color-btn-active);
+}
+
+.msd_options_checkbox {
+    display: none;
+}
+
+.filter-input {
+    width: 100%;
+    border-radius: 5px;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    letter-spacing: 0.09em;
+    padding: 8px 14px !important;
+}
+/*End multiselect*/
+
+.search-table {
+    background-color: var(--color-blockCard) !important;
+    color: var(--color-white) !important;
+}
+
+.search-table::placeholder {
+    color: var(--color-white) !important;
+}
+
+.page-link {
+    color: var(--color-white) !important;
+    text-decoration: none;
+    background-color: var(--color-blockCard) !important;
+}
+
+.active>.page-link, .page-link.active {
+    /*color: var(--bs-pagination-active-color);*/
+    color: #fff !important;
+    background-color: var(--color-btn-active) !important;
+    border-color: var(--color-btn-active) !important;
+}
+
+#projectId,
+#projectName,
+#projectEmail,
+#projectCompany,
+#projectCreated {
+    cursor: pointer;
+}
+
+.project-link {
+    color: var(--color-btn-active) !important;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+}

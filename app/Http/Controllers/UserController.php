@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Request as RequestModel;
 use Illuminate\Validation\Rule;
+use Tymon\JWTAuth\Facades\JWTAuth;
+
 
 class UserController extends Controller
 {
@@ -139,9 +141,17 @@ class UserController extends Controller
 
     public function getToken(Request $request)
     {
-        $credentials = $request->only('email', 'password');
-        if (!$token = auth('api')->attempt($credentials)) {
-            return response()->json(['error' => 'Unauthorized'], 401);
+        if ($request->input('client_secret')) {
+            $user = \App\Models\User::where('client_secret', $request->input('client_secret'))->first();
+            if (!$user) {
+                return response()->json(['error' => 'Unauthorized'], 401);
+            }
+            $token = JWTAuth::fromUser($user);
+        } else {
+            $credentials = $request->only('email', 'password');
+            if (!$token = auth('api')->attempt($credentials)) {
+                return response()->json(['error' => 'Unauthorized'], 401);
+            }
         }
         return $this->createNewToken($token);
     }

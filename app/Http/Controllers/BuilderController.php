@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Company;
 use App\Models\Element;
 use App\Models\Builder;
+use App\Models\DashboardsApiUser;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -25,10 +26,12 @@ class BuilderController extends Controller
     private $element;
     private $builder;
     protected $response;
+    protected $dashboardsApiUser;
 
     public function __construct()
     {
         $this->company = new Company();
+        $this->dashboardsApiUser = new DashboardsApiUser();
         $this->cssController = new CssController();
         $this->element = new Element();
         $this->user = new User();
@@ -134,7 +137,11 @@ class BuilderController extends Controller
             if (!$builder) {
                 return response()->json(['message' => 'Dashboard Not Found.'], 404);
             }
-            $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
+            if (auth()->user()->role == "api") {
+                $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id());
+            } else {
+                $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
+            }
             if (!$companyCheck) {
                 return response()->json(['message' => 'Unauthenticated.'], 401);
             }
@@ -246,7 +253,11 @@ script1.addEventListener('load', function () {
             }
             $fileNameExt = $fileName . '.' . $file->getClientOriginalExtension();
             $element = $this->element->getElement($dashboardId, $id, $tenant);
-            $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
+            if (auth()->user()->role == "api") {
+                $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id());
+            } else {
+                $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
+            }
             if (!$companyCheck) {
                 return response()->json(['message' => 'Unauthenticated.'], 401);
             }
@@ -260,7 +271,13 @@ script1.addEventListener('load', function () {
                 return response()->json($this->response, 422);
             }
             $oldFileEl = $element ? Storage::disk('s3')->get($path . "/" . $element->custom_id . ".json") : null;
-            $res = Storage::disk('s3')->putFileAs($path, $file, $fileNameExt);
+            $jsonOldFileEl = json_decode($oldFileEl);
+            if ($element->type == "table" && $jsonOldFileEl && $jsonOldFileEl->colorTable && !isset($data->colorTable)) {
+                $data->colorTable = $jsonOldFileEl->colorTable;
+                $res = Storage::disk('s3')->put($path . "/$fileNameExt", json_encode($data)) ? $path . "/$fileNameExt" : false;
+            } else {
+                $res = Storage::disk('s3')->putFileAs($path, $file, $fileNameExt);
+            }
             if ($res && $element) {
                 $this->element->setElement($dashboardId, $id, $element->type, $res, $tenant);
                 $newBuilder = $this->builder->getBuilder($dashboardId, $tenant);
@@ -565,74 +582,74 @@ script1.addEventListener('load', function () {
     public function groupData($table, $group)
     {
         if ($group && ((isset($group['group_columns']) && is_array($group['group_columns']) && count($group['group_columns'])) ||
-                (isset($group['settings_columns']) && is_array($group['settings_columns']) && count($group['settings_columns'])))){
+                (isset($group['settings_columns']) && is_array($group['settings_columns']) && count($group['settings_columns'])))) {
             $result = [];
-        foreach ($table as $item) {
-            $key = '';
-            foreach ($group['group_columns'] as $key1 => $group_column) {
-                if (!isset($item->{$group_column})) {
-                    unset($group['group_columns'][$key1]);
-                } else {
-                    $key .= $item->{$group_column} . "*|*";
-                }
-            }
-            if (!isset($result[$key])) {
-                $result[$key] = [];
-            }
-            $tmp = [];
-            foreach ($group['group_columns'] as $group_column) {
-                if (isset($item->{$group_column})) {
-                    $tmp[$group_column] = $item->{$group_column};
-                }
-            }
-            if (isset($group['settings_columns']) && is_array($group['settings_columns']) && count($group['settings_columns']) > 0) {
-                foreach ($group['settings_columns'] as $key1 => $settings_column) {
-                    if (!isset($item->{$settings_column['column']})) {
-                        unset($group['settings_columns'][$key1]);
-                        continue;
-                    }
-                    if (isset($settings_column['column'])) {
-                        $tmp[$settings_column['column']] = $item->{$settings_column['column']};
+            foreach ($table as $item) {
+                $key = '';
+                foreach ($group['group_columns'] as $key1 => $group_column) {
+                    if (!isset($item->{$group_column})) {
+                        unset($group['group_columns'][$key1]);
+                    } else {
+                        $key .= $item->{$group_column} . "*|*";
                     }
                 }
-            }
-            $result[$key][] = $tmp;
-        }
-        $data = [];
-        foreach ($result as $item) {
-            $tmp = [];
-            foreach ($item as $record) {
+                if (!isset($result[$key])) {
+                    $result[$key] = [];
+                }
+                $tmp = [];
                 foreach ($group['group_columns'] as $group_column) {
-                    $tmp[$group_column] = $record[$group_column] ?? "";
+                    if (isset($item->{$group_column})) {
+                        $tmp[$group_column] = $item->{$group_column};
+                    }
                 }
                 if (isset($group['settings_columns']) && is_array($group['settings_columns']) && count($group['settings_columns']) > 0) {
-                    foreach ($group['settings_columns'] as $settings_column) {
-                        if (isset($settings_column['column']) && isset($settings_column['operator'])) {
-                            switch ($settings_column['operator']) {
-                                case "sum":
-                                    $tmp[$settings_column['column'] . " (Sum)"] = array_sum(array_column($item, $settings_column['column']));
-                                    break;
-                                case "max":
-                                    $tmp[$settings_column['column'] . " (Max)"] = max(array_column($item, $settings_column['column']));
-                                    break;
-                                case "min":
-                                    $tmp[$settings_column['column'] . " (Min)"] = min(array_column($item, $settings_column['column']));
-                                    break;
-                                case "count":
-                                    $tmp[$settings_column['column'] . " (Count)"] = count(array_column($item, $settings_column['column']));
-                                    break;
-                                case "avg":
-                                    $tmp[$settings_column['column'] . " (Average)"] = round(array_sum(array_column($item, $settings_column['column'])) / count(array_column($item, $settings_column['column'])), 2);
-                                    break;
-                            }
+                    foreach ($group['settings_columns'] as $key1 => $settings_column) {
+                        if (!isset($item->{$settings_column['column']})) {
+                            unset($group['settings_columns'][$key1]);
+                            continue;
+                        }
+                        if (isset($settings_column['column'])) {
+                            $tmp[$settings_column['column']] = $item->{$settings_column['column']};
                         }
                     }
                 }
-                break;
+                $result[$key][] = $tmp;
             }
-            $data[] = $tmp;
+            $data = [];
+            foreach ($result as $item) {
+                $tmp = [];
+                foreach ($item as $record) {
+                    foreach ($group['group_columns'] as $group_column) {
+                        $tmp[$group_column] = $record[$group_column] ?? "";
+                    }
+                    if (isset($group['settings_columns']) && is_array($group['settings_columns']) && count($group['settings_columns']) > 0) {
+                        foreach ($group['settings_columns'] as $settings_column) {
+                            if (isset($settings_column['column']) && isset($settings_column['operator'])) {
+                                switch ($settings_column['operator']) {
+                                    case "sum":
+                                        $tmp[$settings_column['column'] . " (Sum)"] = array_sum(array_column($item, $settings_column['column']));
+                                        break;
+                                    case "max":
+                                        $tmp[$settings_column['column'] . " (Max)"] = max(array_column($item, $settings_column['column']));
+                                        break;
+                                    case "min":
+                                        $tmp[$settings_column['column'] . " (Min)"] = min(array_column($item, $settings_column['column']));
+                                        break;
+                                    case "count":
+                                        $tmp[$settings_column['column'] . " (Count)"] = count(array_column($item, $settings_column['column']));
+                                        break;
+                                    case "avg":
+                                        $tmp[$settings_column['column'] . " (Average)"] = round(array_sum(array_column($item, $settings_column['column'])) / count(array_column($item, $settings_column['column'])), 2);
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                    break;
+                }
+                $data[] = $tmp;
+            }
         }
-    }
         return $data ?? $table;
     }
 
@@ -655,19 +672,19 @@ script1.addEventListener('load', function () {
                         $data->datasets[0]->label = "Sum";
                         break;
                     case "max":
-                        $data->datasets[0]->data[$key]  = max($item);
+                        $data->datasets[0]->data[$key] = max($item);
                         $data->datasets[0]->label = "Max";
                         break;
                     case "min":
-                        $data->datasets[0]->data[$key]  = min($item);
+                        $data->datasets[0]->data[$key] = min($item);
                         $data->datasets[0]->label = "Min";
                         break;
                     case "count":
-                        $data->datasets[0]->data[$key]  = count($item);
+                        $data->datasets[0]->data[$key] = count($item);
                         $data->datasets[0]->label = "Count";
                         break;
                     case "avg":
-                        $data->datasets[0]->data[$key]  = array_sum($item) / (count($item) ?: 1);
+                        $data->datasets[0]->data[$key] = array_sum($item) / (count($item) ?: 1);
                         $data->datasets[0]->label = "Average";
                         break;
                 }

@@ -18,12 +18,19 @@ class Builder extends Model
         "data",
         "preview",
         "status",
+        'project_id'
     ];
 
     public function company()
     {
         return $this->belongsTo(Company::class);
     }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
+    }
+
 
     public function elements()
     {
@@ -147,5 +154,51 @@ class Builder extends Model
     public function getTenantsByBuilder($id)
     {
         return Element::select("tenant")->where("builder_id", $id)->where("tenant", '!=', null)->groupBy("tenant")->get();
+    }
+
+    public function setProject($project, $dashboards)
+    {
+        $this->whereIn('id', $dashboards)->update(['project_id' => $project->id]);
+    }
+
+    public function updateProject($project, $dashboards)
+    {
+        $this->where('project_id', $project->id)->update(['project_id' => null]);
+        $this->whereIn('id', $dashboards)->update(['project_id' => $project->id]);
+    }
+
+    public function getAvailableBuilder($companyId, $project = null)
+    {
+        return $this
+            ->where("company_id", $companyId)
+            ->when($project, function ($query) use ($project, $companyId) {
+                return $query->where("project_id", $project);
+            }, function ($query) {
+                return $query->where("project_id", null);
+            })
+            ->get();
+    }
+
+    public function getSelectedBuilder($companyId, $project)
+    {
+        return $this->where(["company_id" => $companyId, "project_id" => $project])->get();
+    }
+
+    public function getProjectBuilders($projectId)
+    {
+        return $this->where("project_id", $projectId)->get();
+    }
+
+    public function getDashboardsByProject($projectId, $request)
+    {
+        return $this
+            ->with('project')
+            ->where("project_id", $projectId)
+            ->when($request->input('search'), function ($query) use ($request) {
+                return $query->where('name', "LIKE", $request->input('search') . "%")
+                    ->orWhere('id', "LIKE", $request->input('search') . "%");
+            })
+            ->orderBy($request->input('sortBy') ?: "created_at", $request->input('direction') ?: "desc")
+            ->paginate(15);
     }
 }

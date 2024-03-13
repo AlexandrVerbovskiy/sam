@@ -9,6 +9,9 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use App\Mail\ClientSecretMail;
 use Laravel\Sanctum\HasApiTokens;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 use App\Notifications\CustomVerifyEmail;
@@ -29,14 +32,18 @@ class User extends Authenticatable implements MustVerifyEmail, JWTSubject
         'password',
         'role',
         'google',
-        "status"
+        "status",
+        'project_id',
+        'client_secret'
     ];
 
-    public function getJWTIdentifier() {
+    public function getJWTIdentifier()
+    {
         return $this->getKey();
     }
 
-    public function getJWTCustomClaims() {
+    public function getJWTCustomClaims()
+    {
         return [];
     }
 
@@ -58,6 +65,11 @@ class User extends Authenticatable implements MustVerifyEmail, JWTSubject
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    public function dashboardsApiUsers()
+    {
+        return $this->hasMany(DashboardsApiUser::class);
+    }
 
     public function getAllActiveUsers()
     {
@@ -113,5 +125,63 @@ class User extends Authenticatable implements MustVerifyEmail, JWTSubject
     public function sendPasswordResetNotification($token)
     {
         $this->notify(new CustomResetPasswordNotification($token));
+    }
+
+    public function getApiUsers($projectId, $request)
+    {
+        $users = $this
+            ->with('dashboardsApiUsers.builder')
+            ->where(['role' => "api", 'project_id' => $projectId])
+            ->when($request->input('search'), function ($query) use ($request) {
+                return $query->where('email', "LIKE", $request->input('search') . "%")
+                    ->orWhere('client_secret', "LIKE", "%" . $request->input('search') . "%");
+            })
+            ->orderBy($request->input('sortBy') ?: "created_at", $request->input('direction') ?: "desc")
+            ->paginate(15);
+        return $users;
+    }
+
+    public function deleteApiUser($userId)
+    {
+        DashboardsApiUser::where('user_id', $userId)->delete();
+        $this->where('id', $userId)->delete();
+    }
+
+    public function addApiUser($projectId, $request)
+    {
+        $check = $this->where(["email" => $request->input("email")])->first();
+        if ($check) {
+            return false;
+        }
+        $secret = Str::random();
+        while ($this->where('client_secret', $secret)->first()) {
+            $secret = Str::random();
+        }
+        try {
+            Mail::to($request->input('email'))->send(new ClientSecretMail($secret));
+        } catch (\Exception $e) {
+
+        }
+        return $this->create([
+            "name" => "Api User",
+            "email" => $request->input('email'),
+            "password" => Hash::make(Str::random(8)),
+            "role" => "api",
+            "project_id" => $projectId,
+            "client_secret" => $secret
+        ]);
+    }
+
+    public function updateApiUser($projectId, $id, $request)
+    {
+        $user = $this->where("id", $id)->first();
+        $check = $this
+            ->where(["email" => $request->input("email")])
+            ->first();
+        if ($check && $user->email != $request->input("email")) {
+            return false;
+        }
+        $user->update(["email" => $request->input("email")]);
+        return $user;
     }
 }

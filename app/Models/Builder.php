@@ -171,10 +171,13 @@ class Builder extends Model
     {
         return $this
             ->where("company_id", $companyId)
-            ->when($project, function ($query) use ($project, $companyId) {
-                return $query->where("project_id", $project);
+            ->when($project, function ($query) use ($project) {
+                $query->where(function ($query1) use ($project) {
+                    $query1->where("project_id", $project)
+                        ->orWhere("project_id", null);
+                });
             }, function ($query) {
-                return $query->where("project_id", null);
+                $query->where("project_id", null);
             })
             ->get();
     }

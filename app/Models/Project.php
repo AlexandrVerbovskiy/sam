@@ -43,6 +43,7 @@ class Project extends Model
     public function updateProject($companyId, $id, $request)
     {
         $project = $this->where("id", $id)->first();
+
         $check = $this
             ->where(["company_id" => $companyId, "name" => $request->input("name")])
             ->first();

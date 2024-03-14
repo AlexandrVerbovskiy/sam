@@ -1,7 +1,7 @@
 @extends('layouts.header')
 @section('title')
     <div class="mt-4 mb-4" id="my-builder-header">
-        Dashboards of project - {{isset($dashboards[0]) ? $dashboards[0]->project->name : ""}}
+        Dashboards of project - {{$project->name}}
     </div>
 @endsection
 @section('content')

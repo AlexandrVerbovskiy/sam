@@ -1,6 +1,7 @@
 var zip;
 var builderName = "";
 var companyId = "";
+var projectId = "";
 var link;
 
 var saveJson = [];
@@ -13,7 +14,7 @@ $(document).on('input', '.name-builder', function () {
         $('.save-btn-builder-form').attr('disabled', true);
     }
 })
-$(document).on('change', '#company-name', function () {
+$(document).on('change', '#company-update-name', function () {
     companyId = $(this).find(':selected').val();
     //  console.log(companyId)
     if ((companyId !== "choose company") && (builderName.length > 0)) {
@@ -21,6 +22,10 @@ $(document).on('change', '#company-name', function () {
     } else {
         $('.save-btn-builder-form').attr('disabled', true);
     }
+})
+
+$(document).on('change', '#project-update-name', function () {
+    projectId = $(this).find(':selected').val();
 })
 
 // Parse Style from block
@@ -63,6 +68,7 @@ $(document).off('click', '.save-btn-builder-form').on('click', '.save-btn-builde
         formData.append('name', builderName);
         formData.append('data', fullHtmlCode.replaceAll('active-element', ''));
         formData.append('company_id', companyId);
+        formData.append('project_id', projectId);
         formData.append('preview', link.src);
 
         var dataObjString = JSON.stringify(builderJson);
@@ -121,7 +127,7 @@ $(document).on('click', '#delete-builder', function () {
             $('#notif').addClass('visible-notif');
             setTimeout(() => {
                 $('#notif').removeClass('visible-notif');
-              //  window.location.href = window.location.href;
+               window.location.href = window.location.href;
             }, 2000)
 
         },
@@ -132,7 +138,7 @@ $(document).on('click', '#delete-builder', function () {
 
 
 // Update
-$(document).off('click', '.update-btn-block').on('click', '.update-btn-block', async function () {
+$(document).off('click', '.update-btn-builder').on('click', '.update-btn-builder', async function () {
     try {
         // console.log('TUT TABLE', builderJson.dataTables);
         localStorage.setItem('update', 'true');
@@ -151,6 +157,18 @@ $(document).off('click', '.update-btn-block').on('click', '.update-btn-block', a
     }
 });
 
+//  Chose projects for update/save dashboard
+document.getElementById('company-update-name').addEventListener('change', function() {
+    let projectsData = JSON.parse(this.options[this.selectedIndex].getAttribute('data-project'));
+    let projectSelect = document.getElementById('project-update-name');
+    projectSelect.innerHTML = '<option value="choose project">Choose Project</option>';
+    projectsData.forEach((project) => {
+        let option = document.createElement('option');
+        option.value = project.id;
+        option.textContent = project.name;
+        projectSelect.appendChild(option);
+    });
+});
 async function generateFullHtmlCode() {
     const buildMainField = $('.build-main-field .drop-wrapper');
     const tempContainer = $('<div>');
@@ -165,7 +183,9 @@ async function generateFullHtmlCode() {
 async function updatePreviewAndSendData(id, fullHtmlCode) {
     $('#other-container').html(fullHtmlCode);
     await addData(fullHtmlCode);
-
+    let name = $('.name-update-builder').val();
+    let company_id = $('#company-update-name').val();
+    let project_id = $('#project-update-name').val();
     const containerElement = $('.drop-wrapper')[0];
     $('.drop-wrapper').css('min-height', 'max-content');
     $('.drop-wrapper').children().removeClass('active-element');
@@ -176,12 +196,14 @@ async function updatePreviewAndSendData(id, fullHtmlCode) {
 
     try {
         const link = await html2canvas(containerElement);
-
         console.log('RERERERERERE', builderJson);
         const newJson = JSON.parse(JSON.stringify(builderJson));
 
         const formDataUpdate = new FormData();
         formDataUpdate.append('id', id);
+        formDataUpdate.append('name', name);
+        formDataUpdate.append('company_id', company_id);
+        formDataUpdate.append('project_id', project_id);
         formDataUpdate.append('data', fullHtmlCode);
         formDataUpdate.append('preview', link.toDataURL('image/jpeg'));
         const dataObjString = JSON.stringify(newJson);

@@ -20,7 +20,7 @@ Route::middleware(['auth', 'blocked', 'verified'])->group(function () {
         if (auth()->user()->role == "admin")
             return redirect(route("admin"));
         else
-            return redirect(route("my_builder"));
+            return redirect(route("projects"));
     });
     Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
     Route::get('/dashboard', [App\Http\Controllers\BlockController::class, 'index'])->name('dashboard');

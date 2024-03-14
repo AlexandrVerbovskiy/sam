@@ -25,30 +25,34 @@
     <div class="container-nav" style="flex-direction: column">
         <div class="row" style="z-index: 1">
             <div class="mb-1 col-4">
-                <label for="searchBuilder" class="form-label mb-1">Search by id</label>
-                <input type="text" class="form-control" id="searchBuilder" name="searchBuilder" value="" placeholder="Search by id...">
+                <label for="searchBuilder" class="form-label mb-1">Search</label>
+                <input type="text" class="form-control" id="searchBuilder" name="search" value="" placeholder="Search...">
             </div>
         </div>
         <table style="color: lightgrey; margin-top: 20px;" class="table text-center table-dashboard">
             <thead>
             <tr>
-                <th>
+                <th class="dashboardId" data-name="id">
                     {{__("Board ID")}}
+                    <i class="fa-solid fa-sort"></i>
                 </th>
                 <th>
                     {{__("Preview")}}
                 </th>
-                <th>
+                <th class="dashboardName" data-name="name">
                     {{__("Name")}}
+                    <i class="fa-solid fa-sort"></i>
                 </th>
                 <th>
                     {{__("Company")}}
                 </th>
-                <th>
+                <th class="dashboardCreated" data-name="created_at">
                     {{__("Create data")}}
+                    <i class="fa-solid fa-sort"></i>
                 </th>
-                <th>
+                <th class="dashboardUpdated" data-name="updated_at">
                     {{__("Update data")}}
+                    <i class="fa-solid fa-sort"></i>
                 </th>
 {{--                <th>--}}
 {{--                    {{__("Copy design")}}--}}

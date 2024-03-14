@@ -35,7 +35,8 @@ class ProjectController extends Controller
     public function dashboardsByProject($projectId, Request $request)
     {
         $dashboards = $this->builderModel->getDashboardsByProject($projectId, $request);
-        return view('availableProjects.available_dashboards', ['dashboards' => $dashboards]);
+        $project = $this->projectModel->getProject($projectId);
+        return view('availableProjects.available_dashboards', ['dashboards' => $dashboards, "project" => $project]);
     }
 
     public function viewProjects($companyId, Request $request)
@@ -92,9 +93,7 @@ class ProjectController extends Controller
             return redirect()->back()->withErrors(['message' => "Name project for the same company must be unique"]);
         }
         $dashboards = $request->input('dashboards');
-        if ($dashboards && is_array($dashboards)) {
-            $this->builderModel->updateProject($project, $dashboards);
-        }
+        $this->builderModel->updateProject($project, $dashboards);
         return redirect()->route('view_projects', ['companyId' => $companyId]);
     }
 

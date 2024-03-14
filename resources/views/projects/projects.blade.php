@@ -26,7 +26,7 @@
                                    value="" placeholder="Search projects...">
                         </div>
                     </form>
-                    <div class="col-3 mb-1 d-flex justify-content-end">
+                    <div class="col-4 mb-1 d-flex justify-content-end">
                         <a href="/cabinet/{{ auth()->user()->id }}" type="button" class="return-btn btn btn-project">
                             <i class="fa-solid fa-rotate-left"></i>
                             Return to the companies

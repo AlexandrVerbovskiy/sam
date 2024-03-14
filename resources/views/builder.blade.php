@@ -45,15 +45,15 @@
                 <span class="info-id-block"></span>
             </div>
             @if( isset($tenants))
-            <div class="select-block" style="justify-content: start; flex-grow: 1; gap: 5px;">
-                <div class="select-title">Tenant: </div>
-                <select  class="field__select" name="width" id="tenant" style="width: 200px;">
-                    <option value="0" selected>Choose tenant</option>
-                    @foreach($tenants as $t)
-                        <option value="{{$t->tenant}}">{{$t->tenant}}</option>
-                    @endforeach
-                </select>
-            </div>
+                <div class="select-block" style="justify-content: start; flex-grow: 1; gap: 5px;">
+                    <div class="select-title">Tenant:</div>
+                    <select class="field__select" name="width" id="tenant" style="width: 200px;">
+                        <option value="0" selected>Choose tenant</option>
+                        @foreach($tenants as $t)
+                            <option value="{{$t->tenant}}">{{$t->tenant}}</option>
+                        @endforeach
+                    </select>
+                </div>
             @endif
             <div class="info-id">
                 <span class="info-id-parent-block"></span>
@@ -66,30 +66,26 @@
                     <i class="fa fa-download" aria-hidden="true"></i>
                     Html
                 </a>
-                <div class="update-btn-block" data-id="{{$builder->id}}">
-                    {{--                <div class="save-btn-header-screenshot">--}}
-                    {{--                    <div class="save-btn-img"></div>Screenshot--}}
-                    {{--                </div>--}}
+                <div class="update-btn-block" data-toggle="modal"
+                     data-target="#confirm-update-modal-block" data-id="{{$builder->id}}">
                     <div class="save-btn-header-save">
-                        {{--                    <div class="save-btn-builder"></div>Save--}}
                         <div
-                             class="btn-open-modal update-btn-builder"><span>Update</span>
+                                class="btn-open-modal update-btn-form"><span>Update</span>
                         </div>
                     </div>
                 </div>
             @else
-            <div class="save-btn-block">
-{{--                <div class="save-btn-header-screenshot">--}}
-{{--                    <div class="save-btn-img"></div>Screenshot--}}
-{{--                </div>--}}
-                <div class="save-btn-header-save" data-toggle="modal"
-                     data-target="#confirm-save-modal-block">
-{{--                    <div class="save-btn-builder"></div>Save--}}
-                    <div data-toggle="modal"
-                            data-target="#confirm-save-modal-block"
-                            class="btn-open-modal save-btn-builder"><span>Save</span></div>
+                <div class="save-btn-block">
+                    {{--                <div class="save-btn-header-screenshot">--}}
+                    {{--                    <div class="save-btn-img"></div>Screenshot--}}
+                    {{--                </div>--}}
+                    <div class="save-btn-header-save" data-toggle="modal"
+                         data-target="#confirm-save-modal-block">
+                        <div data-toggle="modal"
+                             data-target="#confirm-save-modal-block"
+                             class="btn-open-modal save-btn-builder"><span>Save</span></div>
+                    </div>
                 </div>
-            </div>
             @endif
         </div>
     </div>
@@ -152,43 +148,86 @@
             </div>
         </div>
         @if($builder)
-        <div class="build-main-field" data-id="{{$builder->id}}">
-            <div class="box-builder loader-hidden">
-                <div class="loader-item"></div>
+            <div id="confirm-update-modal-block" class="modal fade" tabindex="-1" role="dialog"
+                 aria-labelledby="confirm-save-modal-label" aria-hidden="true" style="position:absolute;">
+                <div class="modal-dialog">
+                    <div class="modal-content" style="position:relative;">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="confirm-save-modal-label">Update block:</h5>
+                            <button type="button" class="close fa fa-close" data-dismiss="modal"
+                                    aria-hidden="true"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="select-block mb-2">
+                                <div class="select-title">Name builder</div>
+                                <input type="text" class="field__select name-update-builder" style="width: 60%"
+                                       value="{{$builder->name}}">
+                            </div>
+                            <div class="select-block mb-2">
+                                <div class="select-title">Choose company</div>
+                                <select class="field__select" name="company" id="company-update-name"
+                                        style="width: 60%">
+                                    @foreach($companies as $company)
+                                        @if($company->id === $builder->company_id)
+                                            <option value="{{$company->id}}"
+                                                    data-project="{{ json_encode($company->projects) }}"
+                                                    selected>{{$company->name}}</option>
+                                        @endif
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="select-block">
+                                <div class="select-title">Choose project</div>
+                                <select class="field__select" name="project" id="project-update-name"
+                                        style="width: 60%">
+                                    <option value="choose project">Choose Project</option>
+
+                                    @foreach($companies as $company)
+                                        @if($company->id === $builder->company_id)
+                                            @foreach($company->projects as $project)
+                                                @if($project->id === $builder->project_id)
+                                                    <option value="{{$project->id}}"
+                                                            selected>{{$project->name}}</option>
+                                                @else
+                                                    <option value="{{$project->id}}">{{$project->name}}</option>
+                                                @endif
+                                            @endforeach
+                                        @endif
+                                    @endforeach
+
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-cancel" data-dismiss="modal">Reject</button>
+                            <button type="submit" class="btn btn-primary update-btn-builder" data-id="{{$builder->id}}"
+                                    data-dismiss="modal">Update
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="drop-wrapper">
-                {!! $builder->data !!}
+            <div class="build-main-field" data-id="{{$builder->id}}">
+                <div class="box-builder loader-hidden">
+                    <div class="loader-item"></div>
+                </div>
+                <div class="drop-wrapper">
+                    {!! $builder->data !!}
+                </div>
             </div>
-        </div>
         @else
-        <div class="build-main-field">
-            <div class="box-builder loader-hidden">
-                <div class="loader-item"></div>
-            </div>
-            <div class="drop-wrapper">
-                   <div class="temp-title">
+            <div class="build-main-field">
+                <div class="box-builder loader-hidden">
+                    <div class="loader-item"></div>
+                </div>
+                <div class="drop-wrapper">
+                    <div class="temp-title">
                         <h2 class="img-drop">+</h2>
                         Just drag and drop the elements
                     </div>
+                </div>
             </div>
-        </div>
         @endif
-{{--                <div class="temp-title">--}}
-{{--                    <h2 class="img-drop">+</h2>--}}
-{{--                    Just drag and drop the elements--}}
-{{--                </div>--}}
-
-{{--                @include("components.temp3")--}}
-
-{{--                <div class="build-row1 block-drag ui-draggable ui-draggable-handle ui-draggable-disabled active-element" data-row="1" draggable="false" style="height: 100%;">--}}
-
-{{--                    <div class="isResizable active-element" style="height: max-content; width: 100%;">--}}
-{{--                        <div class="chart-container" index="3" style="position: relative;">--}}
-{{--                            <canvas id="myChart1691565692358" class="active-element" style="width: 712px; height: 286px; display: block; box-sizing: border-box;" width="802" height="322" data-chart-labels="&quot;Mon,Thu,Wed,Thu,Fri,Sat,Sun&quot;" data-chart-config="[{&quot;label&quot;:&quot;Chart 1&quot;,&quot;data&quot;:[0,11,67,45,34,12,23],&quot;type&quot;:&quot;line&quot;,&quot;backgroundColor&quot;:&quot;#300eef&quot;,&quot;borderColor&quot;:&quot;#3ea7c5&quot;},{&quot;label&quot;:&quot;Chart 2&quot;,&quot;data&quot;:[2,23,45,67,45,12,25],&quot;type&quot;:&quot;line&quot;,&quot;backgroundColor&quot;:&quot;#d18a35&quot;,&quot;borderColor&quot;:&quot;#b167d1&quot;},{&quot;label&quot;:&quot;Chart 3&quot;,&quot;data&quot;:[3,34,45,67,76,23,43],&quot;type&quot;:&quot;line&quot;,&quot;backgroundColor&quot;:&quot;#751a89&quot;,&quot;borderColor&quot;:&quot;#a3c256&quot;}]" data-chart-type="line"></canvas>--}}
-{{--                        </div></div>--}}
-
-
-{{--</div>--}}
 
     </div>
     <div id="confirm-save-modal-block" class="modal fade" tabindex="-1" role="dialog"
@@ -200,24 +239,32 @@
                     <button type="button" class="close fa fa-close" data-dismiss="modal" aria-hidden="true"></button>
                 </div>
                 <div class="modal-body">
-                    Save block
-                    <div class="select-block" style="margin-bottom: 10px;">
+                    <div class="select-block mb-2">
                         <div class="select-title">Name builder</div>
                         <input type="text" class="field__select name-builder" style="width: 60%" value="">
                     </div>
-                    <div class="select-block">
+                    <div class="select-block mb-2">
                         <div class="select-title">Choose company</div>
-                        <select  class="field__select" name="width" id="company-name" style="width: 60%">
+                        <select class="field__select" name="company" id="company-update-name" style="width: 60%">
                             <option value="choose company">Choose Company</option>
                             @foreach($companies as $company)
-                            <option value="{{$company->id}}">{{$company->name}}</option>
+                                <option value="{{$company->id}}"
+                                        data-project="{{ json_encode($company->projects) }}">{{$company->name}}</option>
                             @endforeach
+                        </select>
+                    </div>
+                    <div class="select-block">
+                        <div class="select-title">Choose project</div>
+                        <select class="field__select" name="project" id="project-update-name" style="width: 60%">
+                            <option value="choose project">Choose Project</option>
                         </select>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-cancel" data-dismiss="modal">Reject</button>
-                    <button type="submit" class="btn btn-primary save-btn-builder-form" data-dismiss="modal" disabled>Save</button>
+                    <button type="submit" class="btn btn-primary save-btn-builder-form" data-dismiss="modal" disabled>
+                        Save
+                    </button>
                 </div>
             </div>
         </div>

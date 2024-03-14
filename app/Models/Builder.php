@@ -94,8 +94,12 @@ class Builder extends Model
                     ->orWhere("company_admin", $id);
             })
             ->when($search, function ($query) use ($search) {
-                return $query->where("id", "LIKE", $search . "%");
+                return $query->where(function ($query) use ($search) {
+                    $query->where("id", "LIKE", $search . "%")
+                        ->orWhere("name", "LIKE", $search . "%");
+                });
             })
+            ->orderBy($_GET['sortBy'] ?? 'created_at', $_GET['direction'] ?? "desc")
             ->paginate(10);
         return $builders;
     }
@@ -108,6 +112,7 @@ class Builder extends Model
             "company_id" => $request->input("company_id"),
             "user_id" => $id,
             "preview" => $request->input("preview"),
+            "project_id" => $request->input("project_id")
         ]);
     }
 
@@ -120,9 +125,14 @@ class Builder extends Model
             if (!$companyCheck) {
                 return false;
             }
+            if ($request->input("project_id") && $builder->project_id != $request->input("project_id")) {
+                DashboardsApiUser::where('builder_id', $builder->id)->delete();
+            }
             return $builder->update([
+                "name" => $request->input("name"),
                 "data" => $request->input("data"),
                 "preview" => $request->input("preview"),
+                "project_id" => $request->input("project_id")
             ]);
         }
         return false;
@@ -135,6 +145,7 @@ class Builder extends Model
             Storage::disk('s3')->delete($element->data);
             $element->delete();
         }
+        DashboardsApiUser::where('builder_id', $id)->delete();
         $this->where("id", $id)->delete();
     }
 
@@ -163,8 +174,16 @@ class Builder extends Model
 
     public function updateProject($project, $dashboards)
     {
+        $oldDashboards = $this->where('project_id', $project->id)->get()->pluck('id');
         $this->where('project_id', $project->id)->update(['project_id' => null]);
-        $this->whereIn('id', $dashboards)->update(['project_id' => $project->id]);
+        if (is_array($dashboards)) {
+            foreach ($oldDashboards as $item) {
+                if (!in_array($item, $dashboards)) {
+                    DashboardsApiUser::where('builder_id', $item)->delete();
+                }
+            }
+            $this->whereIn('id', $dashboards)->update(['project_id' => $project->id]);
+        }
     }
 
     public function getAvailableBuilder($companyId, $project = null)

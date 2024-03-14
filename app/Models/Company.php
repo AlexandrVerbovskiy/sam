@@ -35,6 +35,11 @@ class Company extends Model
         return $this->hasMany(Block::class)->join("users", "users.id", "=", "blocks.user_id")->orderBy("blocks.created_at", "desc");
     }
 
+    public function projects()
+    {
+        return $this->hasMany(Project::class);
+    }
+
 
     public function getAllCompanies()
     {
@@ -104,7 +109,7 @@ class Company extends Model
     {
         $f = $this->whereJsonContains("company_users", (string)$id);
         $s = $this->where("company_admin", $id);
-        return $f->union($s)->get();
+        return $f->union($s)->with('projects')->get();
     }
 
     public function checkUserInCompany($id, $userId)

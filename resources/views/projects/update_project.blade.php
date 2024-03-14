@@ -8,7 +8,7 @@
     letter-spacing: 0.09em;">Edit Project ({{$project->name}})</h3>
         <div id="notif"></div>
 
-        <form method="post" enctype="multipart/form-data" style="width: 90%; margin: auto;" id="updateProject"
+        <form method="post" enctype="multipart/form-data" style="width: 90%; margin: auto;"
               action="{{route("update_project", ["companyId" => $company->id, "projectId" => $project->id])}}">
             <input type="text" name="company_id" value="{{ $company->id }}"
                    style="height: 0px !important; width: 0px; margin: 0; opacity: 0;padding: 0;"/>
@@ -52,7 +52,9 @@
             @error('dashboard')
             <p class="text-red">{{ $message }}</p>
             @enderror
-            <button type="submit" id="updateProject" class="btn btn-view project-add-form-btn add-project-btn">{{ __("Update Project") }}</button>
+            <button type="submit" id="updateProject" class="btn btn-view project-add-form-btn add-project-btn">
+                {{ __("Update Project") }}
+            </button>
         </form>
     </div>
 @endsection

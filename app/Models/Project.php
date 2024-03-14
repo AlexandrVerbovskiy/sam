@@ -70,7 +70,7 @@ class Project extends Model
         $this->where('id', $projectId)->delete();
     }
 
-    public function getUserProjects($request)
+    public function getUserProjects($request, $flag = false)
     {
         $companyModel = new Company();
         $companies = $companyModel->getUserCompanies(auth()->id());
@@ -81,7 +81,11 @@ class Project extends Model
                 return $query->where('name', "LIKE", $request->input('search') . "%");
             })
             ->orderBy($request->input('sortBy') ?: "created_at", $request->input('direction') ?: "desc")
-            ->paginate(15);
+            ->when($flag, function ($query) {
+                return $query->get();
+            }, function ($query) {
+                return $query ->paginate(15);
+            });
         return $projects;
     }
 }

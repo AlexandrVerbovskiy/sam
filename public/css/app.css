@@ -1133,5 +1133,15 @@ h3 {
     row-gap: 10px;
 }
 
+@media (max-width: 768px) {
+    .dropdown-menu {
+        position: absolute !important;
+    }
+    .navbar-nav .dropdown-menu {
+        position: absolute !important;
+    }
+}
+
+
 
 

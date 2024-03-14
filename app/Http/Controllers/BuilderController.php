@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Company;
+use App\Models\Project;
 use App\Models\Element;
 use App\Models\Builder;
 use App\Models\DashboardsApiUser;
@@ -21,6 +22,7 @@ use function Symfony\Component\Translation\t;
 class BuilderController extends Controller
 {
     private $company;
+    private $project;
     private $user;
     private $cssController;
     private $element;
@@ -31,6 +33,7 @@ class BuilderController extends Controller
     public function __construct()
     {
         $this->company = new Company();
+        $this->project = new Project();
         $this->dashboardsApiUser = new DashboardsApiUser();
         $this->cssController = new CssController();
         $this->element = new Element();
@@ -43,14 +46,15 @@ class BuilderController extends Controller
         ];
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $companies = $this->company->getUserCompanies(auth()->id());
+        $projects = $this->project->getUserProjects($request, true);
         $builder = null;
-        return view('builder', ["companies" => $companies, "builder" => $builder]);
+        return view('builder', ["companies" => $companies, "builder" => $builder, "projects" => $projects]);
     }
 
-    public function updateForm($id)
+    public function updateForm($id, Request $request)
     {
         $builder = $this->builder->getBuilder($id, null, true);
         $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
@@ -59,7 +63,8 @@ class BuilderController extends Controller
         }
         $tenants = $this->builder->getTenantsByBuilder($id);
         $companies = $this->company->getUserCompanies(auth()->id());
-        return view('builder', ["builder" => $builder, "companies" => $companies, "tenants" => $tenants]);
+        $projects = $this->project->getUserProjects($request, true);
+        return view('builder', ["builder" => $builder, "companies" => $companies, "tenants" => $tenants, "projects" => $projects]);
     }
 
     public function getBuilderByTenant(Request $request)

@@ -167,6 +167,11 @@
 }
 
 #projectId,
+.dashboardCreated,
+.dashboardUpdated,
+.dashboardName,
+.projectAvCreated,
+.dashboardId,
 #projectName,
 #projectEmail,
 #projectCompany,

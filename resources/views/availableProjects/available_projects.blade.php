@@ -42,7 +42,7 @@
                 <th>
                     {{__("Company")}}
                 </th>
-                <th>
+                <th class="projectAvCreated" data-name="created_at">
                     {{__("Create data")}}
                     <i class="fa-solid fa-sort"></i>
                 </th>

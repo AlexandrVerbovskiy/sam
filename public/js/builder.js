@@ -112,9 +112,13 @@ $(document).ready(function () {
                     if (response.error == false) {
                         $('#notif').text(`Tenant - ${tenant} loaded`);
                         $('#notif').addClass('visible-notif');
-                        document.getElementsByClassName('drop-wrapper')[0].innerHTML = builderDataHtml;
+                        document.getElementsByClassName('build-main-field')[0].innerHTML = '<div class="box-builder loader-hidden">\n' +
+                            '                    <div class="loader-item"></div>\n' +
+                            '                </div>' + builderDataHtml;
                         renderingBuilder(response.data.json);
                         $('.update-btn-block').hide();
+                        $('.drop-wrapper').css('margin', '0');
+                        $('.drop-wrapper').css('width', '100%');
                         $('#download-html').attr('href', `/builder/export?id=${builderId}&tenant=${tenant}`)
                     }
                 },

@@ -15,7 +15,8 @@
             @csrf
             <div class="mb-3">
                 <label for="email" class="form-label">{{ __("Email") }}</label>
-                <input type="email" class="form-control" id="email" name="email" value="{{ $user->email }}" style="opacity: 0.9" required readonly>
+                <input type="email" class="form-control" id="email" name="email" value="{{ $user->email }}"
+                       style="opacity: 0.9" required readonly>
                 @if($errors->has('message'))
                     <div class="m-0 p-0" style="color: red;">
                         {{ $errors->first('message') }}
@@ -32,16 +33,34 @@
                         <input type="text" class="filter-input" placeholder="Filter dashboards">
                         <label for="select-all-option" class="msd_options_option">
                             Select All
-                            <input id="select-all-option"  value="" type="checkbox" class="msd_options_checkbox select-all-checkbox js-msdCheck">
+                            <input id="select-all-option" value="" type="checkbox"
+                                   class="msd_options_checkbox select-all-checkbox js-msdCheck">
                         </label>
                         <div class="msd_options">
                             @foreach($dashboards as $dashboard)
                                 @php
-                                    $isChecked = $selected_dashboards->contains('builder_id', $dashboard->id);
+                                    $isChecked = false;
+                                    foreach ($selected_dashboards as $item) {
+                                        if ($item->builder_id == $dashboard->id) {
+                                            if ($dashboard->tenant) {
+                                                if ($item->tenants->contains("tenant",$dashboard->tenant )) {
+                                                      $isChecked = true;
+                                                      break;
+                                                }
+                                            } else {
+                                              $isChecked = true;
+                                              break;
+                                            }
+                                        }
+                                    }
                                 @endphp
-                                <label for="{{ $dashboard->id }}-option" class="msd_options_option {{ $isChecked ? 'msd_options_option-check' : '' }}">
-                                    {{ $dashboard->name }}
-                                    <input id="{{ $dashboard->id }}-option" type="checkbox" name="dashboards[]" value="{{ $dashboard->id }}" class="msd_options_checkbox js-msdCheck" {{ $isChecked ? 'checked' : '' }}>
+                                <label for="{{ $dashboard->id }}|+|{{$dashboard->tenant ?: ""}}-option"
+                                       class="msd_options_option {{ $isChecked ? 'msd_options_option-check' : '' }}">
+                                    {{ $dashboard->name }}{{$dashboard->tenant ? "($dashboard->tenant)" : ""}}
+                                    <input id="{{ $dashboard->id }}|+|{{$dashboard->tenant ?: ""}}-option"
+                                           type="checkbox" name="dashboards[]"
+                                           value="{{ $dashboard->id }}|+|{{$dashboard->tenant ?: ""}}"
+                                           class="msd_options_checkbox js-msdCheck" {{ $isChecked ? 'checked' : '' }}>
                                 </label>
                             @endforeach
 
@@ -49,7 +68,8 @@
                     </div>
                 </div>
             </div>
-            <button type="submit" class="btn btn-view project-add-form-btn add-project-btn">{{ __("Update User") }}</button>
+            <button type="submit"
+                    class="btn btn-view project-add-form-btn add-project-btn">{{ __("Update User") }}</button>
         </form>
     </div>
 @endsection

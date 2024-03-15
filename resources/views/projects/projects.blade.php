@@ -111,7 +111,7 @@
                                 <a href="{{route("form_update_project", ['companyId' => $company->id, "projectId" => $project->id])}}"
                                    class="btn btn-edit mx-2 mb-0" type="button">{{__("Edit")}}</a>
                                 <button data-bs-toggle="modal" data-bs-target="#delete_{{$project->id}}"
-                                        class="btn btn-disable" id="deleteModal" type="button">{{__("Delete")}}</button>
+                                        class="btn btn-disable mx-2" id="deleteModal" type="button">{{__("Delete")}}</button>
                             </td>
                         </tr>
 

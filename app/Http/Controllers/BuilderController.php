@@ -238,6 +238,18 @@ script1.addEventListener('load', function () {
             return response()->json($this->response, 422);
         }
         if ($dashboardId && $id && $file) {
+            $builder = $this->builder->getBuilder($dashboardId, $tenant);
+            if (!$builder) {
+                return response()->json(['message' => 'Dashboard  Not Found.'], 404);
+            }
+            if (auth()->user()->role == "api") {
+                $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id(), $tenant);
+            } else {
+                $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
+            }
+            if (!$companyCheck) {
+                return response()->json(['message' => 'Unauthenticated.'], 401);
+            }
             $content = file_get_contents($file->getRealPath());
             $data = json_decode($content);
             if (is_null($data) || !isset($data->id)) {
@@ -255,20 +267,8 @@ script1.addEventListener('load', function () {
                 $path .= "tenants/$tenant/";
             }
             $path .= 'elements';
-            $builder = $this->builder->getBuilder($dashboardId, $tenant);
-            if (!$builder) {
-                return response()->json(['message' => 'Dashboard  Not Found.'], 404);
-            }
             $fileNameExt = $fileName . '.' . $file->getClientOriginalExtension();
             $element = $this->element->getElement($dashboardId, $id, $tenant);
-            if (auth()->user()->role == "api") {
-                $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id(), $tenant);
-            } else {
-                $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
-            }
-            if (!$companyCheck) {
-                return response()->json(['message' => 'Unauthenticated.'], 401);
-            }
             $linkData = $tenant ? "dashboards/$builder->id/tenants/$tenant/dataByJson.js" : "dashboards/$builder->id/dataByJson.js";
             $oldFile = Storage::disk('s3')->get($linkData);
             $sizeOldFile = $oldFile ? round(Storage::disk('s3')->size($linkData) / 1024 / 1024, 2) : 0;
@@ -280,7 +280,7 @@ script1.addEventListener('load', function () {
             }
             $oldFileEl = $element ? Storage::disk('s3')->get($path . "/" . $element->custom_id . ".json") : null;
             $jsonOldFileEl = json_decode($oldFileEl);
-            if ($element->type == "table" && $jsonOldFileEl && isset($jsonOldFileEl->colorTable) && $jsonOldFileEl->colorTable && !isset($data->colorTable)) {
+            if ($element && $element->type == "table" && $jsonOldFileEl && isset($jsonOldFileEl->colorTable) && $jsonOldFileEl->colorTable && !isset($data->colorTable)) {
                 $data->colorTable = $jsonOldFileEl->colorTable;
                 $res = Storage::disk('s3')->put($path . "/$fileNameExt", json_encode($data)) ? $path . "/$fileNameExt" : false;
             } else {

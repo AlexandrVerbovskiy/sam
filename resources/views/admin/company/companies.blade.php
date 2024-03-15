@@ -118,7 +118,7 @@
                     @else
                         <button data-toggle="modal"
                            data-target="#confirm-enable-modal-{{$company->id}}"
-                           class="btn btn-view" type="button">{{__("Enable")}}</button>
+                           class="btn btn-view my-1" type="button">{{__("Enable")}}</button>
                     @endif
                 </td>
             </tr>

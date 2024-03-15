@@ -10,6 +10,7 @@ use App\Models\Project;
 use App\Models\Element;
 use App\Models\Builder;
 use App\Models\DashboardsApiUser;
+use App\Models\TenantApiUser;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -29,12 +30,14 @@ class BuilderController extends Controller
     private $builder;
     protected $response;
     protected $dashboardsApiUser;
+    protected $tenantApiUser;
 
     public function __construct()
     {
         $this->company = new Company();
         $this->project = new Project();
         $this->dashboardsApiUser = new DashboardsApiUser();
+        $this->tenantApiUser = new TenantApiUser();
         $this->cssController = new CssController();
         $this->element = new Element();
         $this->user = new User();
@@ -143,7 +146,7 @@ class BuilderController extends Controller
                 return response()->json(['message' => 'Dashboard Not Found.'], 404);
             }
             if (auth()->user()->role == "api") {
-                $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id());
+                $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id(), $tenant);
             } else {
                 $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
             }
@@ -259,7 +262,7 @@ script1.addEventListener('load', function () {
             $fileNameExt = $fileName . '.' . $file->getClientOriginalExtension();
             $element = $this->element->getElement($dashboardId, $id, $tenant);
             if (auth()->user()->role == "api") {
-                $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id());
+                $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id(), $tenant);
             } else {
                 $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
             }
@@ -277,7 +280,7 @@ script1.addEventListener('load', function () {
             }
             $oldFileEl = $element ? Storage::disk('s3')->get($path . "/" . $element->custom_id . ".json") : null;
             $jsonOldFileEl = json_decode($oldFileEl);
-            if ($element->type == "table" && $jsonOldFileEl && $jsonOldFileEl->colorTable && !isset($data->colorTable)) {
+            if ($element->type == "table" && $jsonOldFileEl && isset($jsonOldFileEl->colorTable) && $jsonOldFileEl->colorTable && !isset($data->colorTable)) {
                 $data->colorTable = $jsonOldFileEl->colorTable;
                 $res = Storage::disk('s3')->put($path . "/$fileNameExt", json_encode($data)) ? $path . "/$fileNameExt" : false;
             } else {

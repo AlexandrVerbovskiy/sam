@@ -79,11 +79,11 @@
                            class="btn btn-edit mx-2" type="button">Edit</a>
                         <button data-toggle="modal"
                                 data-target="#confirm-delete-modal-{{$user->id}}"
-                                class="btn btn-disable" type="button">Block</button>
+                                class="btn btn-disable mx-2" type="button">Block</button>
                     @else
                         <button data-toggle="modal"
                                 data-target="#confirm-enable-modal-{{$user->id}}"
-                                class="btn btn-view" type="button">Unblock</button>
+                                class="btn btn-view mx-2" type="button">Unblock</button>
                     @endif
                 </div>
             </div>
@@ -109,30 +109,6 @@
                     </div>
                 </div>
             </div>
-{{--            <tr>--}}
-{{--                <td class="align-middle">--}}
-{{--                    {{$user->name}}--}}
-{{--                </td>--}}
-{{--                <td class="align-middle">--}}
-{{--                    {{$user->email}}--}}
-{{--                </td>--}}
-{{--                <td class="align-middle">--}}
-{{--                    {{$user->status}}--}}
-{{--                </td>--}}
-{{--                <td class="align-middle">--}}
-{{--                    @if($user->status == "active")--}}
-{{--                        <a href="{{route("form_edit_user", ['id' => $user->id])}}"--}}
-{{--                           class="btn btn-warning mx-2" type="button">{{__("Edit")}}</a>--}}
-{{--                        <button data-toggle="modal"--}}
-{{--                                data-target="#confirm-delete-modal-{{$user->id}}"--}}
-{{--                                class="btn btn-danger" type="button">{{__("Block")}}</button>--}}
-{{--                    @else--}}
-{{--                        <button data-toggle="modal"--}}
-{{--                           data-target="#confirm-enable-modal-{{$user->id}}"--}}
-{{--                           class="btn btn-success" type="button">{{__("Unblock")}}</button>--}}
-{{--                    @endif--}}
-{{--                </td>--}}
-{{--            </tr>--}}
         @endforeach
 {{--    </table>--}}
     </div>

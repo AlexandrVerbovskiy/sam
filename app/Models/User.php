@@ -143,7 +143,11 @@ class User extends Authenticatable implements MustVerifyEmail, JWTSubject
 
     public function deleteApiUser($userId)
     {
-        DashboardsApiUser::where('user_id', $userId)->delete();
+        $arr = DashboardsApiUser::where('user_id', $userId)->get();
+        foreach ($arr as $item) {
+            TenantApiUser::where("dashboards_api_user_id", $item->id)->delete();
+            $item->delete();
+        }
         $this->where('id', $userId)->delete();
     }
 

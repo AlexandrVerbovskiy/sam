@@ -182,16 +182,16 @@
                                         <a href="{{route("form_edit_company_cabinet", ['id' => $company->id, "userId" => $user->id])}}"
                                            class="btn btn-edit mx-2 mb-1" type="button">{{__("Edit")}}</a>
                                         <button data-bs-toggle="modal" data-bs-target="#disable_{{$company->id}}"
-                                                class="btn btn-disable"
+                                                class="mx-2 btn btn-disable"
                                                 type="button">{{__("Disable")}}</button>
                                     @else
                                         <button data-bs-toggle="modal" data-bs-target="#enable_{{$company->id}}"
-                                                class="btn btn-view"
+                                                class="mx-2 btn btn-view"
                                                 type="button">{{__("Enable")}}</button>
                                     @endif
                                 @else
                                     <button data-bs-toggle="modal" data-bs-target="#leave_{{$company->id}}"
-                                            class="btn btn-disable" type="button">{{__("Leave")}}</button>
+                                            class="btn btn-disable mx-2" type="button">{{__("Leave")}}</button>
                                 @endif
                             </td>
                         </tr>

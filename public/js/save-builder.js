@@ -6,18 +6,24 @@ var link;
 
 var saveJson = [];
 
-$(document).on('input', '.name-builder', function () {
-    builderName = $(this).val();
-    if (($(this).val().length > 0) && (companyId.length > 0) && (companyId !== "choose company")) {
-        $('.save-btn-builder-form').attr('disabled', false);
-    } else {
-        $('.save-btn-builder-form').attr('disabled', true);
-    }
-})
+
+checkNameBuilder('.name-builder', 'save-btn-builder-form');
+checkNameBuilder('.name-update-builder', 'update-btn-builder');
+
+function checkNameBuilder(classInput, classBtn) {
+    $(document).on('input', classInput, function () {
+        builderName = $(this).val().trim();
+        if (builderName.length > 0 && ((companyId !== "0") || $("#company-update-name").val().length > 1)) {
+            $(`.${classBtn}`).attr('disabled', false);
+        } else {
+            $(`.${classBtn}`).attr('disabled', true);
+        }
+    })
+}
+
 $(document).on('change', '#company-update-name', function () {
     companyId = $(this).find(':selected').val();
-    //  console.log(companyId)
-    if ((companyId !== "choose company") && (builderName.length > 0)) {
+    if ((companyId !== "0") && (builderName.length > 0)) {
         $('.save-btn-builder-form').attr('disabled', false);
     } else {
         $('.save-btn-builder-form').attr('disabled', true);
@@ -68,7 +74,10 @@ $(document).off('click', '.save-btn-builder-form').on('click', '.save-btn-builde
         formData.append('name', builderName);
         formData.append('data', fullHtmlCode.replaceAll('active-element', ''));
         formData.append('company_id', companyId);
-        formData.append('project_id', projectId);
+
+        if (projectId !== '0') {
+            formData.append('project_id', projectId);
+        }
         formData.append('preview', link.src);
 
         var dataObjString = JSON.stringify(builderJson);
@@ -196,14 +205,16 @@ async function updatePreviewAndSendData(id, fullHtmlCode) {
 
     try {
         const link = await html2canvas(containerElement);
-        console.log('RERERERERERE', builderJson);
+
         const newJson = JSON.parse(JSON.stringify(builderJson));
 
         const formDataUpdate = new FormData();
         formDataUpdate.append('id', id);
         formDataUpdate.append('name', name);
         formDataUpdate.append('company_id', company_id);
-        formDataUpdate.append('project_id', project_id);
+        if (project_id !== "0") {
+            formDataUpdate.append('project_id', project_id);
+        }
         formDataUpdate.append('data', fullHtmlCode);
         formDataUpdate.append('preview', link.toDataURL('image/jpeg'));
         const dataObjString = JSON.stringify(newJson);

@@ -180,7 +180,7 @@
                                 <div class="select-title">Choose project</div>
                                 <select class="field__select" name="project" id="project-update-name"
                                         style="width: 60%">
-                                    <option value="choose project">Choose Project</option>
+                                    <option value="0">Choose Project</option>
 
                                     @foreach($companies as $company)
                                         @if($company->id === $builder->company_id)
@@ -246,7 +246,7 @@
                     <div class="select-block mb-2">
                         <div class="select-title">Choose company</div>
                         <select class="field__select" name="company" id="company-update-name" style="width: 60%">
-                            <option value="choose company">Choose Company</option>
+                            <option value="0">Choose Company</option>
                             @foreach($companies as $company)
                                 <option value="{{$company->id}}"
                                         data-project="{{ json_encode($company->projects) }}">{{$company->name}}</option>
@@ -256,7 +256,7 @@
                     <div class="select-block">
                         <div class="select-title">Choose project</div>
                         <select class="field__select" name="project" id="project-update-name" style="width: 60%">
-                            <option value="choose project">Choose Project</option>
+                            <option value="0">Choose Project</option>
                         </select>
                     </div>
                 </div>

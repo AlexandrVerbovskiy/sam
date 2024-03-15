@@ -113,7 +113,7 @@ class ProjectController extends Controller
     public function formAddUser($projectId)
     {
         $project = $this->projectModel->getProject($projectId);
-        $dashboards = $this->builderModel->getProjectBuilders($projectId);
+        $dashboards = $this->builderModel->getProjectBuildersByTenant($projectId);
         return view('api-user.add_user', ['project' => $project, "dashboards" => $dashboards]);
     }
 
@@ -121,8 +121,8 @@ class ProjectController extends Controller
     {
         $user = $this->userModel->getUser($userId);
         $project = $this->projectModel->getProject($projectId);
-        $dashboards = $this->builderModel->getProjectBuilders($projectId);
-        $selectedDashboards = $this->dashboardsApiUserModel->getProjectBuildersByUser($userId);
+        $dashboards = $this->builderModel->getProjectBuildersByTenant($projectId);
+        $selectedDashboards = $this->dashboardsApiUserModel->getProjectBuildersByUserByTenant($userId);
         return view('api-user.update_user', [
             'user' => $user,
             "dashboards" => $dashboards,
@@ -163,9 +163,7 @@ class ProjectController extends Controller
             return redirect()->back()->withErrors(['message' => "Email must be unique"]);
         }
         $dashboards = $request->input('dashboards');
-        if ($dashboards && is_array($dashboards)) {
-            $this->dashboardsApiUserModel->updateDashboardByApiUser($user, $dashboards);
-        }
+        $this->dashboardsApiUserModel->updateDashboardByApiUser($user, $dashboards);
         return redirect()->route('view_users', ['projectId' => $projectId]);
     }
 }

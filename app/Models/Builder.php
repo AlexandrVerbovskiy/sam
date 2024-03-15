@@ -126,7 +126,11 @@ class Builder extends Model
                 return false;
             }
             if ($request->input("project_id") && $builder->project_id != $request->input("project_id")) {
-                DashboardsApiUser::where('builder_id', $builder->id)->delete();
+                $arr = DashboardsApiUser::where('builder_id', $builder->id)->get();
+                foreach ($arr as $item) {
+                    TenantApiUser::where('dashboards_api_user_id', $item->id)->delete();
+                    $item->delete();
+                }
             }
             return $builder->update([
                 "name" => $request->input("name"),
@@ -145,7 +149,11 @@ class Builder extends Model
             Storage::disk('s3')->delete($element->data);
             $element->delete();
         }
-        DashboardsApiUser::where('builder_id', $id)->delete();
+        $arr = DashboardsApiUser::where('builder_id', $id)->get();
+        foreach ($arr as $item) {
+            TenantApiUser::where('dashboards_api_user_id', $item->id)->delete();
+            $item->delete();
+        }
         $this->where("id", $id)->delete();
     }
 
@@ -179,7 +187,11 @@ class Builder extends Model
         if (is_array($dashboards)) {
             foreach ($oldDashboards as $item) {
                 if (!in_array($item, $dashboards)) {
-                    DashboardsApiUser::where('builder_id', $item)->delete();
+                    $arr = DashboardsApiUser::where('builder_id', $item)->get();
+                    foreach ($arr as $item1) {
+                        TenantApiUser::where('dashboards_api_user_id', $item1->id)->delete();
+                        $item1->delete();
+                    }
                 }
             }
             $this->whereIn('id', $dashboards)->update(['project_id' => $project->id]);
@@ -222,5 +234,15 @@ class Builder extends Model
             })
             ->orderBy($request->input('sortBy') ?: "created_at", $request->input('direction') ?: "desc")
             ->paginate(15);
+    }
+
+    public function getProjectBuildersByTenant($projectId)
+    {
+        return $this
+            ->join("elements as e", 'e.builder_id', '=', 'builders.id')
+            ->select('e.tenant', 'builders.id', 'builders.name')
+            ->where("builders.project_id", $projectId)
+            ->groupBy('e.tenant', 'builders.id', 'builders.name')
+            ->get();
     }
 }

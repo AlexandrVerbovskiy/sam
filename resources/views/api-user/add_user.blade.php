@@ -32,12 +32,15 @@
                         <input type="text" class="filter-input" placeholder="Filter dashboards">
                         <label for="select-all-option" class="msd_options_option">
                             Select All
-                            <input id="select-all-option"  value="" type="checkbox" class="msd_options_checkbox select-all-checkbox js-msdCheck">
+                            <input id="select-all-option" value="" type="checkbox"
+                                   class="msd_options_checkbox select-all-checkbox js-msdCheck">
                         </label>
                         <div class="msd_options">
                             @foreach($dashboards as $dashboard)
-                                <label for="{{ $dashboard->id }}-option" class="msd_options_option">{{ $dashboard->name }}
-                                    <input id="{{ $dashboard->id }}-option" type="checkbox" name="dashboards[]" value="{{ $dashboard->id }}"
+                                <label for="{{ $dashboard->id }}|+|{{$dashboard->tenant ?: ""}}-option"
+                                       class="msd_options_option">{{ $dashboard->name }}{{$dashboard->tenant ? "($dashboard->tenant)" : ""}}
+                                    <input id="{{ $dashboard->id }}|+|{{$dashboard->tenant ?: ""}}-option" type="checkbox" name="dashboards[]"
+                                           value="{{ $dashboard->id }}|+|{{$dashboard->tenant ?: ""}}"
                                            class="msd_options_checkbox js-msdCheck">
 
                                 </label>
@@ -49,7 +52,8 @@
             @error('dashboard')
             <p class="text-red">{{ $message }}</p>
             @enderror
-            <button type="submit" class="btn btn-view project-add-form-btn add-project-btn">{{ __("Add API User") }}</button>
+            <button type="submit"
+                    class="btn btn-view project-add-form-btn add-project-btn">{{ __("Add API User") }}</button>
         </form>
     </div>
 @endsection

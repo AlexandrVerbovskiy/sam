@@ -6,32 +6,34 @@
             <div class="loader-item"></div>
         </div>
         <div class="companyInfo">
-            <h2>Projects of the company {{$company->name}}</h2>
-            <form action="{{ route('form_add_project', ['companyId' => $company->id]) }}">
-                <button type="submit" class="btn add-projects" style="top: 85px;">
-                    <div class="btn-plus-img-wrapper">
-                        <div class="btn-plus-img"></div>
-                    </div>
-                    <span class="add-user-text-link">Add Project</span>
-                </button>
-            </form>
-
+            <div class="position-relative mb-3" style ="width: 100vw">
+                <div class="col-xl-3 col-md-6 mb-1 d-flex justify-content-end">
+                    <a href="/cabinet/{{ auth()->user()->id }}" type="button" class="return-btn return-link" style="top: 5px; left: 30px">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        Return to the companies
+                    </a>
+                </div>
+                <h2>Projects of the company {{$company->name}}</h2>
+                <form action="{{ route('form_add_project', ['companyId' => $company->id]) }}">
+                    <button type="submit" class="btn add-projects" style="top: 5px;">
+                        <div class="btn-plus-img-wrapper">
+                            <div class="btn-plus-img"></div>
+                        </div>
+                        <span class="add-user-text-link">Add Project</span>
+                    </button>
+                </form>
+            </div>
 
             <div class="container container-table-cabinet" style="overflow: auto !important;">
                 <div style="z-index: 100; position: relative" class="mt-3 row col-12 d-flex justify-content-between align-items-end">
-                    <form id="searchForm" class="mb-1 col-4">
+                    <form id="searchForm" class="mb-1 col-xl-4 col-md-6">
                         <div>
                             <label for="searchBuilder" class="form-label mb-1">Search by name</label>
                             <input type="text" class="form-control search-table" name="search"
                                    value="" placeholder="Search projects...">
                         </div>
                     </form>
-                    <div class="col-4 mb-1 d-flex justify-content-end">
-                        <a href="/cabinet/{{ auth()->user()->id }}" type="button" class="return-btn btn btn-project">
-                            <i class="fa-solid fa-rotate-left"></i>
-                            Return to the companies
-                        </a>
-                    </div>
+
                 </div>
                 <table class="table text-center mt-4" style="color: white">
                     <thead>

@@ -1,6 +1,12 @@
 @extends('layouts.header')
 @section('title')
     <div class="mt-4 mb-4" id="my-builder-header" style="height: max-content; word-break: break-word">
+        <div class="col-xl-3 col-md-6 mb-1 d-flex justify-content-end">
+            <a href="/projects" type="button" class="return-btn return-link">
+                <i class="fa-solid fa-rotate-left"></i>
+                Return to the projects
+            </a>
+        </div>
            Dashboards of project - {{$project->name}}
     @php $company = new \App\Models\Company();@endphp
     @if(count($company->getUserCompanies(auth()->id())))
@@ -26,12 +32,7 @@
                 <label for="searchBuilder" class="form-label mb-1">Search by id</label>
                 <input type="text" class="form-control" id="searchBuilder" name="searchBuilder" value="" placeholder="Search by id...">
             </div>
-            <div class="col-xl-3 col-md-6 mb-1 d-flex justify-content-end">
-                <a href="/projects" type="button" class="return-btn btn btn-project">
-                    <i class="fa-solid fa-rotate-left"></i>
-                    Return to the projects
-                </a>
-            </div>
+
         </div>
         <table style="color: lightgrey; margin-top: 20px;" class="table text-center table-dashboard">
             <thead>

@@ -11,9 +11,14 @@ checkNameBuilder('.name-builder', 'save-btn-builder-form');
 checkNameBuilder('.name-update-builder', 'update-btn-builder');
 
 function checkNameBuilder(classInput, classBtn) {
+    let company_id = $('#company-update-name').val();
+    companyId = companyId.length > 0 ? companyId : company_id;
+
     $(document).on('input', classInput, function () {
         builderName = $(this).val().trim();
-        if (builderName.length > 0 && ((companyId !== "0") || $("#company-update-name").val().length > 1)) {
+        console.log(companyId, $("#company-update-name").val().length)
+        if (builderName.length > 0 && ((companyId !== "0" && companyId.length > 0)
+            || $("#company-update-name").val().length > 1)) {
             $(`.${classBtn}`).attr('disabled', false);
         } else {
             $(`.${classBtn}`).attr('disabled', true);
@@ -42,7 +47,7 @@ $(document).off('click', '.save-btn-builder-form').on('click', '.save-btn-builde
     $('.box-builder').removeClass('loader-hidden');
     localStorage.setItem('isSave', true);
     let company_id = $('#company-update-name').val();
-    let project_id = $('#project-update-name').val();
+    let project_id = $('#project-update-name').val() === "choose project" ? '0' : $('#project-update-name').val();
 
     companyId = companyId.length > 0 ? companyId : company_id;
     projectId = projectId.length > 0 ? projectId : project_id;
@@ -79,7 +84,7 @@ $(document).off('click', '.save-btn-builder-form').on('click', '.save-btn-builde
         formData.append('data', fullHtmlCode.replaceAll('active-element', ''));
         formData.append('company_id', companyId);
 
-        if (projectId !== '0') {
+        if (projectId !== '0' && projectId !== 0 && projectId !== 'choose project') {
             formData.append('project_id', projectId);
         }
         formData.append('preview', link.src);

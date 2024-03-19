@@ -143,9 +143,9 @@
                                     <a class="dropdown-item" href="/projects">
                                         Available Projects
                                     </a>
-                                <a class="dropdown-item" href="/my_builder">
-                                    Available Dashboards
-                                </a>
+{{--                                <a class="dropdown-item" href="/my_builder">--}}
+{{--                                    Available Dashboards--}}
+{{--                                </a>--}}
                                 <div>
                                     <a class="dropdown-item" href="{{ route('logout') }}"
                                        onclick="event.preventDefault();

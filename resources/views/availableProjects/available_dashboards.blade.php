@@ -1,7 +1,18 @@
 @extends('layouts.header')
 @section('title')
-    <div class="mt-4 mb-4" id="my-builder-header">
-        Dashboards of project - {{$project->name}}
+    <div class="mt-4 mb-4" id="my-builder-header" style="height: max-content; word-break: break-word">
+           Dashboards of project - {{$project->name}}
+    @php $company = new \App\Models\Company();@endphp
+    @if(count($company->getUserCompanies(auth()->id())))
+        <a href="/builder?project={{$project->id}}" class="btn add-builder add-project-dashboard"
+           style="top: auto; position: absolute; right: 15px;"
+           type="button">
+            <div class="btn-plus-img-wrapper">
+                <div class="btn-plus-img"></div>
+            </div>
+            <span class="add-user-text-link">New<br/>Dashboard</span>
+        </a>
+    @endif
     </div>
 @endsection
 @section('content')
@@ -9,13 +20,13 @@
     {{--    <div style="color:#fff">--}}
     {{--        {{$builders}}--}}
     {{--    </div>--}}
-    <div class="container-nav" style="flex-direction: column">
+    <div class="container-nav mt-4" style="flex-direction: column">
         <div class="row col-12 d-flex justify-content-between align-items-end" style="z-index: 1">
-            <div class="mb-1 col-4">
+            <div class="mb-1 col-xl-4 col-md-6">
                 <label for="searchBuilder" class="form-label mb-1">Search by id</label>
                 <input type="text" class="form-control" id="searchBuilder" name="searchBuilder" value="" placeholder="Search by id...">
             </div>
-            <div class="col-3 mb-1 d-flex justify-content-end">
+            <div class="col-xl-3 col-md-6 mb-1 d-flex justify-content-end">
                 <a href="/projects" type="button" class="return-btn btn btn-project">
                     <i class="fa-solid fa-rotate-left"></i>
                     Return to the projects

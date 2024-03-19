@@ -43,11 +43,16 @@ if (window.location.pathname === "/builder" && localStorage.getItem('isSave') ==
 
 //localStorage.setItem('update', false);
 var builderDataHtml = ``;
+var selectProjectId = null;
 
 
 $(document).ready(function () {
     builderDataHtml = `${document.querySelector('.drop-wrapper').outerHTML}`;
-    console.log('32421321', builderDataHtml);
+    if (localStorage.getItem('projectId')) {
+        selectProjectId = localStorage.getItem('projectId');
+        localStorage.removeItem('projectId');
+    }
+
     let gap = $('.drop-wrapper').children().first().attr('data-parent-gap');
     $('.drop-wrapper').css('gap', gap);
     var myChart;

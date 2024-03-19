@@ -37,11 +37,15 @@ $(document).on('change', '#project-update-name', function () {
 // Parse Style from block
 var collectedStyles = '';
 var zip;
+
 $(document).off('click', '.save-btn-builder-form').on('click', '.save-btn-builder-form', async function () {
     $('.box-builder').removeClass('loader-hidden');
     localStorage.setItem('isSave', true);
+    let company_id = $('#company-update-name').val();
+    let project_id = $('#project-update-name').val();
 
-    console.log('isSAVE', localStorage.getItem('isSave'));
+    companyId = companyId.length > 0 ? companyId : company_id;
+    projectId = projectId.length > 0 ? projectId : project_id;
 
     var buildMainField = $('.build-main-field .drop-wrapper');
     var tempContainer = $('<div>');
@@ -167,17 +171,20 @@ $(document).off('click', '.update-btn-builder').on('click', '.update-btn-builder
 });
 
 //  Chose projects for update/save dashboard
-document.getElementById('company-update-name').addEventListener('change', function() {
-    let projectsData = JSON.parse(this.options[this.selectedIndex].getAttribute('data-project'));
-    let projectSelect = document.getElementById('project-update-name');
-    projectSelect.innerHTML = '<option value="choose project">Choose Project</option>';
-    projectsData.forEach((project) => {
-        let option = document.createElement('option');
-        option.value = project.id;
-        option.textContent = project.name;
-        projectSelect.appendChild(option);
-    });
-});
+var companiesNamesSelect = document.getElementById('company-update-name');
+    if (companiesNamesSelect) {
+        companiesNamesSelect.addEventListener('change', function() {
+            let projectsData = JSON.parse(this.options[this.selectedIndex].getAttribute('data-project'));
+            let projectSelect = document.getElementById('project-update-name');
+            projectSelect.innerHTML = '<option value="choose project">Choose Project</option>';
+            projectsData.forEach((project) => {
+                let option = document.createElement('option');
+                option.value = project.id;
+                option.textContent = project.name;
+                projectSelect.appendChild(option);
+            });
+        });
+    }
 async function generateFullHtmlCode() {
     const buildMainField = $('.build-main-field .drop-wrapper');
     const tempContainer = $('<div>');
@@ -394,19 +401,6 @@ function htmlDecode(input) {
     return doc.documentElement.textContent;
 }
 
-
-// function extractImagesPaths(htmlCode) {
-//     var images = [];
-//     var imgElements = $(htmlCode).find('img');
-//
-//     imgElements.each(function() {
-//         images.push($(this).attr('src'));
-//     });
-//
-//     console.log(images)
-//     return images;
-// }
-
 var dataTables = [];
 var dataCharts = [];
 var textEditor = [];
@@ -587,150 +581,6 @@ async function addData(designHtml) {
 
     console.log('SAveJSOUPDATE', builderJson);
 }
-
-// async function getZipFileUpdate(designHtml) {
-//     try {
-//         const cssData = await $.get("/read-css");
-//         const dataStyleRegex = /data-style=['"]([^'"]+)['"]/;
-//         const dataStyleMatch = designHtml.match(dataStyleRegex);
-//         const dataStyleValue = dataStyleMatch ? dataStyleMatch[1].replace('data-style', '') : '';
-//
-//         const style = dataStyleValue + cssData;
-//
-//         const js = await $.get("/read-js");
-//
-//         const config = await $.get("/read-config");
-//
-//         const readme = await $.get("/readme-file");
-//
-//         const excelStyle = await $.get("/excel-js-style");
-//
-//         const excel = await $.get("/excel-js");
-//
-//         const zip = new JSZip();
-//
-//         const html = getHtmlForZip(designHtml, 'styles.css', 'script.js', 'config.js', 'data.js', 'excel.js', 'excelStyle.js', style, js, config, readme, excelStyle, excel);
-//         zip.file('index.html', html);
-//         const combinedData = {
-//             'dataCharts': dataCharts,
-//             'dataTables': dataTables,
-//             'textEditor': textEditor,
-//             'cards': cards,
-//             'images': imgObj
-//         };
-//
-//         let combinedDataJsonString = JSON.stringify(combinedData, null, 4);
-//         let combinedDataJson = `const dataByJson = ${combinedDataJsonString};`;
-//
-//         zip.file('env/styles.css', style);
-//         zip.file('env/script.js', js);
-//         zip.file('env/config.js', config);
-//         zip.file('env/data.js', combinedDataJson);
-//         zip.file('env/readme.md', readme);
-//         zip.file('env/excelStyle.js', excelStyle);
-//         zip.file('env/excel.js', excel);
-//
-//         return zip;
-//     } catch (error) {
-//         console.error('Error ZIP-file:', error);
-//         throw error;
-//     }
-// }
-
-
-// function getZipFile(designHtml, callback) {
-//     var dataStyleRegex = /data-style=['"]([^'"]+)['"]/;
-//     var dataStyleMatch = designHtml.match(dataStyleRegex);
-//     var dataStyleValue = "";
-//     if (dataStyleMatch) {
-//         dataStyleValue = dataStyleMatch[1].replace('data-style', '');
-//     }
-//
-//     var style = '';
-//     var dataJson = {};
-//
-//     var cssPromise = $.get("/read-css", function (data) {
-//         style = dataStyleValue + data;
-//     });
-//
-//     var js = '';
-//
-//     var jsPromise = $.get("/read-js", function (data) {
-//         js = data;
-//     });
-//
-//     var config = '';
-//
-//     var configPromise = $.get("/read-config", function (data) {
-//         config = data;
-//     });
-//     var readme = '';
-//
-//     var readmePromise = $.get("/readme-file", function (data) {
-//         readme = data;
-//     });
-//
-//     var excelStyle = '';
-//
-//     var excelStylePromise = $.get("/excel-js-style", function (data) {
-//         excelStyle = data;
-//     });
-//
-//     var excel = '';
-//
-//     var excelPromise = $.get("/excel-js", function (data) {
-//         excel = data;
-//     });
-//
-//     // wait Promise.all
-//     Promise.all([
-//         cssPromise,
-//         jsPromise,
-//         configPromise,
-//         readmePromise,
-//         excelStylePromise,
-//         excelPromise
-//     ]).then(function ([cssData, jsData, configData, readmeData, excelStyleData, excelData]) {
-//         style = dataStyleValue + cssData;
-//         js = jsData;
-//         config = configData;
-//         readme = readmeData,
-//             excelStyle = excelStyleData
-//         excel = excelData
-//         const combinedData = {
-//             'dataCharts': dataCharts,
-//             'dataTables': dataTables,
-//             'textEditor': textEditor,
-//             'cards': cards,
-//             'images': imgObj
-//         };
-//
-//         let combinedDataJsonString = JSON.stringify(combinedData, null, 4);
-//         let combinedDataJson = `const dataByJson = ${combinedDataJsonString};`;
-//
-//         // create zip file
-//         zip = new JSZip();
-//         let html = getHtmlForZip(designHtml, 'styles.css', 'script.js', 'config.js', 'data.js', 'excel.js', 'excelStyle.js');
-//         zip.file('index.html', html);
-//         zip.file('env/styles.css', style);
-//         zip.file('env/script.js', js);
-//         zip.file('env/config.js', config);
-//         zip.file('env/data.js', combinedDataJson);
-//         zip.file('env/readme.md', readme);
-//         zip.file('env/excelStyle.js', excelStyle);
-//         zip.file('env/excel.js', excel);
-//
-//         // base64
-//         zip.generateAsync({type: 'base64'}).then(function (content) {
-//             var link = document.createElement('a');
-//             link.download = 'dashboard.zip';
-//             link.href = 'data:application/zip;base64,' + content;
-//             callback(zip);
-//             // link.click();
-//         });
-//     });
-// }
-
 
 function getHtmlForZip(fullHtmlCode, style, js, config, data, excelStyle, excel) {
     var charsetMeta = '<meta charset="utf-8">';

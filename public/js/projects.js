@@ -102,36 +102,6 @@ $(document).ready(function () {
         });
     }
 
-// // Update project
-//     if ($('#updateProject').length > 0) {
-//         actionsOfProject('updateProject', 'Project was updated', 'back');
-//     }
-
-
-    // // Add projects
-    // if ($('#addProject').length > 0) {
-    //     actionsOfProject('addProject', 'Project was create', 'back');
-    // }
-
-    // // Delete project
-    // $('#deleteModal').click(function () {
-    //     actionsOfProject('deleteProject', 'Project was delete', 'reload');
-    // });
-    //
-    // // Delete project
-    // $('#deleteUserModal').click(function () {
-    //     actionsOfProject('deleteUser', 'User was delete', 'reload');
-    // });
-
-    // // Update project
-    // if ($('#updateProject').length > 0) {
-    //     actionsOfProject('updateProject', 'Project was update', 'back');
-    // }
-    //
-    // // Add user
-    // if($('#addApiUser').length > 0) {
-    //     actionsOfProject('addApiUser', 'User was create', 'back');
-    // }
 
     document.getElementById('searchForm')?.addEventListener('keypress', function (e) {
         if (e.key === 'Enter') {
@@ -170,4 +140,10 @@ console.log(projectTableHeaders);
             })
         })
     }
+
+
+    $(document).on('click', '.add-project-dashboard', function() {
+        let projectId = $(this).attr('data-project');
+        localStorage.setItem('projectId', projectId);
+    })
 });

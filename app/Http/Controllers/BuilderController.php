@@ -188,7 +188,6 @@ script1.src = '$pathDataByJson';
 script2.src = '$jsLink';
 document.head.appendChild(script1);
 script1.addEventListener('load', function () {
-        console.log('script1 загружен и выполнен');
         document.head.appendChild(script2);
         script2.addEventListener('load', function () {
             document.getElementById('loader').remove();

@@ -7,8 +7,13 @@
     <script src="{{ asset('/js/save-builder.js') }}" defer></script>
 @endpush
 @section('content')
+    @php
+        $projectId = request()->query('project');
+        $projectBlock;
+    @endphp
 
     <div id="notif"></div>
+    <div class="hide-field-project" style="width: 0; height: 0; opacity: 0"></div>
     <div class="build-header">
         <div class="sidebar">
             <div class="sidebar-logo"></div>
@@ -245,19 +250,40 @@
                     </div>
                     <div class="select-block mb-2">
                         <div class="select-title">Choose company</div>
-                        <select class="field__select" name="company" id="company-update-name" style="width: 60%">
-                            <option value="0">Choose Company</option>
-                            @foreach($companies as $company)
-                                <option value="{{$company->id}}"
-                                        data-project="{{ json_encode($company->projects) }}">{{$company->name}}</option>
-                            @endforeach
-                        </select>
+                        @if($projectId)
+                            <select class="field__select" name="company" readonly id="company-update-name" style="width: 60%">
+                                @foreach($companies as $company)
+                                    @foreach($company->projects as $project)
+                                        @if($project->id == $projectId)
+                                            @php $projectBlock = $project; @endphp
+                                            <option value="{{$company->id}}" selected>{{$company->name}}</option>
+                                        @endif
+                                    @endforeach
+                                @endforeach
+                            </select>
+                        @else
+                            <select class="field__select" name="company" id="company-update-name" style="width: 60%">
+                                <option value="0">Choose Company</option>
+                                @foreach($companies as $company)
+                                    <option value="{{$company->id}}"
+                                            data-project="{{ json_encode($company->projects) }}">{{$company->name}}</option>
+                                @endforeach
+                            </select>
+                        @endif
+
                     </div>
                     <div class="select-block">
                         <div class="select-title">Choose project</div>
-                        <select class="field__select" name="project" id="project-update-name" style="width: 60%">
-                            <option value="0">Choose Project</option>
-                        </select>
+                        @if($projectId && isset($projectBlock))
+                            <select class="field__select" name="project" readonly id="project-update-name" style="width: 60%">
+                                <option selected value="{{$projectBlock->id}}">{{$projectBlock->name}}</option>
+                            </select>
+                            @else
+                            <select class="field__select" name="project" id="project-update-name" style="width: 60%">
+                                <option value="0">Choose Project</option>
+                            </select>
+                        @endif
+
                     </div>
                 </div>
                 <div class="modal-footer">

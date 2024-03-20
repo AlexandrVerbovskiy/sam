@@ -12,13 +12,12 @@ checkNameBuilder('.name-update-builder', 'update-btn-builder');
 
 function checkNameBuilder(classInput, classBtn) {
     let company_id = $('#company-update-name').val();
-    companyId = companyId.length > 0 ? companyId : company_id;
+    companyId = (typeof companyId !== "undefined" && companyId.length > 0) ? companyId : company_id;
 
     $(document).on('input', classInput, function () {
         builderName = $(this).val().trim();
-        console.log(companyId, $("#company-update-name").val().length)
         if (builderName.length > 0 && ((companyId !== "0" && companyId.length > 0)
-            || $("#company-update-name").val().length > 1)) {
+            || ($("#company-update-name").val() && $("#company-update-name").val().length > 1))) {
             $(`.${classBtn}`).attr('disabled', false);
         } else {
             $(`.${classBtn}`).attr('disabled', true);

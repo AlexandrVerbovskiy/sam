@@ -1221,8 +1221,6 @@ function updateTableDisplay(rows, currentPage, maxRows, pagTableId, columnIndex)
     tbody.classList.remove('max-height');
     let data = [];
 
-    console.log('Tableupdate', tableData, searchState[id].types);
-
     let indexCol = [];
     searchState[id].types.forEach((type, index) => {
         if (type === 'between') {
@@ -1241,7 +1239,7 @@ function updateTableDisplay(rows, currentPage, maxRows, pagTableId, columnIndex)
     }
 
     if (searchState[id] && searchState[id].filteredRows.length === 0) {
-        data = tableData[0].fullTable.slice(from, to);
+        data = searchState[id].filteredRows;
     } else {
         data = Array.from(searchState[id].filteredRows).slice(from, to);
     }

@@ -785,6 +785,9 @@ function handleSearchTypeChange(tableElem, tableId, pagTableId, columnIndex, per
         });
         searchState[tableId].between[columnIndex] = { 'from': "", 'to': "" };
     }
+    
+    filterTableByColumn(tableId, columnIndex, query, paginationList, perPage, pagTableId,
+        searchState[tableId].types[columnIndex]);
 }
 
 function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, canvas) {
@@ -2349,6 +2352,11 @@ function renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, 
                 <div class="radio-filter-table">
                     <input type="radio" name="searchType-${tableId}-${j}" value="between" class="searchBetween" id="searchBetween-${tableId}-${j}">
                     <label for="searchBetween-${tableId}-${j}" class="radio-filter-table-label">Between</label>
+                </div>
+                <div class="radio-filter-table">
+                    <input type="radio" name="searchType-${tableId}-${j}" value="none" class="searchNone"
+                    id="searchNone-${tableId}-${j}">
+                    <label for="searchNone-${tableId}-${j}" class="radio-filter-table-label">None</label>
                 </div>
                 </div>
             </div>

@@ -1130,7 +1130,6 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
                     default:
                         break;
                 }
-
                 if (!match) {
                     break;
                 }

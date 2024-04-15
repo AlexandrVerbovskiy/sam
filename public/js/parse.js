@@ -1113,6 +1113,9 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
                     ? (searchState[tableId].queries[i].length > 0 ? searchState[tableId].queries[i] : [''])  : searchState[tableId].queries[i].split(',');
                 switch (searchType) {
                     case 'exact':
+                        const exactQueries = Array.isArray(searchState[tableId].queries[i]) ? searchState[tableId].queries[i] : [searchState[tableId].queries[i]];
+                        match = match && exactQueries.every(query => filterMethods['exact'](cell.toLowerCase(), query.trim()));
+                        break;
                     case 'contains':
                     case 'start_with':
                         match = match && filterMethods[searchType](cell.toLowerCase(), queries);
@@ -1127,7 +1130,6 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
                     default:
                         break;
                 }
-
                 if (!match) {
                     break;
                 }

@@ -479,6 +479,13 @@ async function index() {
                     let tableWrapper = tableElement.closest(".block-drag");
                     let popupRules = tableWrapper.querySelector('.popup-group');
 
+                    let colorTable = {
+                        'backgroundTableEven': backgroundTableEven,
+                        'backgroundTableOdd': backgroundTableOdd,
+                        'colorOdd': colorOdd,
+                        'colorEven': colorEven
+                    };
+
                     popupRules.appendChild(createMultiSelect(columnsNames, tableId, 'Columns Names'));
 
                     let btnFilter = document.createElement('div');
@@ -502,10 +509,10 @@ async function index() {
                         loading.appendChild(wrapper);
                         let body = document.querySelector('body');
                         body.appendChild(loading);
-                        
+
                         await new Promise(resolve => setTimeout(resolve, 1000));
 
-                        getGroupTable(data.dataTables[index].id, pagTableId, perPage, e);
+                        getGroupTable(data.dataTables[index].id, colorTable, pagTableId, perPage, e);
                         let popupGr = document.querySelectorAll('.popup-group');
                         popupGr.forEach(p => {
                             p.classList.remove('movePopup');
@@ -545,13 +552,13 @@ async function index() {
                         searchState[tableId].sort.column = "";
                         searchState[tableId].sort.direction = "";
 
-                          await  updateTableDisplay(searchState[tableId].filteredRows, 1, perPage, pagTableId, 0);
-                           await setupPagination(tableId, searchState[tableId].filteredRows.length, pagTableId, perPage, 0, searchState[tableId].filteredRows);
-                           await showRowCount(perPage, 1, searchState[tableId].filteredRows.length, pagTableId);
-                           await renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, backgroundTableOdd, colorOdd, tableId, pagTableId, paginationList, perPage);
+                        await updateTableDisplay(searchState[tableId].filteredRows, 1, perPage, pagTableId, 0);
+                        await setupPagination(tableId, searchState[tableId].filteredRows.length, pagTableId, perPage, 0, searchState[tableId].filteredRows);
+                        await showRowCount(perPage, 1, searchState[tableId].filteredRows.length, pagTableId);
+                        await renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, backgroundTableOdd, colorOdd, tableId, pagTableId, paginationList, perPage);
                     });
 
-                    getShowHideColumns(columnsNames, popupRules, tableId, fullTableJson[index].fullTable, tableElem, pagTableId, perPage, blockT);
+                    getShowHideColumns(columnsNames, popupRules, tableId, fullTableJson[index].fullTable, tableElem, pagTableId, perPage, blockT, colorTable);
                     parseGroupSelects(tableId, popupRules);
                     setupPagination(tableId, fullTableJson[index].fullTable.length, pagTableId, perPage, 0, blockT);
                     showRowCount(perPage, 1, fullTableJson[index].fullTable.length, pagTableId);
@@ -785,9 +792,10 @@ function handleSearchTypeChange(tableElem, tableId, pagTableId, columnIndex, per
         });
         searchState[tableId].between[columnIndex] = { 'from': "", 'to': "" };
     }
-    
-    filterTableByColumn(tableId, columnIndex, query, paginationList, perPage, pagTableId,
-        searchState[tableId].types[columnIndex]);
+    setTimeout(() => {
+        filterTableByColumn(tableId, columnIndex, query, paginationList, perPage, pagTableId,
+            searchState[tableId].types[columnIndex]);
+    }, 500)
 }
 
 function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, canvas) {
@@ -1026,7 +1034,7 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
 
     let queries = Array.isArray(query) ? (query.length > 0 ? query : [""]) : query.split(',').map(q => q.toString().toLowerCase().trim());
 
-    searchState[tableId].queries[columnIndex] = queries;
+    searchState[tableId].queries[columnIndex] = queries.join().length > 0 ? queries : searchState[tableId].queries[columnIndex];
 
     searchType = searchState[tableId].types[columnIndex];
 
@@ -1110,7 +1118,7 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
                 const cell = cellValue.toString().trim();
                 const searchType = searchState[tableId].types[i];
                 const queries = Array.isArray(searchState[tableId].queries[i])
-                    ? (searchState[tableId].queries[i].length > 0 ? searchState[tableId].queries[i] : [''])  : searchState[tableId].queries[i].split(',');
+                    ? (searchState[tableId].queries[i].length > 0 ? searchState[tableId].queries[i] : ['']) : searchState[tableId].queries[i].split(',');
                 switch (searchType) {
                     case 'exact':
                         const exactQueries = Array.isArray(searchState[tableId].queries[i]) ? searchState[tableId].queries[i] : [searchState[tableId].queries[i]];
@@ -1130,6 +1138,7 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
                     default:
                         break;
                 }
+
                 if (!match) {
                     break;
                 }
@@ -1139,6 +1148,8 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
     });
 
     searchState[tableId].filteredRows = sortedRows;
+
+    console.log('Table after filtering', sortedRows);
 
     updateTableDisplay(sortedRows, 1, maxRows, pagTableId, columnIndex);
     setupPagination(tableId, sortedRows.length, pagTableId, maxRows, 0, sortedRows);
@@ -1213,7 +1224,6 @@ function updateTableDisplay(rows, currentPage, maxRows, pagTableId, columnIndex)
     let visibleRows = [];
     var activeTableId = pagination.previousElementSibling;
     let id = activeTableId.querySelector("table").getAttribute("id");
-
     let tableData = Array.from(fullTableJson).filter(item => item.id === id);
 
     let from = (currentPage - 1) * maxRows;
@@ -1244,7 +1254,8 @@ function updateTableDisplay(rows, currentPage, maxRows, pagTableId, columnIndex)
     }
 
     if (searchState[id] && searchState[id].filteredRows.length === 0) {
-        data = searchState[id].filteredRows;
+        // data = tableData[0].fullTable.slice(from, to);
+        data = searchState[id].filteredRows
     } else {
         data = Array.from(searchState[id].filteredRows).slice(from, to);
     }
@@ -1337,7 +1348,7 @@ function setupPagination(tableId, totalRows, pagTableId, perPage, columnIndex, t
 
 
     getActivePage(currentPage, pagTableId);
-   updateTableDisplay(tableRows, currentPage, maxRows, pagTableId, columnIndex);
+    updateTableDisplay(tableRows, currentPage, maxRows, pagTableId, columnIndex);
     updatePagination(tableRows, paginationList, totalRows, maxRows, currentPage, pagTableId, columnIndex);
 }
 
@@ -1390,7 +1401,7 @@ async function getTableExcelFromChart(nameChart, chart) {
     let body = document.querySelector('body');
 
     body.appendChild(loading);
-    
+
     let operator = replaceOperator(stateChart[nameChart].group_by.operator);
     let dataObj = {
         "dashboard_id": document.querySelector('body').getAttribute('data-id'),
@@ -1420,7 +1431,7 @@ function createFilters(sourceObject) {
     let filters = [];
 
     sourceObject.queries.forEach((query, index) => {
-        if(Array.isArray(query)) {
+        if (Array.isArray(query)) {
             query.forEach(q => {
                 if (q.trim() !== "") {
                     let filter = {
@@ -1651,7 +1662,7 @@ function createSingleSelect(options, id, name) {
 
                 if (searchState[id]?.groupBy) {
                     searchState[id].groupBy.group_columns =
-                        searchState[id].groupBy.group_columns.filter(column => {column !== name});
+                        searchState[id].groupBy.group_columns.filter(column => { column !== name });
                 }
 
                 searchState[id].groupBy.settings_columns =
@@ -1893,7 +1904,7 @@ function calculateChart(rule, data) {
     }];
 }
 
-function getShowHideColumns(columnsNames, popupRules, tableId, fullTable, tableElem, pagTableId, perPage, blockT) {
+function getShowHideColumns(columnsNames, popupRules, tableId, fullTable, tableElem, pagTableId, perPage, blockT, colorTable) {
     let columnsSelect = popupRules.querySelector('.msd_label[data-label="columns names"]');
     let select = columnsSelect.closest('.msd');
     select.querySelector('.msd_options').addEventListener('change', function () {
@@ -1916,7 +1927,7 @@ function getShowHideColumns(columnsNames, popupRules, tableId, fullTable, tableE
             newTable = searchState[tableId].filteredRows ? searchState[tableId].filteredRows : fullTable;
         }
         parseGroupSelects(tableId, popupRules);
-        updateTable(newColumns, tableId, newTable, tableElem, pagTableId, perPage, blockT);
+        updateTable(newColumns, tableId, newTable, tableElem, pagTableId, perPage, blockT, colorTable);
     });
 }
 
@@ -1930,7 +1941,7 @@ function sortColumnsByOriginalOrder(newColumns, originalColumns) {
     return sortedColumns;
 }
 
-function updateTable(newColumns, tableId, fullTable, tableElem, pagTableId, perPage, blockT) {
+function updateTable(newColumns, tableId, fullTable, tableElem, pagTableId, perPage, blockT, colorTable) {
     searchState[tableId].filteredRows = updateFilteredRows(newColumns, fullTable);
 
     let tablePaginationBlock = document.getElementById(`${pagTableId}`);
@@ -2172,7 +2183,7 @@ function getGroupData(filteredRows, groupColumns, settingColumns) {
     return data;
 }
 
-function getGroupTable(id, pagTableId, perPage, e) {
+function getGroupTable(id, colorTable, pagTableId, perPage, e) {
     searchState[id].groupTable = [];
     let arr = getGroupData(Array.from(searchState[id].filteredRows), searchState[id].groupBy.group_columns, searchState[id].groupBy.settings_columns);
     searchState[id].groupTable = arr;
@@ -2196,7 +2207,7 @@ function getGroupTable(id, pagTableId, perPage, e) {
     setupPagination(id, searchState[id].groupTable.length, pagTableId, perPage, 0, searchState[id].groupTable);
     showRowCount(perPage, 1, searchState[id].groupTable.length, pagTableId);
     updateGroupPagination(searchState[id].groupTable, paginationList, searchState[id].groupTable.length, perPage, currentPage, pagTableId, 0);
-    createTableGroupDisplay(searchState[id].groupTable, 1, perPage, pagTableId, 0);
+    createTableGroupDisplay(searchState[id].groupTable, colorTable, 1, perPage, pagTableId, 0);
 }
 
 function updateGroupPagination(visibleRows, paginationList, totalRows, maxRows, currentPage, pagTableId, columnIndex) {
@@ -2242,7 +2253,7 @@ function updateGroupPagination(visibleRows, paginationList, totalRows, maxRows, 
     });
 }
 
-function createTableGroupDisplay(rows, currentPage, maxRows, pagTableId, columnIndex) {
+function createTableGroupDisplay(rows, colorTable, currentPage, maxRows, pagTableId, columnIndex) {
     let pagination = document.getElementById(`${pagTableId}`);
 
     var activeTableId = pagination.previousElementSibling;
@@ -2257,7 +2268,7 @@ function createTableGroupDisplay(rows, currentPage, maxRows, pagTableId, columnI
 
     let thead = activeTableId.querySelector("table thead");
     let headerRow = document.createElement("tr");
-    columnKeys.forEach(columnName => {
+    columnKeys.forEach((columnName, index) => {
         let operator = "";
         searchState[id].groupBy.settings_columns.forEach(item => {
             operator = item.operator;
@@ -2271,6 +2282,14 @@ function createTableGroupDisplay(rows, currentPage, maxRows, pagTableId, columnI
             th.textContent = `${columnName} (Group)`;
         } else {
             th.textContent = `${columnName}`;
+        }
+
+        if (index % 2 === 0) {
+            th.style.backgroundColor = colorTable.backgroundTableEven;
+            th.style.color = colorTable.colorEven;
+        } else {
+            th.style.backgroundColor = colorTable.backgroundTableOdd;
+            th.style.color = colorTable.colorOdd;
         }
 
         th.setAttribute('data-name', columnName);
@@ -2372,7 +2391,7 @@ function renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, 
         th.append(b);
 
         headerRow.appendChild(th);
-        searchInput.addEventListener("input", function () {
+        searchInput.addEventListener('input', function () {
             let query = this.value;
             let columnIndex = this.closest('th').getAttribute('data-column-index');
             let tableId = tableElem.getAttribute('id');
@@ -2381,9 +2400,10 @@ function renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, 
             searchType = searchState[tableId].types[columnIndex];
             searchState[tableId].filteredRows = Array.from(searchState[tableId].filteredRows);
 
-            setTimeout(()=> {
+            setTimeout(() => {
                 filterTableByColumn(tableId, columnIndex, query, paginationList, perPage, pagTableId,
                     searchState[tableId].types[columnIndex]);
+                console.log('qqqq', searchState[tableId]);
             }, 500);
         });
 

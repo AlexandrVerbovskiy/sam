@@ -14,14 +14,15 @@
 
 .table th, .table td {
     padding: 7px 4px !important;
+    color: var(--color-white) !important;
 }
 
 .table tr:nth-child(odd){
-    background-color: var(--color-tableOdd);
+    background-color: var(--color-tableOdd) !important;
 }
 
 .table tr:nth-child(even) {
-    background-color: var(--color-tableEven);
+    background-color: var(--color-tableEven) !important;
 }
 
 .companies-btn-table {

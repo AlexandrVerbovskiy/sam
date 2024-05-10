@@ -13,32 +13,22 @@
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
-    <link href="{{asset('css/libs/bootstrap.min.css')}}" rel="stylesheet">
-
-    <link href="{{asset('css/libs/all.min.css')}}" rel="stylesheet">
-    <link href="{{asset('css/libs/fontawesome.min.css')}}" rel="stylesheet">
-{{--    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css"--}}
-{{--          rel="stylesheet" integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ"--}}
-{{--          crossorigin="anonymous">--}}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css"
+          rel="stylesheet" integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ"
+          crossorigin="anonymous">
 
     <script src="{{asset("plugins/jquery/jquery.min.js")}}"></script>
-    <script src="{{asset("/js/libs/bootstrap.min.js")}}"></script>
-    <script src="{{asset("/js/libs/bootstrap.bundle.min.js")}}"></script>
-{{--    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>--}}
+    <script src="{{asset("plugins/bootstrap/js/bootstrap.bundle.min.js")}}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <script src="{{ asset('/js/libs/chartJS.js') }}" defer></script>
 
-    <script src="{{ asset('/js/libs/Chart.min.js') }}" defer></script>
-    <script src="{{ asset('/js/libs/chartjs-plugin-datalabels.js') }}" defer></script>
-    <script src="{{ asset('/js/libs/chart-helpers.js') }}" defer></script>
-
-
-{{--    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>--}}
     <!-- Scripts -->
 
-{{--    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"--}}
-{{--            integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"--}}
-{{--            crossorigin="anonymous"></script>--}}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
+            crossorigin="anonymous"></script>
     <script src="{{ asset('/js/libs/html2canvas.min.js') }}" defer></script>
-    <script src="{{ asset('/js/libs/chart.js') }}" defer></script>
 
     <link href="{{asset('css/app.css')}}" rel="stylesheet">
     <link href="{{asset('css/mobile.css')}}" rel="stylesheet">

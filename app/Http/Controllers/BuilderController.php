@@ -438,6 +438,7 @@ script1.addEventListener('load', function () {
                                     }
                                     break;
                                 case 'date':
+                                case 'datetime':
                                     $from = Carbon::parse($from);
                                     $to = Carbon::parse($to);
                                     foreach ($data as $key => $item) {

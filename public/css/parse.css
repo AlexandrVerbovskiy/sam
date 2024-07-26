@@ -139,7 +139,8 @@
     letter-spacing: 0.2px;
 }
 
-.popup-group {
+.popup-group,
+.custom-variables-popup-group {
     left: -100%;
     transition: all 0.5s ease;
     border: 1px solid #8080806e;
@@ -157,7 +158,25 @@
     z-index: -1;
 }
 
-.rule-btn {
+.custom-variables-popup-group {
+    top: 70px !important;
+}
+
+.custom-variables-popup-group .filter-container {
+    display: flex;
+    align-items: start;
+    flex-wrap: wrap;
+    max-width: 650px;
+    justify-content: flex-start;
+}
+
+.custom-variables-popup-group .filter-container .filter-group {
+    flex-basis: 28%;
+    margin-right: 10px;
+}
+
+.rule-btn,
+.custom-variables-btn {
     width: 30px;
     height: 30px;
     position: absolute;
@@ -172,6 +191,11 @@
     margin: auto;
     display: flex;
     z-index: 2;
+}
+
+.custom-variables-btn {
+    top: 35px !important;
+    z-index: 3;
 }
 
 .movePopup {
@@ -216,7 +240,8 @@
     margin-top: 10px;
 }
 
-.reset-filter-btn:hover {
+.reset-filter-btn:hover,
+.reset-elem-btn:hover {
     color: #fff !important;
 }
 
@@ -263,6 +288,24 @@ tbody.max-height {
     height: max-content;
 }
 
+.select-container {
+    display: flex;
+    flex-direction: column;
+    color: black;
+    font-size: 13px;
+    padding: 0;
+    margin-bottom: 5px;
+    width: max-content;
+    min-width: 170px;
+    margin-left: 40px;
+    margin-top: 10px;
+}
+
+.select-container select {
+    color: inherit !important;
+    border-color: inherit !important;
+}
+
 @media (max-width: 767px) {
 
     .build-table tbody th,
@@ -287,11 +330,13 @@ tbody.max-height {
         width: 330px;
     }
 
-    .popup-group {
+    .popup-group,
+    .custom-variables-popup-group {
         left: -130%;
     }
 
-    .popup-group.movePopup {
+    .popup-group.movePopup,
+    .custom-variables-popup-group.movePopup{
         left: 0 !important;
     }
 
@@ -299,3 +344,40 @@ tbody.max-height {
         flex-direction: column;
     }
 }
+
+
+/*.filter-container {*/
+/*    margin-top: 10px;*/
+/*}*/
+
+.filter-group {
+    margin-bottom: 5px;
+    display: flex;
+    flex-direction: column;
+    color: #03213f;
+    flex-basis: 50%;
+}
+
+.filter-group label {
+    color: #03213f;
+    margin: 0 0 2px;
+    font-size: 12px;
+}
+
+.filter-group input {
+    background: #fff;
+    min-height: 25px;
+    line-height: 1;
+    padding: 0 21px 0 7px;
+    border-radius: 5px;
+    border: 1px solid gray;
+    font-size: 12px;
+}
+
+.filter-group p {
+    font-size: 10px;
+    margin: 0;
+    padding-bottom: 2px;
+    line-height: 1;
+}
+

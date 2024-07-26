@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\Dataset;
 use App\Models\Company;
+use App\Models\DataSource;
 use App\Models\Project;
 use App\Models\Element;
 use App\Models\Builder;
@@ -17,6 +19,7 @@ use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use Spatie\SimpleExcel\SimpleExcelWriter;
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Illuminate\Validation\ValidationException;
 use function Symfony\Component\Translation\t;
 
@@ -25,16 +28,19 @@ class BuilderController extends Controller
     private $company;
     private $project;
     private $user;
+    private $dataSource;
     private $cssController;
     private $element;
     private $builder;
     protected $response;
     protected $dashboardsApiUser;
     protected $tenantApiUser;
+    protected $dataset;
 
     public function __construct()
     {
         $this->company = new Company();
+        $this->dataSource = new DataSource();
         $this->project = new Project();
         $this->dashboardsApiUser = new DashboardsApiUser();
         $this->tenantApiUser = new TenantApiUser();
@@ -42,6 +48,7 @@ class BuilderController extends Controller
         $this->element = new Element();
         $this->user = new User();
         $this->builder = new Builder();
+        $this->dataset = new Dataset();
         $this->response = [
             "error" => true,
             "message" => "Required fields are missing",
@@ -68,6 +75,201 @@ class BuilderController extends Controller
         $companies = $this->company->getUserCompanies(auth()->id());
         $projects = $this->project->getUserProjects($request, true);
         return view('builder', ["builder" => $builder, "companies" => $companies, "tenants" => $tenants, "projects" => $projects]);
+    }
+
+    public function advancedSettingsForm($id)
+    {
+        $builder = $this->builder->getBuilder($id, null, true);
+        $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
+        if (!$companyCheck) {
+            return abort(401);
+        }
+        $tenants = $this->builder->getTenantsByBuilder($id);
+        $dataSource = $this->dataSource->getSourceByBuilderId($id);
+        $datasets = $this->dataset->getDatasetsByBuilder($id);
+        return view('advanced_settings', ["builder" => $builder, "tenants" => $tenants, "dataSource" => $dataSource, 'datasets' => $datasets]);
+    }
+
+    public function createColumn(Request $request)
+    {
+        $dataSourceId = $request->input('datasource_id');
+        $column = $request->input('column');
+        if ($dataSourceId && $column) {
+            $dataSource = $this->dataSource->addColumn($dataSourceId, $column);
+            $this->response = [
+                "error" => false,
+                "message" => "Ok",
+            ];
+        }
+        return response()->json($this->response);
+    }
+
+    public function setApiColumn(Request $request)
+    {
+        $dashboardId = $request->input('builder_id');
+        $builder = $this->builder->getBuilder($dashboardId, null);
+        if (!$builder) {
+            return response()->json(['message' => 'Dashboard  Not Found.'], 404);
+        }
+        if (auth()->user()->role == "api") {
+            $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id(), null);
+        } else {
+            $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
+        }
+        if (!$companyCheck) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+        $dataSource = $this->dataSource->getSourceByBuilderId($dashboardId);
+        $request->merge(['datasource_id' => $dataSource->id]);
+        return $this->createColumn($request);
+    }
+
+    public function createDataset(Request $request)
+    {
+        $elementId = $request->input('element_id');
+        $tenant = $request->input('tenant');
+        $option = $request->input('option');
+        $data = $request->input('data');
+        if ($elementId && $option && $data) {
+            $dataset = $this->dataset->addDataset($option, $elementId, $data, $tenant);
+            $this->response = [
+                "error" => false,
+                "message" => "Ok",
+                "data" => $dataset
+            ];
+        }
+        return response()->json($this->response);
+    }
+
+    public function updateApiColumn(Request $request)
+    {
+        $dashboardId = $request->input('builder_id');
+        $builder = $this->builder->getBuilder($dashboardId, null);
+        if (!$builder) {
+            return response()->json(['message' => 'Dashboard  Not Found.'], 404);
+        }
+        if (auth()->user()->role == "api") {
+            $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id(), null);
+        } else {
+            $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
+        }
+        if (!$companyCheck) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+        $dataSource = $this->dataSource->getSourceByBuilderId($dashboardId);
+        $request->merge(['datasource_id' => $dataSource->id]);
+        return $this->updateColumn($request);
+    }
+
+    public function updateColumn(Request $request)
+    {
+        $dataSourceId = $request->input('datasource_id');
+        $newColumn = $request->input('new_column');
+        $oldColumn = $request->input('old_column');
+        if ($dataSourceId && $newColumn && $oldColumn) {
+            $dataSource = $this->dataSource->updateColumn($dataSourceId, $oldColumn, $newColumn);
+            $this->response = [
+                "error" => false,
+                "message" => "Ok",
+            ];
+        }
+        return response()->json($this->response);
+    }
+
+    public function updateDataset(Request $request)
+    {
+        $id = $request->input('id');
+        $option = $request->input('option');
+        $data = $request->input('data');
+        if ($id && $option && $data) {
+            $dataset = $this->dataset->editDataset($id, $option, $data);
+            $this->response = [
+                "error" => false,
+                "message" => "Ok",
+                "data" => $dataset
+            ];
+        }
+        return response()->json($this->response);
+    }
+
+    public function deleteApiColumn(Request $request)
+    {
+        $dashboardId = $request->input('builder_id');
+        $builder = $this->builder->getBuilder($dashboardId, null);
+        if (!$builder) {
+            return response()->json(['message' => 'Dashboard  Not Found.'], 404);
+        }
+        if (auth()->user()->role == "api") {
+            $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id(), null);
+        } else {
+            $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
+        }
+        if (!$companyCheck) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+        $dataSource = $this->dataSource->getSourceByBuilderId($dashboardId);
+        $request->merge(['datasource_id' => $dataSource->id]);
+        return $this->deleteColumn($request);
+    }
+
+    public function deleteColumn(Request $request)
+    {
+        $dataSourceId = $request->input('datasource_id');
+        $column = $request->input('column');
+        if ($dataSourceId && $column) {
+            $dataSource = $this->dataSource->deleteColumn($dataSourceId, $column);
+            $this->response = [
+                "error" => false,
+                "message" => "Ok",
+            ];
+        }
+        return response()->json($this->response);
+    }
+
+    public function deleteDataset(Request $request)
+    {
+        $id = $request->input('id');
+        if ($id) {
+            $dataset = $this->dataset->deleteDataset($id);
+            $this->response = [
+                "error" => false,
+                "message" => "Ok"
+            ];
+        }
+        return response()->json($this->response);
+    }
+
+    public function clearSource(Request $request)
+    {
+        $dataSourceId = $request->input('datasource_id');
+        if ($dataSourceId) {
+            $dataSource = $this->dataSource->clearSource($dataSourceId);
+            $this->response = [
+                "error" => false,
+                "message" => "Ok",
+            ];
+        }
+        return response()->json($this->response);
+    }
+
+    public function clearApiDatasource(Request $request)
+    {
+        $dashboardId = $request->input('builder_id');
+        $builder = $this->builder->getBuilder($dashboardId, null);
+        if (!$builder) {
+            return response()->json(['message' => 'Dashboard  Not Found.'], 404);
+        }
+        if (auth()->user()->role == "api") {
+            $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id(), null);
+        } else {
+            $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
+        }
+        if (!$companyCheck) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+        $dataSource = $this->dataSource->getSourceByBuilderId($dashboardId);
+        $request->merge(['datasource_id' => $dataSource->id]);
+        return $this->clearSource($request);
     }
 
     public function getBuilderByTenant(Request $request)
@@ -124,6 +326,7 @@ class BuilderController extends Controller
         }
         return response()->json($this->response);
     }
+
 
     public function delete(Request $request)
     {
@@ -341,10 +544,7 @@ script1.addEventListener('load', function () {
         $dataRequest = json_decode($dataRequest, true);
         $dashboardId = $dataRequest["dashboard_id"] ?? null;
         $id = $dataRequest["element_id"] ?? null;
-        $filters = $dataRequest["filters"] ?? null;
-        $group = $dataRequest["group_by"] ?? null;
-        $newColumns = $dataRequest["new_columns"] ?? null;
-        $sort = $dataRequest["sort"] ?? null;
+        $optionId = $dataRequest["options_id"] ?? null;
         $tenant = $dataRequest["tenant"] ?? null;
         $format = $dataRequest["format"] ?? "xlsx";
         if ($format !== "xlsx" && $format !== "csv") {
@@ -355,18 +555,99 @@ script1.addEventListener('load', function () {
             if (!$builder) {
                 return response()->json(['error' => true, 'message' => 'Dashboard not found.'], 404);
             }
-            $element = $this->element->getElement($dashboardId, $id, $tenant);
-            if (!$element) {
-                return response()->json(['error' => true, 'message' => 'Element not found.'], 404);
+            if ($optionId) {
+                $dataset = Dataset::where('id', $optionId)->first();
+                if (!$dataset) {
+                    $this->response['message'] = "Dataset not found";
+                    return response()->json($this->response, 404);
+                }
+                $element = Element::where(['custom_id' => $dataset->element_id, 'tenant' => $dataset->tenant])->first();
+                if (!$element) {
+                    $this->response['message'] = "Element not found";
+                    return response()->json($this->response, 404);
+                }
+                $datasource = DataSource::where('builder_id', $element->builder_id)->first();
+                if (!$datasource) {
+                    $this->response['message'] = "Datasource not found";
+                    return response()->json($this->response, 404);
+                }
+                $query = json_decode($request->input('dataset') ?: $dataset->data, true);
+                $data = json_decode(Storage::disk('s3')->get($datasource->data), true);
+                $newData = $data;
+                if ($query && $data) {
+                    if ($element->type == 'table') {
+                        $filters = $query["filters"] ?? null;
+                        $group = $query["group_by"] ?? null;
+                        $newColumns = $query["new_columns"] ?? null;
+                        $sort = $query["sort"] ?? null;
+                        $newData = $this->filterData($newData, $filters);
+                        $newData = $this->groupData($newData, $group);
+                        $newData = $this->sortData($newData, $sort);
+                        $newData = $this->hideColumn($newData, $newColumns);
+                    }
+                    if ($element->type == 'chart') {
+                        if (isset($query["dataset_query"]) && count($query["dataset_query"]['values'])) {
+                            $newData = $this->filterDatasets($newData, $query);
+                        }
+                        if (isset($query["x-axis_query"]) && count($query["x-axis_query"]['values'])) {
+                            $newData = $this->filterX($newData, $query);
+                        }
+                        $labels = [];
+                        $datasets = [];
+                        $datasetsData = [];
+                        foreach ($newData as $item) {
+                            if (isset($item[$query["x-axis"]]) && !in_array($item[$query["x-axis"]], $labels)) {
+                                $labels[] = $item[$query["x-axis"]];
+                            }
+                            if (isset($item[$query["datasets"]]) && !in_array($item[$query["datasets"]], $datasets)) {
+                                $datasets[] = $item[$query["datasets"]];
+                            }
+                        }
+                        foreach ($datasets as $itemDataset) {
+                            $arr = [];
+                            foreach ($labels as $label) {
+                                $valueFound = false;
+                                foreach ($newData as $item) {
+                                    if ($item[$query["datasets"]] == $itemDataset && $item[$query["x-axis"]] == $label) {
+                                        if (isset($item[$query["labels"]])) {
+                                            $arr[] = (float)$item[$query["labels"]];
+                                            $valueFound = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                                if (!$valueFound) {
+                                    $arr[] = 0;
+                                }
+                            }
+                            $datasetsData[] = [
+                                'label' => $itemDataset,
+                                'data' => $arr
+                            ];
+                        }
+                        $newData = [
+                            'labels' => $labels,
+                            'datasets' => $datasetsData
+                        ];
+                    }
+                }
+            } else {
+                $element = $this->element->getElement($dashboardId, $id, $tenant);
+                if (!$element) {
+                    return response()->json(['error' => true, 'message' => 'Element not found.'], 404);
+                }
             }
+            $filters = $dataRequest["filters"] ?? null;
+            $group = $dataRequest["group_by"] ?? null;
+            $newColumns = $dataRequest["new_columns"] ?? null;
+            $sort = $dataRequest["sort"] ?? null;
             switch ($element->type) {
                 case "table":
-                    $data = Storage::disk('s3')->get($element->data);
-                    $data = json_decode($data);
-                    if (!$data && !isset($data->table)) {
+                    $data = $newData ?? json_decode(Storage::disk('s3')->get($element->data));
+                    if (!$data && !isset($data->table) && !isset($newData)) {
                         return response()->json(['error' => true, 'message' => 'Something went wrong'], 500);
                     }
-                    $table = $this->filterData($data->table, $filters);
+                    $table = $this->filterData($newData ?? $data->table, $filters);
                     $table = $this->groupData($table, $group);
                     $table = $this->sortData($table, $sort);
                     $table = $this->hideColumn($table, $newColumns);
@@ -385,11 +666,11 @@ script1.addEventListener('load', function () {
                     }
                     return $writer->toBrowser();
                 case "chart":
-                    $data = Storage::disk('s3')->get($element->data);
-                    $data = json_decode($data);
+                    $data = $newData ?? json_decode(Storage::disk('s3')->get($element->data));
                     if (!$data) {
                         return response()->json(['error' => true, 'message' => 'Something went wrong'], 500);
                     }
+                    $data = (object)$data;
                     $data = $this->filterChart($data, $filters);
                     $data = $this->groupChart($data, $group);
                     array_unshift($data->labels, "");
@@ -397,6 +678,7 @@ script1.addEventListener('load', function () {
                     if ($data) {
                         $writer->addHeader($data->labels);
                         foreach ($data->datasets as $record) {
+                            $record = (object)$record;
                             $tmp = [$record->label];
                             $arr = array_merge($tmp, $record->data);
                             $writer->addRow($arr);
@@ -417,99 +699,112 @@ script1.addEventListener('load', function () {
                 $column = $filter["column"] ?? "";
                 $query = $filter["query"] ?? "";
                 if (is_array($query) || $filter["operator"] === "between") {
-                    $query = is_array($query) ? array_map('strtolower', $query) : "";
+                    $query = is_array($query) && count($query) ? array_map('strtolower', $query) : "";
                     switch ($filter["operator"]) {
                         case "between":
                             $from = $filter["from"] ?? "";
                             $to = $filter["to"] ?? "";
                             $typeColumn = $filter["type_column"] ?? "";
-
-                            switch ($typeColumn) {
-                                case 'string':
-                                    $from = Str::lower($from);
-                                    $to = Str::lower($to);
-                                    foreach ($data as $key => $item) {
-                                        if (isset($item->{$column})) {
-                                            $text = Str::lower($item->{$column});
-                                            if ($from > $text || $text > $to) {
-                                                unset($data[$key]);
+                            if ($from || $to) {
+                                switch ($typeColumn) {
+                                    case 'string':
+                                        $from = Str::lower($from);
+                                        $to = Str::lower($to);
+                                        foreach ($data as $key => $item) {
+                                            $item = (object)$item;
+                                            if (isset($item->{$column})) {
+                                                $text = Str::lower($item->{$column});
+                                                if ($from > $text || $text > $to) {
+                                                    unset($data[$key]);
+                                                }
                                             }
                                         }
-                                    }
-                                    break;
-                                case 'date':
-                                case 'datetime':
-                                    $from = Carbon::parse($from);
-                                    $to = Carbon::parse($to);
-                                    foreach ($data as $key => $item) {
-                                        if (isset($item->{$column})) {
-                                            $text = Carbon::parse($item->{$column});
-                                            if ($from > $text || $text > $to) {
-                                                unset($data[$key]);
+                                        break;
+                                    case 'date':
+                                    case 'datetime':
+                                        $from = Carbon::parse($from);
+                                        $to = Carbon::parse($to);
+                                        foreach ($data as $key => $item) {
+                                            $item = (object)$item;
+                                            if (isset($item->{$column})) {
+                                                $text = Carbon::parse($item->{$column});
+                                                if ($from > $text || $text > $to) {
+                                                    unset($data[$key]);
+                                                }
                                             }
                                         }
-                                    }
-                                    break;
-                                case 'number':
-                                    $from = (double)$from;
-                                    $to = (double)$to;
-                                    foreach ($data as $key => $item) {
-                                        if (isset($item->{$column})) {
-                                            $text = (double)$item->{$column};
-                                            if ($from > $text || $text > $to) {
-                                                unset($data[$key]);
+                                        break;
+                                    case 'number':
+                                        $from = (double)$from;
+                                        $to = (double)$to;
+                                        foreach ($data as $key => $item) {
+                                            $item = (object)$item;
+                                            if (isset($item->{$column})) {
+                                                $text = (double)$item->{$column};
+                                                if ($from > $text || $text > $to) {
+                                                    unset($data[$key]);
+                                                }
                                             }
                                         }
-                                    }
-                                    break;
-                                default:
-                                    break;
+                                        break;
+                                    default:
+                                        break;
+                                }
                             }
                             break;
                         case "contains":
-                            foreach ($data as $key => $item) {
-                                if (isset($item->{$column})) {
-                                    $found = false;
-                                    foreach ($query as $q) {
-                                        if (str_contains(Str::lower($item->{$column}), Str::lower($q))) {
-                                            $found = true;
-                                            break;
+                            if ($query) {
+                                foreach ($data as $key => $item) {
+                                    $item = (object)$item;
+                                    if (isset($item->{$column})) {
+                                        $found = false;
+                                        foreach ($query as $q) {
+                                            if (str_contains(Str::lower($item->{$column}), Str::lower($q))) {
+                                                $found = true;
+                                                break;
+                                            }
                                         }
-                                    }
-                                    if (!$found) {
-                                        unset($data[$key]);
+                                        if (!$found) {
+                                            unset($data[$key]);
+                                        }
                                     }
                                 }
                             }
                             break;
                         case "start_with":
-                            foreach ($data as $key => $item) {
-                                if (isset($item->{$column})) {
-                                    $matchFound = false;
-                                    foreach ($query as $q) {
-                                        if (str_starts_with(Str::lower($item->{$column}), Str::lower($q))) {
-                                            $matchFound = true;
-                                            break;
+                            if ($query) {
+                                foreach ($data as $key => $item) {
+                                    $item = (object)$item;
+                                    if (isset($item->{$column})) {
+                                        $matchFound = false;
+                                        foreach ($query as $q) {
+                                            if (str_starts_with(Str::lower($item->{$column}), Str::lower($q))) {
+                                                $matchFound = true;
+                                                break;
+                                            }
                                         }
-                                    }
-                                    if (!$matchFound) {
-                                        unset($data[$key]);
+                                        if (!$matchFound) {
+                                            unset($data[$key]);
+                                        }
                                     }
                                 }
                             }
                             break;
                         case "exact":
-                            foreach ($data as $key => $item) {
-                                if (isset($item->{$column})) {
-                                    $matchFound = false;
-                                    foreach ($query as $q) {
-                                        if (Str::lower($item->{$column}) == Str::lower($q)) {
-                                            $matchFound = true;
-                                            break;
+                            if ($query) {
+                                foreach ($data as $key => $item) {
+                                    $item = (object)$item;
+                                    if (isset($item->{$column})) {
+                                        $matchFound = false;
+                                        foreach ($query as $q) {
+                                            if (Str::lower($item->{$column}) == Str::lower($q)) {
+                                                $matchFound = true;
+                                                break;
+                                            }
                                         }
-                                    }
-                                    if (!$matchFound) {
-                                        unset($data[$key]);
+                                        if (!$matchFound) {
+                                            unset($data[$key]);
+                                        }
                                     }
                                 }
                             }
@@ -528,10 +823,12 @@ script1.addEventListener('load', function () {
         if (isset($sort["column"]) && $sort["column"]) {
             $sortDirection = $sort["direction"] ?? "descending";
             $sortKey = $sort["column"];
-            if (!isset($data[0]->{$sortKey})) {
+            if (!isset($data[0]) || !isset(((object)$data[0])->{$sortKey})) {
                 return $data;
             }
             $compareFunction = function ($a, $b) use ($sortKey, $sortDirection) {
+                $a = (object)$a;
+                $b = (object)$b;
                 if ($a->{$sortKey} == $b->{$sortKey}) {
                     return 0;
                 }
@@ -543,12 +840,13 @@ script1.addEventListener('load', function () {
             };
             uasort($data, $compareFunction);
         }
-        return $data;
+        return array_values($data);
     }
 
     public function filterChart($data, $filters)
     {
         if ($filters) {
+            $data = (object)$data;
             if (isset($filters["axis-x"]) && is_array($filters["axis-x"])) {
                 foreach ($data->labels as $key => $label) {
                     if (!in_array($label, $filters["axis-x"])) {
@@ -561,7 +859,9 @@ script1.addEventListener('load', function () {
             }
             if (isset($filters["datasets"]) && is_array($filters["datasets"])) {
                 $trimmedArray = array_map('trim', $filters["datasets"]);
+//                $trimmedArray = $filters["datasets"];
                 foreach ($data->datasets as $key => $dataset) {
+                    $dataset = (object)$dataset;
                     if (!in_array($dataset->label, $trimmedArray)) {
                         unset($data->datasets[$key]);
                     }
@@ -576,8 +876,10 @@ script1.addEventListener('load', function () {
     {
         if ($newColumns && is_array($newColumns)) {
             foreach ($table as $index => $item) {
+                $item = (object)$item;
                 foreach ($item as $key => $value) {
-                    if (!in_array($key, $newColumns)) {
+                    $key1 = str_replace([' (Sum)', ' (Min)', ' (Max)', ' (Average)', ' (Count)'], '', $key);
+                    if (!in_array($key1, $newColumns)) {
                         unset($item->{$key});
                     }
                 }
@@ -593,6 +895,7 @@ script1.addEventListener('load', function () {
                 (isset($group['settings_columns']) && is_array($group['settings_columns']) && count($group['settings_columns'])))) {
             $result = [];
             foreach ($table as $item) {
+                $item = (object)$item;
                 $key = '';
                 foreach ($group['group_columns'] as $key1 => $group_column) {
                     if (!isset($item->{$group_column})) {
@@ -647,7 +950,8 @@ script1.addEventListener('load', function () {
                                         $tmp[$settings_column['column'] . " (Count)"] = count(array_column($item, $settings_column['column']));
                                         break;
                                     case "avg":
-                                        $tmp[$settings_column['column'] . " (Average)"] = round(array_sum(array_column($item, $settings_column['column'])) / count(array_column($item, $settings_column['column'])), 2);
+                                    case 'average':
+                                        $tmp[$settings_column['column'] . " (Average)"] = round(array_sum(array_column($item, $settings_column['column'])) / count($item), 2);
                                         break;
                                 }
                             }
@@ -665,7 +969,9 @@ script1.addEventListener('load', function () {
     {
         if ($group && isset($group['operator']) && $group['operator'] != "none" && $group['operator'] != "") {
             $tmp = [];
+            $data = (object)$data;
             foreach ($data->datasets as $item) {
+                $item = (object)$item;
                 foreach ($data->labels as $key => $label) {
                     if (!isset($tmp[$key])) {
                         $tmp[$key] = [];
@@ -673,32 +979,318 @@ script1.addEventListener('load', function () {
                     $tmp[$key][] = $item->data[$key];
                 }
             }
+            $firstDataset = (object)$data->datasets[0];
             foreach ($tmp as $key => $item) {
                 switch ($group['operator']) {
                     case "sum":
-                        $data->datasets[0]->data[$key] = array_sum($item);
-                        $data->datasets[0]->label = "Sum";
+                        $firstDataset->data[$key] = array_sum($item);
+                        $firstDataset->label = "Sum";
                         break;
                     case "max":
-                        $data->datasets[0]->data[$key] = max($item);
-                        $data->datasets[0]->label = "Max";
+                        $firstDataset->data[$key] = max($item);
+                        $firstDataset->label = "Max";
                         break;
                     case "min":
-                        $data->datasets[0]->data[$key] = min($item);
-                        $data->datasets[0]->label = "Min";
+                        $firstDataset->data[$key] = min($item);
+                        $firstDataset->label = "Min";
                         break;
                     case "count":
-                        $data->datasets[0]->data[$key] = count($item);
-                        $data->datasets[0]->label = "Count";
+                        $firstDataset->data[$key] = count($item);
+                        $firstDataset->label = "Count";
                         break;
                     case "avg":
-                        $data->datasets[0]->data[$key] = array_sum($item) / (count($item) ?: 1);
-                        $data->datasets[0]->label = "Average";
+                        $firstDataset->data[$key] = array_sum($item) / (count($item) ?: 1);
+                        $firstDataset->label = "Average";
                         break;
                 }
             }
+            $data->datasets[0] = $firstDataset;
             $data->datasets = array_slice($data->datasets, 0, 1);
         }
         return $data;
+    }
+
+    public function setApiDatasource(Request $request)
+    {
+        $dashboardId = $request->input('builder_id');
+        $builder = $this->builder->getBuilder($dashboardId, null);
+        if (!$builder) {
+            return response()->json(['message' => 'Dashboard  Not Found.'], 404);
+        }
+        if (auth()->user()->role == "api") {
+            $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id(), null);
+        } else {
+            $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
+        }
+        if (!$companyCheck) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+        $file = $request->file('file');
+        $extension = $file->getClientOriginalExtension();
+        switch ($extension) {
+            case 'json':
+                return $this->sourceJson($request);
+            case 'csv':
+                return $this->sourceCsv($request);
+            case 'xlsx':
+            case 'xls':
+                return $this->sourceExcel($request);
+            default:
+                return response()->json(['error' => true, 'message' => 'Unsupported file type'], 400);
+        }
+    }
+
+    public function sourceJson(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|max:102400',
+        ]);
+        $file = $request->file('file');
+        $builderId = $request->input('builder_id');
+        $content = file_get_contents($file->getRealPath());
+        $data = json_decode($content, true);
+        if (is_null($data)) {
+            return response()->json(['error' => true, "message" => "Invalid file structure."], 400);
+        }
+        $dataSource = $this->dataSource->setData($builderId, $data);
+        if (!$dataSource) {
+            return response()->json(['error' => true, "message" => "Datasource can be <100 MB"], 400);
+        }
+        $this->response = [
+            "error" => false,
+            "message" => "Ok"
+        ];
+        return response()->json($this->response);
+    }
+
+    public function sourceExcel(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|max:15360',
+        ]);
+        $file = $request->file('file');
+        $builderId = $request->input('builder_id');
+        $spreadsheet = IOFactory::load($file->getRealPath());
+        $sheet = $spreadsheet->getActiveSheet();
+        $data = [];
+
+        $rows = $sheet->toArray();
+        if (count($rows) < 2) {
+            return response()->json(['error' => true, "message" => "Invalid file structure."], 400);
+        }
+        $keys = array_shift($rows);
+        foreach ($rows as $row) {
+            $rowData = array_combine($keys, $row);
+            $data[] = $rowData;
+        }
+        $dataSource = $this->dataSource->setData($builderId, $data);
+        if (!$dataSource) {
+            return response()->json(['error' => true, "message" => "Datasource can be <100 MB"], 400);
+        }
+        $this->response = [
+            "error" => false,
+            "message" => "Ok"
+        ];
+        return response()->json($this->response);
+    }
+
+    public function sourceCsv(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|max:102400',
+        ]);
+        $file = $request->file('file');
+        $builderId = $request->input('builder_id');
+
+        if (($handle = fopen($file->getRealPath(), 'r')) !== false) {
+            $delimiter = $this->detectDelimiter($handle);
+            $keys = fgetcsv($handle, 1000, $delimiter);
+            $data = [];
+            while (($row = fgetcsv($handle, 1000, $delimiter)) !== false) {
+                $rowData = array_combine($keys, $row);
+                $data[] = $rowData;
+            }
+            fclose($handle);
+            if (empty($data)) {
+                return response()->json(['error' => true, "message" => "Invalid file structure. The id key is missing."], 400);
+            }
+            $dataSource = $this->dataSource->setData($builderId, $data);
+            if (!$dataSource) {
+                return response()->json(['error' => true, "message" => "Datasource can be <100 MB"], 400);
+            }
+            $this->response = [
+                "error" => false,
+                "message" => "Ok"
+            ];
+            return response()->json($this->response);
+        }
+        return response()->json(['error' => true, "message" => "Unable to open the file."], 400);
+    }
+
+    private function detectDelimiter($handle)
+    {
+        $delimiters = [',', ';', "\t"];
+        $firstLine = fgets($handle);
+        rewind($handle);
+        foreach ($delimiters as $delimiter) {
+            if (substr_count($firstLine, $delimiter) > 0) {
+                return $delimiter;
+            }
+        }
+        return ',';
+    }
+
+    public function getApiElement(Request $request)
+    {
+        $datasetId = $request->input('dataset_id');
+        if ($datasetId) {
+            $dataset = Dataset::where('id', $datasetId)->first();
+            if (!$dataset) {
+                $this->response['message'] = "Dataset not found";
+                return response()->json($this->response, 404);
+            }
+            $element = Element::where(['custom_id' => $dataset->element_id, 'tenant' => $dataset->tenant])->first();
+            if (!$element) {
+                $this->response['message'] = "Element not found";
+                return response()->json($this->response, 404);
+            }
+            $datasource = DataSource::where('builder_id', $element->builder_id)->first();
+            if (!$datasource) {
+                $this->response['message'] = "Datasource not found";
+                return response()->json($this->response, 404);
+            }
+            $query = json_decode($request->input('dataset') ?: $dataset->data, true);
+            $data = json_decode(Storage::disk('s3')->get($datasource->data), true);
+            $newData = $data;
+            if ($query && $data) {
+                if ($element->type == 'table') {
+                    $filters = $query["filters"] ?? null;
+                    $group = $query["group_by"] ?? null;
+                    $newColumns = $query["new_columns"] ?? null;
+                    $sort = $query["sort"] ?? null;
+                    if ($filters && is_array($filters) && count($filters) > 0) {
+                        $check = false;
+                        foreach ($filters as $filter) {
+                            if (isset($filter['input']) && ($filter['input'] == "text" || $filter['input'] == 'number')) {
+                                $check = true;
+                                break;
+                            }
+                        }
+                    }
+                    $newData = $this->filterData($newData, $filters);
+                    $newData = $this->groupData($newData, $group);
+                    $newData = $this->sortData($newData, $sort);
+                    $newData = $this->hideColumn($newData, $newColumns);
+                }
+                if ($element->type == 'chart') {
+                    if (isset($query["dataset_query"])) {
+                        $check = false;
+                        if (isset($query["dataset_query"]['input']) && ($query["dataset_query"]['input'] == "text" || $query["dataset_query"]['input'] == 'number')) {
+                            $check = true;
+                        }
+                        if (count($query["dataset_query"]['values'])) {
+                            $newData = $this->filterDatasets($newData, $query);
+                        }
+                    }
+                    if (isset($query["x-axis_query"])) {
+                        $check = false;
+                        if (isset($query["x-axis_query"]['input']) && ($query["x-axis_query"]['input'] == "text" || $query["x-axis_query"]['input'] == 'number')) {
+                            $check = true;
+                        }
+                        if (count($query["x-axis_query"]['values'])) {
+                            $newData = $this->filterX($newData, $query);
+                        }
+                    }
+                    $labels = [];
+                    $datasets = [];
+                    $datasetsData = [];
+                    foreach ($newData as $item) {
+                        if (isset($item[$query["x-axis"]]) && !in_array($item[$query["x-axis"]], $labels)) {
+                            $labels[] = $item[$query["x-axis"]];
+                        }
+                        if (isset($item[$query["datasets"]]) && !in_array($item[$query["datasets"]], $datasets)) {
+                            $datasets[] = $item[$query["datasets"]];
+                        }
+                    }
+                    foreach ($datasets as $itemDataset) {
+                        $arr = [];
+                        foreach ($labels as $label) {
+                            $valueFound = false;
+                            foreach ($newData as $item) {
+                                if ($item[$query["datasets"]] == $itemDataset && $item[$query["x-axis"]] == $label) {
+                                    if (isset($item[$query["labels"]])) {
+                                        $arr[] = (float)$item[$query["labels"]];
+                                        $valueFound = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (!$valueFound) {
+                                $arr[] = 0;
+                            }
+                        }
+                        $datasetsData[] = [
+                            'label' => $itemDataset,
+                            'data' => $arr
+                        ];
+                    }
+                    $newData = [
+                        'labels' => $labels,
+                        'datasets' => $datasetsData
+                    ];
+                }
+                $this->response = [
+                    'error' => false,
+                    'message' => 'Ok',
+                    'data' => $newData
+                ];
+                if (isset($check) && $check) {
+                    $this->response['dataset'] = $query;
+                }
+            }
+        }
+        return response()->json($this->response);
+    }
+
+    public function filterDatasets($newData, $query)
+    {
+        if (count($query["dataset_query"]['values'])) {
+            if ($query["dataset_query"]['operator'] == "where_in") {
+                foreach ($newData as $key => $item) {
+                    if (isset($item[$query['datasets']]) && !in_array($item[$query['datasets']], $query["dataset_query"]['values'])) {
+                        unset($newData[$key]);
+                    }
+                }
+            }
+            if ($query["dataset_query"]['operator'] == "where_not_in") {
+                foreach ($newData as $key => $item) {
+                    if (isset($item[$query['datasets']]) && in_array($item[$query['datasets']], $query["dataset_query"]['values'])) {
+                        unset($newData[$key]);
+                    }
+                }
+            }
+        }
+        return $newData;
+    }
+
+    public function filterX($newData, $query)
+    {
+        if (count($query["x-axis_query"]['values'])) {
+            if ($query["x-axis_query"]['operator'] == "where_in") {
+                foreach ($newData as $key => $item) {
+                    if (isset($item[$query['x-axis']]) && !in_array($item[$query['x-axis']], $query["x-axis_query"]['values'])) {
+                        unset($newData[$key]);
+                    }
+                }
+            }
+            if ($query["x-axis_query"]['operator'] == "where_not_in") {
+                foreach ($newData as $key => $item) {
+                    if (isset($item[$query['x-axis']]) && in_array($item[$query['x-axis']], $query["x-axis_query"]['values'])) {
+                        unset($newData[$key]);
+                    }
+                }
+            }
+        }
+        return $newData;
     }
 }

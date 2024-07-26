@@ -101,9 +101,6 @@
                                     {{$project->name}}
                                 </a>
                             </td>
-                            <td data-label="Created" class="text-center">
-                                {{ date('Y-m-d H:i:s', strtotime($project->created_at)) }}
-                            </td>
 
                             <td class="text-center companies-btn-table user-table-cabinet"
                                 style="vertical-align: middle;">

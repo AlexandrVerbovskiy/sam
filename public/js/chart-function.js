@@ -3,6 +3,7 @@ var borderChart = 1;
 var chartLeftCount = 0;
 var chartTopCount = 0;
 var chartWidthCount;
+
 function borderChartRadiusUp(classBlock, classElem) {
     let interval;
     $(document).on('mousedown', `${classBlock} .border-chart-radius-up`, function () {
@@ -16,6 +17,7 @@ function borderChartRadiusUp(classBlock, classElem) {
     $(document).on('click', `${classBlock} .border-chart-radius-up`, function () {
         increaseBorderUp();
     });
+
     function increaseBorderUp() {
         $(`${classBlock} .border-radius-chart-result`).text(`${borderChartRadius}px`);
         $(`canvas.active-element`).parent().parent().css("border-radius", `${borderChartRadius}px`);
@@ -36,6 +38,7 @@ function borderChartRadiusDown(classBlock, classElem) {
     $(document).on('click', `${classBlock} .border-chart-radius-down`, function () {
         increaseBorderDown();
     });
+
     function increaseBorderDown() {
         if (borderChartRadius <= 1) {
             borderChartRadius = 1;
@@ -59,6 +62,7 @@ function borderChartUp(classBlock, classElem) {
     $(document).on('click', `${classBlock} .border-chart-up`, function () {
         increaseBorderUp();
     });
+
     function increaseBorderUp() {
         $(`${classBlock} .border-chart-result`).text(`${borderChart}px`);
         $(`canvas.active-element`).parent().parent().css("border", `${borderChart}px solid #d8d8d8`);
@@ -79,6 +83,7 @@ function borderChartDown(classBlock, classElem) {
     $(document).on('click', `${classBlock} .border-chart-down`, function () {
         increaseBorderDown();
     });
+
     function increaseBorderDown() {
         if (borderChart <= 1) {
             borderChart = 1;
@@ -90,20 +95,21 @@ function borderChartDown(classBlock, classElem) {
 }
 
 
-$('.left-chart-result').on('input', function() {
+$('.left-chart-result').on('input', function () {
     chartLeftCount = parseInt($(this).text())
     $(`.isResizable.active-element`).css("left", `${chartLeftCount}%`);
 
-    let wElem = Math.ceil(parseInt($('.isResizable.active-element').css('width'))/ parseInt($('.isResizable.active-element').parent().css('width'))*100);
+    let wElem = Math.ceil(parseInt($('.isResizable.active-element').css('width')) / parseInt($('.isResizable.active-element').parent().css('width')) * 100);
     // console.log(wElem)
-    if (chartLeftCount >= (100-wElem)) {
-        chartLeftCount = (100-wElem);
+    if (chartLeftCount >= (100 - wElem)) {
+        chartLeftCount = (100 - wElem);
         $(this).text(`${chartLeftCount} %`);
         $(`.isResizable.active-element`).css("left", `${chartLeftCount}%`);
     } else {
         chartLeftCount++;
     }
 })
+
 function chartLeftUp(classBlock, classElem) {
     let interval;
     $(document).on('mousedown', `${classBlock} .left-chart-up`, function () {
@@ -121,16 +127,17 @@ function chartLeftUp(classBlock, classElem) {
     function increaseBorderUp() {
         $(`${classBlock} .left-chart-result`).text(`${chartLeftCount}%`);
         $(`${classElem}.active-element`).css("left", `${chartLeftCount}%`);
-        let wElem = Math.ceil(parseInt($('.isResizable.active-element').css('width'))/ parseInt($('.isResizable.active-element').parent().css('width'))*100);
+        let wElem = Math.ceil(parseInt($('.isResizable.active-element').css('width')) / parseInt($('.isResizable.active-element').parent().css('width')) * 100);
         // console.log(wElem)
-        if (chartLeftCount >= (100-wElem)) {
-            chartLeftCount = (100-wElem);
+        if (chartLeftCount >= (100 - wElem)) {
+            chartLeftCount = (100 - wElem);
         } else {
             chartLeftCount++;
         }
 
     }
 }
+
 function chartLeftDown(classBlock, classElem) {
     let interval;
     $(document).on('mousedown', `${classBlock} .left-chart-down`, function () {
@@ -156,6 +163,7 @@ function chartLeftDown(classBlock, classElem) {
         $(`${classElem}.active-element`).css("left", `${chartLeftCount}%`)
     }
 }
+
 function chartWidthUp(classBlock, classElem) {
     $('#full-width').prop('checked', false);
     let interval;
@@ -174,7 +182,7 @@ function chartWidthUp(classBlock, classElem) {
     function increaseBorderUp() {
         $('#full-width').prop('checked', false);
         if (typeof chartWidthCount == 'undefined') {
-            chartWidthCount = +(Math.floor(parseInt($('.isResizable.active-element').css('width'))/parseInt($('.isResizable.active-element').parent().css('width')) *100));
+            chartWidthCount = +(Math.floor(parseInt($('.isResizable.active-element').css('width')) / parseInt($('.isResizable.active-element').parent().css('width')) * 100));
         }
 
         $(`${classBlock} .chart-width-result`).text(`${chartWidthCount}%`);
@@ -219,20 +227,20 @@ function chartWidthDown(classBlock, classElem) {
     }
 }
 
-$('.chart-width-result').on('input', function() {
+$('.chart-width-result').on('input', function () {
     chartWidthCount = parseInt($(this).text())
     $(`.isResizable.active-element`).css("width", `${chartWidthCount}%`);
     $('.block-drag.active-element').css("height", '100%');
 
-    if(chartWidthCount == 100) {
+    if (chartWidthCount == 100) {
         $('#full-width').prop('checked', true);
     } else {
         $('#full-width').prop('checked', false);
     }
 });
 
-$('#full-width').click(function(){
-    if ($(this).is(':checked')){
+$('#full-width').click(function () {
+    if ($(this).is(':checked')) {
         $(this).prop('checked', true);
         $(`.isResizable.active-element`).css("width", `100%`);
         $('.block-drag.active-element').css("height", '100%');
@@ -248,20 +256,21 @@ $('#full-width').click(function(){
 });
 
 
-$('.top-chart-result').on('input', function() {
+$('.top-chart-result').on('input', function () {
     chartTopCount = parseInt($(this).text())
     $(`.isResizable.active-element`).css("top", `${chartTopCount}%`);
 
-    let hElem = Math.ceil(parseInt($('.isResizable.active-element').css('height'))/ parseInt($('.isResizable.active-element').parent().css('height'))*100);
+    let hElem = Math.ceil(parseInt($('.isResizable.active-element').css('height')) / parseInt($('.isResizable.active-element').parent().css('height')) * 100);
     // console.log(hElem)
-    if(chartTopCount >= (100-hElem)) {
-        chartTopCount = 100-hElem;
+    if (chartTopCount >= (100 - hElem)) {
+        chartTopCount = 100 - hElem;
         $(this).text(`${chartTopCount} %`);
         $(`.isResizable.active-element`).css("left", `${chartTopCount}%`);
     }
     chartTopCount++;
 
 })
+
 function chartTopUp(classBlock, classElem) {
     let interval;
     $(document).on('mousedown', `${classBlock} .top-chart-up`, function () {
@@ -279,10 +288,10 @@ function chartTopUp(classBlock, classElem) {
     function increaseBorderUp() {
         $(`${classBlock} .top-chart-result`).text(`${chartTopCount}%`);
         $(`${classElem}.active-element`).css("top", `${chartTopCount}%`);
-        let hElem = Math.ceil(parseInt($('.isResizable.active-element').css('height'))/ parseInt($('.isResizable.active-element').parent().css('height'))*100);
+        let hElem = Math.ceil(parseInt($('.isResizable.active-element').css('height')) / parseInt($('.isResizable.active-element').parent().css('height')) * 100);
         // console.log(hElem)
-        if(chartTopCount >= (100-hElem)) {
-            chartTopCount = 100-hElem
+        if (chartTopCount >= (100 - hElem)) {
+            chartTopCount = 100 - hElem
         } else {
             chartTopCount++;
         }
@@ -314,3 +323,37 @@ function chartTopDown(classBlock, classElem) {
         $(`${classElem}.active-element`).css("top", `${chartTopCount}%`)
     }
 };
+
+$('#shape-color-select-text').on('input', function () {
+    var color = $(this).val();
+    $('.isResizable.active-element .select-container').css('color', color);
+});
+
+$('#hor-select-pos-chart').on('change', function () {
+    var position = $(this).val();
+    $('.isResizable.active-element .select-container').attr('data-hor-pos', position);
+    switch (position) {
+        case 'left':
+            $('.isResizable.active-element .select-container').css('margin-left', '0').css('margin-right', 'auto');
+            break;
+        case 'right':
+            $('.isResizable.active-element .select-container').css('margin-right', '0').css('margin-left', 'auto');
+            break;
+        case 'center':
+            $('.isResizable.active-element .select-container').css('margin-right', 'auto').css('margin-left', 'auto');
+            break;
+    }
+});
+
+$('#vertical-select-pos-chart').on('change', function () {
+    var position = $(this).val();
+    $('.isResizable.active-element .select-container').attr('data-ver-pos', position);
+    var selectContainer = $('.isResizable.active-element .select-container');
+    var chartContainer = selectContainer.siblings('.isResizable.active-element .chart-container');
+
+    if (position === 'top') {
+        selectContainer.insertBefore(chartContainer);
+    } else if (position === 'bottom') {
+        selectContainer.insertAfter(chartContainer);
+    }
+});

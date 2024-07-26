@@ -55,6 +55,9 @@
                 <th>
                     {{__("Update data")}}
                 </th>
+                <th>
+                    {{__("Settings")}}
+                </th>
                 {{--                <th>--}}
                 {{--                    {{__("Copy design")}}--}}
                 {{--                </th>--}}
@@ -116,6 +119,10 @@
                     </td>
                     <td data-label="Update data" class="align-middle">
                         {{$builder->updated_at}}
+                    </td>
+
+                    <td data-label="Settings" class="text-center setting-link">
+                        <a href="{{ route('advanced-settings', ['id' => $builder->id]) }}">Advanced Settings</a>
                     </td>
 
                     {{--                    <td data-label="Copy Design" class="align-middle">--}}

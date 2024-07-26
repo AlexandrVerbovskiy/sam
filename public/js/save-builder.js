@@ -413,13 +413,20 @@ var textEditor = [];
 function getTableData(table, count, id, perPage, colorTable) {
     let data = [];
     let keys = [];
+    let block = table.closest('.build-table-container');
+    let varId = block.find('.select-container').attr('id');
+    let varName = block.find('.select-container label').text();
+    let options = [];
+    block.find('select option').each(function() {
+        options.push($(this).text().trim());
+    });
 
     table.find('thead th').each(function () {
         let key = $(this).text().trim() || 0;
         keys.push(key);
     });
 
-    let keysCopy = keys.slice(); // Создаем копию массива keys
+    let keysCopy = keys.slice();
 
     table.find('tbody tr').each(function () {
         var entry = {};
@@ -434,20 +441,28 @@ function getTableData(table, count, id, perPage, colorTable) {
     console.log(jsonData)
 
     let tableName = `table${count}`;
+    console.log('dataTables1', builderJson.dataTables)
     if (!dataTables.some(table => table.hasOwnProperty(tableName))) {
         let short = builderJson.dataTables ? builderJson.dataTables.find(item => item.id === id)?.short : false;
+        let variables = builderJson.dataTables ? builderJson.dataTables.find(item => item.id === id)?.variables : false;
+
+        console.log('VARIABLES', variables);
         let parsedData = JSON.parse(jsonData);
         dataTables.push({
             'id': id,
             'table': parsedData,
             'short': short,
             'perPage': perPage,
-            'colorTable': colorTable
+            'colorTable': colorTable,
+            'variables': variables ? variables : {
+                id: varId,
+                name: varName,
+                options: []
+            }
         });
         console.log('dataTables', dataTables);
     }
 }
-
 
 async function addData(designHtml) {
     if ($('.build-table').length > 0) {
@@ -482,11 +497,25 @@ async function addData(designHtml) {
     if ($('.chart-container').length > 0) {
         $('.chart-container').each(function () {
             let id = $(this).find('canvas').attr('id');
-            //   console.log('builderJson.dataCharts', builderJson.dataCharts, id);
+            console.log('builderJson.dataCharts', builderJson.dataCharts, id);
             let chart = []
             if (builderJson.dataCharts) {
-                chart = builderJson.dataCharts.filter(item => item.id == id);
+                chart = builderJson.dataCharts.filter(item => item.id === id);
             }
+
+            console.log('CHART', chart);
+
+            let selectContainer = $(this).closest('.isResizable').find('.select-container');
+            let varId = selectContainer.attr('id');
+            let varName = selectContainer.find('label').text().trim();
+            let options = [];
+            selectContainer.find('select option').each(function() {
+                options.push($(this).text().trim());
+            });
+
+            let variables = builderJson.dataCharts ? builderJson.dataCharts.find(item => item.id === id)?.variables : false;
+
+            console.log('variables', variables)
 
             // console.log(chart, myData)
             chart = chart && chart.length > 0 ? chart[0] : myData;
@@ -522,7 +551,12 @@ async function addData(designHtml) {
                             'extraY': extraY,
                             'titleChart': title,
                             'datasetsLabels': isDatasetsLabels,
-                            'showDatasetLabels': $(this).find('canvas').attr('data-datasets-labels') === 'true'
+                            'showDatasetLabels': $(this).find('canvas').attr('data-datasets-labels') === 'true',
+                            'variables': variables ? variables : {
+                                id: varId,
+                                name: varName,
+                                options: []
+                            }
                         });
                     }
                 }

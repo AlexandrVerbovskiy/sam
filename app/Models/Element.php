@@ -39,9 +39,25 @@ class Element extends Model
                         break;
                     }
                 }
+                if ($key === "dataCharts") {
+                    foreach ($el->dataCharts as $elem) {
+                        if ($item->custom_id == $elem->id) {
+                            $tmp = true;
+                            break;
+                        }
+                    }
+                    if ($tmp) {
+                        break;
+                    }
+                }
             }
             if (!$tmp) {
                 Storage::disk('s3')->delete($item->data);
+                $datasets = Dataset::where(['element_id' => $item->custom_id, 'tenant' => null])->get();
+                foreach ($datasets as $dataset) {
+                    Storage::disk('s3')->delete($dataset->data);
+                    $dataset->delete();
+                }
                 $item->delete();
             }
         }
@@ -80,6 +96,11 @@ class Element extends Model
         foreach ($elementWithTenant as $item) {
             if (!$this->where('builder_id', $builderId)->where("tenant", null)->first()) {
                 Storage::disk('s3')->delete($item->data);
+                $datasets = Dataset::where(['element_id' => $item->custom_id])->where("tenant", "!=", null)->get();
+                $datasetModel = new Dataset();
+                foreach ($datasets as $dataset) {
+                    $datasetModel->deleteDataset($dataset->id);
+                }
                 $item->delete();
             }
         }
@@ -93,12 +114,17 @@ class Element extends Model
     public function setAws($builderId, $element, $type, $tenant = null)
     {
         if (isset($element->short) && $element->short === true) {
-            $dbEl = $this->where("custom_id", $element->id)->first();
+            $dbEl = $this->where("custom_id", $element->id)->where('tenant', $tenant)->first();
             if ($dbEl) {
                 $content = Storage::disk('s3')->get($dbEl->data);
                 $contentData = json_decode($content, true);
                 $element->table = $contentData["table"];
                 Storage::disk('s3')->delete($dbEl->data);
+                $datasets = Dataset::where(['element_id' => $dbEl->custom_id])->where("tenant", $tenant)->get();
+                $datasetModel = new Dataset();
+                foreach ($datasets as $dataset) {
+                    $datasetModel->deleteDataset($dataset->id);
+                }
             }
         }
         $path = "dashboards/$builderId/";

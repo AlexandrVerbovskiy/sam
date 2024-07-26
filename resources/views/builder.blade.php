@@ -1,6 +1,7 @@
 @extends('layouts.header')
 @push('styles')
     <link href="{{ asset('css/loader.css')}}" rel="stylesheet" type="text/css">
+    <link href="{{ asset('css/builder-select.css')}}" rel="stylesheet" type="text/css">
 @endpush
 @push('scripts')
     <script src="{{ asset('/js/builder.js') }}" defer></script>

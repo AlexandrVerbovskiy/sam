@@ -54,6 +54,33 @@
 
         </div>
         <div id="tab2-table-style" class="tab-content-table">
+            <fieldset>
+                <legend>Settings variable</legend>
+                <div class="chart-color-text-select mb-3">
+                    <div class="select-title">Text color</div>
+                    <div class="global-color-wrapper chart-color-block mx-2" id="global-color">
+                        <div class="select-title">Color</div>
+                        <div class="hole-color-chart-back">
+                            <input id="shape-color-select-text-table" type="color" value="#000" placeholder="Global color">
+                        </div>
+                    </div>
+                </div>
+                <div class="select-block mb-3">
+                    <div class="select-title">Horizontal position:</div>
+                    <select class="field__select" name="hor-select-pos-table" id="hor-select-pos-table">
+                        <option value="left" selected="">Left</option>
+                        <option value="right">Right</option>
+                        <option value="center">Center</option>
+                    </select>
+                </div>
+                <div class="select-block mb-3">
+                    <div class="select-title">Vertical position:</div>
+                    <select class="field__select" name="vertical-select-pos-table" id="vertical-select-pos-table">
+                        <option value="top" selected="">Top</option>
+                        <option value="bottom">Bottom</option>
+                    </select>
+                </div>
+            </fieldset>
             <div class="select-block" style="align-items: center">
                 <div class="select-title">Header background color(even)</div>
                 <div class="global-color-wrapper header-color-even"

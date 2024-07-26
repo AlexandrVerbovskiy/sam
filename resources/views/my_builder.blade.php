@@ -117,6 +117,7 @@
                         {{$builder->updated_at}}
                     </td>
 
+
 {{--                    <td data-label="Copy Design" class="align-middle">--}}
 {{--                        <button class="btn btn-copy"--}}
 {{--                                data-obj="{{json_encode($builder->json)}}" data-design="{{$builder->data}}"--}}

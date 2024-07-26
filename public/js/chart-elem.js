@@ -328,6 +328,10 @@ function getChartData(canvas, extraDataYLabel, extraDataXLabel, title, isDataset
     var chartId = canvas.parent().find('canvas').attr('id');
     var chart = myChartInstances[chartId];
 
+    let variables = builderJson.dataCharts ? builderJson.dataCharts.find(item => item.id === chartId)?.variables : false;
+
+    console.log('variables11111', variables)
+
     if (chart) {
         let datasets = chart.config.data.datasets;
         let type = chart.config._config.type;
@@ -343,6 +347,7 @@ function getChartData(canvas, extraDataYLabel, extraDataXLabel, title, isDataset
             extraX: extraDataXLabel,
             extraY: extraDataYLabel,
             showDatasetLabels: $('#show-datasets').prop('checked'),
+            variables: variables
         };
 
         for (var i = 0; i < datasets.length; i++) {

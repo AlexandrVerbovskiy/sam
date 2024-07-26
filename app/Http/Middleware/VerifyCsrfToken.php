@@ -13,6 +13,16 @@ class VerifyCsrfToken extends Middleware
      */
     protected $except = [
         '/builder',
-        '/update-builder'
+        '/update-builder',
+        '/dataSource/create-column',
+        '/dataSource/update-column',
+        '/dataSource/delete-column',
+        '/dataset/create',
+        '/dataset/update',
+        '/dataset/delete',
+        '/dataSource/clear',
+        '/dataSource/export/json',
+        '/dataSource/export/excel',
+        '/dataSource/export/csv'
     ];
 }

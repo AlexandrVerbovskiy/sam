@@ -190,6 +190,33 @@
             <button class="build-chart" id="build-chart">Build chart</button>
         </div>
         <div id="tab2-chart-style" class="tab-content-chart">
+            <fieldset>
+                <legend>Settings variable</legend>
+                <div class="chart-color-text-select mb-3">
+                    <div class="select-title">Text color</div>
+                    <div class="global-color-wrapper chart-color-block mx-2" id="global-color">
+                        <div class="select-title">Color</div>
+                        <div class="hole-color-chart-back">
+                            <input id="shape-color-select-text" type="color" value="#000" placeholder="Global color">
+                        </div>
+                    </div>
+                </div>
+                <div class="select-block mb-3">
+                    <div class="select-title">Horizontal position:</div>
+                    <select class="field__select" name="hor-select-pos-chart" id="hor-select-pos-chart">
+                        <option value="left" selected="">Left</option>
+                        <option value="right">Right</option>
+                        <option value="center">Center</option>
+                    </select>
+                </div>
+                <div class="select-block mb-3">
+                    <div class="select-title">Vertical position:</div>
+                    <select class="field__select" name="vertical-select-pos-chart" id="vertical-select-pos-chart">
+                        <option value="top" selected="">Top</option>
+                        <option value="bottom">Bottom</option>
+                    </select>
+                </div>
+            </fieldset>
             <div class="select-block">
                 <div class="select-title">Border</div>
                 <div class="btn-style-item global-color-wrapper" style="display: flex;justify-content: space-between;">

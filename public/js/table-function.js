@@ -52,6 +52,17 @@ $(document).on('click', '.build-table-wrapper', function () {
     borderTableRadiusCount = parseInt($(this).css('border-radius'));
     $(`.border-radius-table .border-radius-btn-result`).text(`${borderTableRadiusCount}px`);
 
+    var colorSelect = $(this).closest('.build-table-container').find('.select-container').css('color');
+    $('#shape-color-select-text-table').val(rgbToHex(colorSelect));
+
+    var horPosition = $(this).closest('.build-table-container').find('.select-container').attr('data-hor-pos');
+    console.log(horPosition)
+    $('#hor-select-pos-table').val(horPosition)
+
+    var verPosition = $(this).closest('.build-table-container').find('.select-container').attr('data-ver-pos');
+    console.log(verPosition)
+    $('#vertical-select-pos-table').val(verPosition)
+
 })
 
 function addColumnsToTable() {
@@ -796,3 +807,55 @@ function determineSeparator(csvRow) {
     }
     return ',';
 }
+
+$('#shape-color-select-text-table').on('input', function () {
+    var color = $(this).val();
+    var activeElement = $('.build-table-wrapper.active-element').closest('.build-table-container');
+    var selectContainer = activeElement.find('.select-container');
+
+    selectContainer.css('color', color);
+});
+
+
+$('#hor-select-pos-table').on('change', function () {
+    var position = $(this).val();
+    var activeElement = $('.build-table-wrapper.active-element').closest('.build-table-container');
+    var selectContainer = activeElement.find('.select-container');
+    selectContainer.attr('data-hor-pos', position);
+    switch (position) {
+        case 'left':
+            selectContainer.css({
+                'margin-left': '0',
+                'margin-right': 'auto'
+            });
+            break;
+        case 'right':
+            selectContainer.css({
+                'margin-right': '0',
+                'margin-left': 'auto'
+            });
+            break;
+        case 'center':
+            selectContainer.css({
+                'margin-right': 'auto',
+                'margin-left': 'auto'
+            });
+            break;
+    }
+});
+
+$('#vertical-select-pos-table').on('change', function () {
+    var position = $(this).val();
+    var activeElement = $('.build-table-wrapper.active-element').closest('.build-table-container');
+    var selectContainer = activeElement.find('.select-container');
+    activeElement.find('.select-container').attr('data-ver-pos', position);
+    var buildTable = activeElement.find('.build-table-wrapper.active-element');
+    var controlBlock = activeElement.find('.ydc-control-table-block');
+
+    if (position === 'top') {
+        selectContainer.insertBefore(buildTable);
+    } else if (position === 'bottom') {
+        selectContainer.insertAfter(controlBlock);
+    }
+});
+

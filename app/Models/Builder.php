@@ -145,8 +145,14 @@ class Builder extends Model
     public function deleteBuilder($id)
     {
         $elements = Element::where("builder_id", $id)->get();
+        $dataSource = DataSource::where("builder_id", $id)->delete();
+        $datasetModel = new Dataset();
         foreach ($elements as $element) {
             Storage::disk('s3')->delete($element->data);
+            $datasets = Dataset::where(['element_id' => $element->custom_id])->where("tenant", $element->tenant)->get();
+            foreach ($datasets as $dataset) {
+                $datasetModel->deleteDataset($dataset->id);
+            }
             $element->delete();
         }
         $arr = DashboardsApiUser::where('builder_id', $id)->get();

@@ -1726,6 +1726,12 @@ input[type="radio"]:checked:after {
     animation: movein 0.5s ease forwards, moveout 0.5s 3s ease forwards;
 }
 
+.visible-notif-error {
+    color: red !important;
+    padding-left: 5px;
+    font-weight: bold;
+}
+
 #notif {
     width: 300px;
     height: 80px;

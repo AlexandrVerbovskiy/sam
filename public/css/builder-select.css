@@ -1,0 +1,46 @@
+.select-container {
+    display: flex;
+    flex-direction: column;
+    color: black;
+    font-size: 13px;
+    padding: 0;
+    margin-bottom: 5px;
+    width: max-content;
+    min-width: 170px;
+}
+
+fieldset {
+    background-color: transparent;
+    border: 1px solid var(--color-white);
+    border-radius: 5px;
+    color: var(--color-white);
+    padding: 3px 6px;
+}
+
+legend {
+    background: transparent;
+    padding: 4px 10px;
+    color: var(--color-white);
+    margin: 0 auto;
+    display: block;
+    float: none;
+    width: max-content;
+}
+
+.select-container .chart-color-text-select,
+.chart-color-text-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.select-container  select {
+    color: inherit !important;
+    border-color: inherit !important;
+}
+
+.hole-color-chart-back {
+    display: flex;
+    align-items: center;
+}
+

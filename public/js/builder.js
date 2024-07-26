@@ -105,14 +105,13 @@ $(document).ready(function () {
 
     $(document).on('change', '#tenant', function () {
         let tenant = $(this).val();
-        console.log(tenant);
+
         $('.box-builder').removeClass('loader-hidden');
         if (tenant !== '0') {
             $.ajax({
                 url: `/api/dashboard/tenant?id=${builderId}&tenant=${tenant}`,
                 method: 'GET',
                 success: function (response) {
-                    console.log(response);
                     $('.box-builder').addClass('loader-hidden');
                     if (response.error == false) {
                         $('#notif').text(`Tenant - ${tenant} loaded`);
@@ -187,10 +186,33 @@ $(document).ready(function () {
             builderJson.dataCharts.forEach((chartData) => {
                 const canvasId = chartData.id;
                 const canvas = document.getElementById(canvasId);
+                const selectId = chartData.variables.id;
+                const selectElement = document.getElementById(selectId);
+                let select = selectElement.querySelector('select');
+                if (select) {
+                    select.innerHTML = '';
+
+                    chartData.variables.options.forEach(option => {
+                        const optionElement = document.createElement('option');
+                        if (typeof option === 'object' && option !== null) {
+                            optionElement.textContent = option.name;
+                            optionElement.value = option.dataset_id;
+                        } else {
+                            optionElement.textContent = option;
+                            optionElement.value = option;
+                            optionElement.setAttribute('data-id', '')
+                        }
+                        select.appendChild(optionElement);
+                    });
+
+                    const labelElement = select.previousElementSibling;
+                    if (labelElement) {
+                        labelElement.textContent = chartData.variables.name;
+                    }
+                }
 
                 const ctx = canvas.getContext("2d");
                 if (chartData.labels) {
-                    console.log('DATASENT-Chart', chartData.datasets)
                     let config = {
                         type: chartData.type,
                         data: {
@@ -218,19 +240,16 @@ $(document).ready(function () {
                             }
                         },
                     };
-                    console.log(config)
-                    // Check if a chart instance already exists for this canvas
+
                     if (myChartInstances[canvasId]) {
                         myChartInstances[canvasId].destroy();
                     }
                     let myChart = new Chart(ctx, config);
                     myChartInstances[canvasId] = myChart;
-                    console.log('123', myChart)
                 } else {
                     console.error(`chartData.labels is undefined for canvas with id ${canvasId}.`);
                 }
 
-                // Remove the canvas ID from the existingChartIds array
                 const index = existingChartIds.indexOf(canvasId);
                 if (index !== -1) {
                     existingChartIds.splice(index, 1);
@@ -265,7 +284,6 @@ $(document).ready(function () {
                     });
                 }
             });
-            console.log('123', existingChartIds);
 
             existingChartIds.forEach((canvasId) => {
                 const canvasToRemove = document.getElementById(canvasId);
@@ -283,7 +301,6 @@ $(document).ready(function () {
                 blocksCharts.forEach(item => {
                     item.parentElement.style.minHeight = 'max-content';
                     item.parentElement.style.height = 'max-content';
-                    console.log(item.parentElement)
                     item.innerHTML = ""
 
                     if (item.parentElement.parentElement.classList.contains('build-column')) {
@@ -311,7 +328,6 @@ $(document).ready(function () {
 
                     if (!tmp) {
                         let otherElements = item.parentElement;
-                        console.log(otherElements);
                         otherElements.nextElementSibling.remove();
                         item.innerHTML = "";
                         otherElements.parentElement.style.minHeight = 'max-content';
@@ -324,7 +340,6 @@ $(document).ready(function () {
                 const tableId = tableData.id;
 
                 const tableDataArray = tableData.table;
-                console.log(tableId, tableData, tableDataArray);
                 const perPage = +tableData.perPage;
 
                 const tableElement = document.getElementById(tableId);
@@ -333,8 +348,6 @@ $(document).ready(function () {
                 pagTableId = pagBlock.getAttribute('id');
                 block.setAttribute('data-perpage', perPage);
                 let tableRows = [];
-
-                console.log(tableElement);
 
                 if (tableElement) {
                     const tbody = tableElement.querySelector('tbody');
@@ -371,7 +384,6 @@ $(document).ready(function () {
                 // const tableDataArray = tableData.table;
                 const tableDataArray = tableData.table.slice(0, 98);
 
-                console.log(tableData.perPage);
                 const perPage = +tableData.perPage;
 
                 const tableElement = document.getElementById(tableId);
@@ -381,7 +393,38 @@ $(document).ready(function () {
                 block.setAttribute('data-perpage', perPage);
                 let tableRows = [];
 
-                console.log("tableElement", tableElement, tableData.colorTable);
+                // Select
+                const tableVarName = tableData.variables.name;
+                const tableOptions = tableData.variables.options;
+                const selectId = tableData.variables.id;
+
+                console.log('OPTIONS', tableOptions);
+
+                let select = document.getElementById(selectId);
+
+                let label = document.querySelector(`#${selectId} label`);
+                let selectOptions = select.querySelector('select');
+
+                if (label) {
+                    label.textContent = tableVarName;
+                }
+
+                selectOptions.innerHTML = '';
+
+                if (Array.isArray(tableOptions) && tableOptions.length > 0) {
+                    tableOptions.forEach(option => {
+                        let optionElement = document.createElement('option');
+                        if (typeof option === 'object' && option !== null) {
+                            optionElement.textContent = option.name;
+                            optionElement.value = option.dataset_id;
+                        } else {
+                            optionElement.textContent = option;
+                            optionElement.value = option;
+                        }
+                        selectOptions.appendChild(optionElement);
+                    });
+                }
+
 
                 let colorOdd = typeof tableData.colorTable !== "undefined" ? tableData.colorTable.colorOdd : null;
                 let colorEven = typeof tableData.colorTable !== "undefined" ? tableData.colorTable.colorEven : null;
@@ -674,8 +717,8 @@ $(document).ready(function () {
 
                 parentContainer.forEach(container => {
                     let id = container.getAttribute('id');
-                    let style = container.querySelector('.containers-card').getAttribute('style')
-                    console.log(style);
+                    let style = container.querySelector('.containers-card').getAttribute('style');
+
                     if (id === parentID) {
                         let cardHTML = createCardHTML(cardData, style);
                         parentContainers[parentID].push(cardHTML);
@@ -1081,11 +1124,9 @@ $(document).on('click', '.column-elem', function (e) {
     })
 
     let gap = $('.drop-wrapper').css('gap');
-    console.log(gap)
 
     heightValue = $(this).css('height');
 
-    console.log('heightValue', heightValue)
     $('.height-col').val(heightValue)
 
     $('#settings-column #columns-gap').val(parseInt(gap.toString()));
@@ -1164,7 +1205,6 @@ $(document).on('click', '.build-row1', function (e) {
     })
 
     let gap = $('.drop-wrapper').css('gap');
-    console.log(parseInt(gap.toString()))
 
     $('#settings-row #columns-gap').val(parseInt(gap.toString()));
 
@@ -1172,7 +1212,7 @@ $(document).on('click', '.build-row1', function (e) {
     borderCount = getBorderNumber($(this).css('border'));
     colorBorder = $(this).css('border-color');
     contentWidth = $(this).attr('data-width');
-    console.log('CONTENTWidth', contentWidth)
+
     $('#settings-row #content-width').val(contentWidth ? contentWidth : '100%')
 
 
@@ -1233,7 +1273,7 @@ $(document).on('dragstart', '.row-build', function (e) {
     if (dt) {
         dt.setData('text', 'Data to drag');
     }
-    console.log('TTTTT')
+
     let dropTarget = e.target;
     dragclass = dropTarget.className;
     dragChart = false;
@@ -1280,7 +1320,6 @@ function getAllElementsInBlock(classElem) {
 $(document).on('click', '.delete-row', function () {
     getAllElementsInBlock($('.build-row1.active-element'))
 
-    console.log(builderJson)
     $('.build-row1.active-element').remove();
     $('.build-row1').each(function () {
         if (!$(this).hasClass('active-element')) {
@@ -1305,7 +1344,6 @@ $(document).on('click', '.delete-row', function () {
 $(document).on('click', '.delete-column', function () {
     getAllElementsInBlock($('.column-elem.active-element').parent())
 
-    console.log(builderJson)
     $('.column-elem.active-element').parent().remove();
     $('.column-elem').each(function () {
         if (!$(this).hasClass('active-element')) {
@@ -1985,6 +2023,12 @@ $(document).on('drop', '.block-drag', function (e) {
         let count = indexChart + 1;
 
         let chart = `<div class="isResizable" style="height: max-content">
+<div class="select-container" id="select-${chartId}">
+<label>Options</label>
+<select>
+
+</select>
+</div>
       <div class="chart-container" index="${count}" style="position: relative;">
         <canvas id="${chartId}" class="active-element" style="width: 100%;height: 100%"></canvas>
       </div></div>`;
@@ -2022,7 +2066,14 @@ $(document).on('drop', '.block-drag', function (e) {
         $('.block-drag').children().removeClass('active-element');
         let tableId = 'table-' + Math.random().toString(16).slice(2);
         var tableBlockContent =
-            $(`<div class="build-table-wrapper active-element" data-perpage="5">
+            $(`<div class="build-table-container">
+<div class="select-container pb-2" id="select-${tableId}">
+<label>Options</label>
+<select>
+
+</select>
+</div>
+<div class="build-table-wrapper active-element" data-perpage="5">
         <table class="build-table" id="${tableId}">
         <thead>
         <tr>
@@ -2063,7 +2114,7 @@ $(document).on('drop', '.block-drag', function (e) {
         <div class="ydc-pagination-block">
           <ul class="ydc-pagination"></ul>
         </div>
-      </div>`);
+      </div></div>`);
         $('.block-drag.active-element .temp-span').remove();
         $('.block-drag.active-element').append(tableBlockContent);
 
@@ -2146,12 +2197,9 @@ $(document).on('click', '.containers-card', function (e) {
 
     let parentId = $(this).parent().attr('id');
 
-    console.log($(this))
 
     $('.info-id-text').text(`ID: ${infoId}`);
     $('.info-id-parent-block').text(`ParentID: ${parentId}`);
-
-    console.log('GAP1', gap, $(this))
 
     let flexDirection = $('.containers-card-wrapper.active-element').css('flex-direction');
 
@@ -2197,7 +2245,6 @@ $(document).on('click', '.containers-card .card-btn', function (e) {
     e.preventDefault();
 
     let infoId = $(this).closest('.containers-card').attr('id');
-    console.log($(this));
 
     let parentId = $('.containers-card-wrapper.active-element').attr('id');
 
@@ -2320,12 +2367,10 @@ $(document).on('click', '.containers-text', function () {
     textLeftCount = Math.floor(parseInt($(this).css('left')) / parseInt($(this).parent().css('width')) * 100);
     textTopCount = Math.floor(parseInt($(this).css('top')) / parseInt($(this).parent().css('height')) * 100) + 1;
 
-    console.log('text-width', $(this).css('width'))
     let width = $(this).css('width');
     let border = $(this).css('border');
     let borderRadius = $(this).css('border-radius')
     $('.border-result').text(`${border.split(' ')[0]}`)
-    console.log('border', border.split(' ')[0])
     $('.width-text').val(width);
     $('.border-radius-text-result').text(parseInt(borderRadius))
     var newStyles = 'border-radius:' + borderRadius + '; border:' + border + '; width:' + width + '; font-size: 16px; left: ' + textLeftCount + '% !important; top: ' + textTopCount + '%;';
@@ -2469,9 +2514,16 @@ $(document).on('click', '.isResizable', function () {
     let bool = $(this).find('canvas').attr('data-datasets-labels') == "true";
     $('#show-datasets').prop('checked', bool);
 
-    console.log('$(#show-datasets).prop(checked)', $('#show-datasets').prop('checked'));
-
     $('.label-show-datasets').text('Show datasets title:');
+
+    let textColor = $('.isResizable.active-element .select-container').css('color');
+    $('#shape-color-select-text').val(rgbToHex(textColor));
+
+    let horPosition = $('.isResizable.active-element .select-container').attr('data-hor-pos');
+    $('#hor-select-pos-chart').val(horPosition);
+
+    var verPosition = $('.isResizable.active-element .select-container').attr('data-ver-pos');
+    $('#vertical-select-pos-chart').val(verPosition);
 
     $('#settings-image').hide();
     $('#settings-text').hide();
@@ -2481,12 +2533,6 @@ $(document).on('click', '.isResizable', function () {
     $('#settings-button').hide();
     $('#settings-card').hide();
 });
-
-// $(document).on('click', '.img-error-message', function (e) {
-//     var $wrapper = $(this).parent();
-//     $(this).parent().addClass('active-element');
-//     console.log('TTT', $wrapper);
-// });
 
 $(document).on('click', '.imageWrapper, .img-error-message', function (e) {
     removeActiveClassElement($(this))
@@ -2518,7 +2564,6 @@ $(document).on('click', '.imageWrapper, .img-error-message', function (e) {
     //  $('.imageWrapper').removeClass('active-element');
     $wrapper.addClass('active-element');
 
-    console.log($wrapper)
 
     // makeImageDraggable();
     $('#settings-image').show();
@@ -2739,7 +2784,7 @@ $('.img-file-input').change(function (e) {
     inputTarget.value = '';
 
     $(this).click();
-    console.log(file)
+
     let imgElement = $('.imageWrapper.active-element .image');
     let blockImg = imgElement.parent();
     let error = null;

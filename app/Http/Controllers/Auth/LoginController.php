@@ -28,7 +28,7 @@ class LoginController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = "/my_builder";
+    protected $redirectTo = "/projects";
 
     protected function attemptLogin(Request $request)
     {

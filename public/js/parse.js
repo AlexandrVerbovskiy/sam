@@ -225,64 +225,74 @@ async function index() {
     }
 };
 
-async function fetchDataForOptions(optionsArray) {
-    for (const item of optionsArray) {
+function fetchDataForOptions(optionsArray) {
+    optionsArray.forEach(item => {
         const { id, option_id } = item;
 
         const requestData = { dataset_id: option_id };
         const queryParams = new URLSearchParams(requestData).toString();
         const url = `${domain}/api/element?${queryParams}`;
 
-        try {
-            createLoadingOverlay();
+        createLoadingOverlay();
 
-            let response = await fetch(url, {
-                method: 'GET',
-                headers: { "Content-Type": "application/json" }
-            });
+        let xhr = new XMLHttpRequest();
 
-            removeLoadingOverlay();
+        xhr.upload.addEventListener('loadstart', function () {
+            console.log('Upload started');
+        });
 
-            if (response.ok) {
-                let responseData = await response.json();
-
-                if (id.includes('myChart')) {
-                    let chartToUpdate = myChartsItems[id];
-                    if (chartToUpdate) {
-                        chartToUpdate.data.labels = responseData.data.labels;
-                        chartToUpdate.data.datasets = responseData.data.datasets;
-                        chartToUpdate.update();
-
-                        let labels = responseData.data.datasets.map(data => data.label);
-                        stateChart[id] = {
-                            group_by: { "operator": "" },
-                            filters: {
-                                "datasets": labels,
-                                "axis-x": responseData.data.labels.map(item => item.trim())
-                            }
-                        };
-
-                        updatePopupGroupSelectors(id, responseData);
-                        generateChartFilterInputs(id, responseData.dataset, requestData);
-                    } else {
-                        console.log(`Chart with id ${id} not found in myChartsItems.`);
-                    }
-                }
-
-                if (id.includes('table')) {
-                    getUpdateTableAfterResponse(id, responseData.data);
-                    generateTableFilterInputs(id, responseData.dataset, requestData);
-                }
-            } else {
-                console.error('Error fetching data:', response.statusText);
+        xhr.upload.addEventListener('progress', function (event) {
+            if (event.lengthComputable) {
+                let percentComplete = (event.loaded / event.total) * 100;
+                console.log(`Load: ${percentComplete.toFixed(2)}%`);
             }
-        } catch (error) {
-            console.error('Request failed', error);
-            removeLoadingOverlay();
-        }
-    }
-}
+        });
 
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+                removeLoadingOverlay();
+
+                if (xhr.status === 200) {
+                    let responseData = JSON.parse(xhr.responseText);
+
+                    if (id.includes('myChart')) {
+                        let chartToUpdate = myChartsItems[id];
+                        if (chartToUpdate) {
+                            chartToUpdate.data.labels = responseData.data.labels;
+                            chartToUpdate.data.datasets = responseData.data.datasets;
+                            chartToUpdate.update();
+
+                            let labels = responseData.data.datasets.map(data => data.label);
+                            stateChart[id] = {
+                                group_by: { "operator": "" },
+                                filters: {
+                                    "datasets": labels,
+                                    "axis-x": responseData.data.labels.map(item => item.trim())
+                                }
+                            };
+
+                            updatePopupGroupSelectors(id, responseData);
+                            generateChartFilterInputs(id, responseData.dataset, requestData);
+                        } else {
+                            console.log(`Chart with id ${id} not found in myChartsItems.`);
+                        }
+                    }
+
+                    if (id.includes('table')) {
+                        getUpdateTableAfterResponse(id, responseData.data);
+                        generateTableFilterInputs(id, responseData.dataset, requestData);
+                    }
+                } else {
+                    console.error('Error fetching data:', xhr.statusText);
+                }
+            }
+        };
+
+        xhr.open('GET', url, true);
+        xhr.setRequestHeader("Content-Type", "application/json");
+        xhr.send();
+    });
+}
 
 let selectContainers = document.querySelectorAll('.select-container');
 

@@ -22,29 +22,29 @@ var showFilter = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/
         3.05213 6.92127 3.02763 6.81923C3 6.70414 3 6.58185 3 6.33726V4.6Z"
         stroke="#797979" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></g></svg>`;
 var hideFilter = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M21 21L3 3V6.33726C3 6.58185 3 6.70414 3.02763 6.81923C3.05213 6.92127 3.09253 7.01881 3.14736 7.10828C3.2092 7.2092 3.29568 7.29568 3.46863 7.46863L9.53137 13.5314C9.70432 13.7043 9.7908 13.7908 9.85264 13.8917C9.90747 13.9812 9.94787 14.0787 9.97237 14.1808C10 14.2959 10 14.4182 10 14.6627V21L14 17V14M8.60139 3H19.4C19.9601 3 20.2401 3 20.454 3.10899C20.6422 3.20487 20.7951 3.35785 20.891 3.54601C21 3.75992 21 4.03995 21 4.6V6.33726C21 6.58185 21 6.70414 20.9724 6.81923C20.9479 6.92127 20.9075 7.01881 20.8526 7.10828C20.7908 7.2092 20.7043 7.29568 20.5314 7.46863L16.8008 11.1992" stroke="#797979" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>`;
-var rule = `<svg viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" 
+var rule = `<svg viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg"
 xmlns:xlink="http://www.w3.org/1999/xlink" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-<g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> 
-<title>formula_line</title> <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"> 
-<g id="Editor" transform="translate(-480.000000, -96.000000)"> <g id="formula_line" transform="translate(480.000000, 96.000000)"> 
-<path d="M24,0 L24,24 L0,24 L0,0 L24,0 Z M12.5934901,23.257841 L12.5819402,23.2595131 L12.5108777,23.2950439 
-L12.4918791,23.2987469 L12.4918791,23.2987469 L12.4767152,23.2950439 L12.4056548,23.2595131 C12.3958229,23.2563662 
-12.3870493,23.2590235 12.3821421,23.2649074 L12.3780323,23.275831 L12.360941,23.7031097 L12.3658947,23.7234994 
-L12.3769048,23.7357139 L12.4804777,23.8096931 L12.4953491,23.8136134 L12.4953491,23.8136134 L12.5071152,23.8096931 
-L12.6106902,23.7357139 L12.6232938,23.7196733 L12.6232938,23.7196733 L12.6266527,23.7031097 L12.609561,23.275831 
-C12.6075724,23.2657013 12.6010112,23.2592993 12.5934901,23.257841 L12.5934901,23.257841 Z M12.8583906,23.1452862 
-L12.8445485,23.1473072 L12.6598443,23.2396597 L12.6498822,23.2499052 L12.6498822,23.2499052 L12.6471943,23.2611114 
-L12.6650943,23.6906389 L12.6699349,23.7034178 L12.6699349,23.7034178 L12.678386,23.7104931 L12.8793402,23.8032389 
-C12.8914285,23.8068999 12.9022333,23.8029875 12.9078286,23.7952264 L12.9118235,23.7811639 L12.8776777,23.1665331 
-C12.8752882,23.1545897 12.8674102,23.1470016 12.8583906,23.1452862 L12.8583906,23.1452862 Z M12.1430473,23.1473072 
+<g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier">
+<title>formula_line</title> <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+<g id="Editor" transform="translate(-480.000000, -96.000000)"> <g id="formula_line" transform="translate(480.000000, 96.000000)">
+<path d="M24,0 L24,24 L0,24 L0,0 L24,0 Z M12.5934901,23.257841 L12.5819402,23.2595131 L12.5108777,23.2950439
+L12.4918791,23.2987469 L12.4918791,23.2987469 L12.4767152,23.2950439 L12.4056548,23.2595131 C12.3958229,23.2563662
+12.3870493,23.2590235 12.3821421,23.2649074 L12.3780323,23.275831 L12.360941,23.7031097 L12.3658947,23.7234994
+L12.3769048,23.7357139 L12.4804777,23.8096931 L12.4953491,23.8136134 L12.4953491,23.8136134 L12.5071152,23.8096931
+L12.6106902,23.7357139 L12.6232938,23.7196733 L12.6232938,23.7196733 L12.6266527,23.7031097 L12.609561,23.275831
+C12.6075724,23.2657013 12.6010112,23.2592993 12.5934901,23.257841 L12.5934901,23.257841 Z M12.8583906,23.1452862
+L12.8445485,23.1473072 L12.6598443,23.2396597 L12.6498822,23.2499052 L12.6498822,23.2499052 L12.6471943,23.2611114
+L12.6650943,23.6906389 L12.6699349,23.7034178 L12.6699349,23.7034178 L12.678386,23.7104931 L12.8793402,23.8032389
+C12.8914285,23.8068999 12.9022333,23.8029875 12.9078286,23.7952264 L12.9118235,23.7811639 L12.8776777,23.1665331
+C12.8752882,23.1545897 12.8674102,23.1470016 12.8583906,23.1452862 L12.8583906,23.1452862 Z M12.1430473,23.1473072
 C12.1332178,23.1423925 12.1221763,23.1452606 12.1156365,23.1525954 L12.1099173,23.1665331 L12.0757714,23.7811639
- C12.0751323,23.7926639 12.0828099,23.8018602 12.0926481,23.8045676 L12.108256,23.8032389 L12.3092106,23.7104931 
-L12.3186497,23.7024347 L12.3186497,23.7024347 L12.3225043,23.6906389 L12.340401,23.2611114 L12.337245,23.2485176 
+ C12.0751323,23.7926639 12.0828099,23.8018602 12.0926481,23.8045676 L12.108256,23.8032389 L12.3092106,23.7104931
+L12.3186497,23.7024347 L12.3186497,23.7024347 L12.3225043,23.6906389 L12.340401,23.2611114 L12.337245,23.2485176
 L12.337245,23.2485176 L12.3277531,23.2396597 L12.1430473,23.1473072 Z" id="MingCute" fill-rule="nonzero"> </path>
  <path d="M5,4.5 C5,3.67157 5.67157,3 6.5,3 L17.5,3 C18.3284,3 19,3.67157 19,4.5 L19,5
- C19,5.55228 18.5523,6 18,6 C17.4477,6 17,5.55228 17,5 L7,5 L7,5.54007 L13.5622,11.1648 C14.0744,11.6038 14.0744,12.3962 
-13.5622,12.8352 L7,18.4599 L7,19 L17,19 C17,18.4477 17.4477,18 18,18 C18.5523,18 19,18.4477 19,19 L19,19.5 C19,20.3284 
-18.3284,21 17.5,21 L6.5,21 C5.67157,21 5,20.3284 5,19.5 L5,18.23 C5,17.7921 5.19134,17.3761 5.52381,17.0911 L11.4634,12 
+ C19,5.55228 18.5523,6 18,6 C17.4477,6 17,5.55228 17,5 L7,5 L7,5.54007 L13.5622,11.1648 C14.0744,11.6038 14.0744,12.3962
+13.5622,12.8352 L7,18.4599 L7,19 L17,19 C17,18.4477 17.4477,18 18,18 C18.5523,18 19,18.4477 19,19 L19,19.5 C19,20.3284
+18.3284,21 17.5,21 L6.5,21 C5.67157,21 5,20.3284 5,19.5 L5,18.23 C5,17.7921 5.19134,17.3761 5.52381,17.0911 L11.4634,12
 L5.52381,6.90892 C5.19134,6.62394 5,6.20792 5,5.77003 L5,4.5 Z" id="路径" fill="#09244B"> </path> </g> </g> </g> </g></svg>`;
 
 let variable = `<svg fill="#09244b" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" enable-background="new 0 0 100 100"
@@ -227,9 +227,9 @@ async function index() {
 
 function fetchDataForOptions(optionsArray) {
     optionsArray.forEach(item => {
-        const { id, option_id } = item;
+        const {id, option_id} = item;
 
-        const requestData = { dataset_id: option_id };
+        const requestData = {dataset_id: option_id};
         const queryParams = new URLSearchParams(requestData).toString();
         const url = `${domain}/api/element?${queryParams}`;
 
@@ -264,7 +264,7 @@ function fetchDataForOptions(optionsArray) {
 
                             let labels = responseData.data.datasets.map(data => data.label);
                             stateChart[id] = {
-                                group_by: { "operator": "" },
+                                group_by: {"operator": ""},
                                 filters: {
                                     "datasets": labels,
                                     "axis-x": responseData.data.labels.map(item => item.trim())
@@ -560,7 +560,6 @@ function resetElemFilters(elemId) {
         fetchDataForOptions(arr);
     }
 }
-
 
 
 function sendTableFilterData(tableId, filterContainer, dataset, requestData) {
@@ -1023,43 +1022,44 @@ function updateDataChart(data) {
                     console.error(`chartData.labels is undefined for canvas with id ${canvasId}.`);
                 }
 
-                const selectId = chartData.variables.id;
-                const selectElement = document.getElementById(selectId);
-                let select = selectElement.querySelector('select');
-                if (select) {
-                    select.innerHTML = '';
+                if (typeof chartData.variables !== "undefined" && chartData.variables && typeof chartData.variables.id !== "undefined" && chartData.variables.id) {
+                    const selectId = chartData.variables.id;
+                    const selectElement = document.getElementById(selectId);
+                    let select = selectElement.querySelector('select');
+                    if (select) {
+                        select.innerHTML = '';
 
-                    const defaultOption = document.createElement('option');
-                    // defaultOption.textContent = 'none';
-                    // defaultOption.value = 'none';
-                    // select.appendChild(defaultOption);
+                        const defaultOption = document.createElement('option');
+                        // defaultOption.textContent = 'none';
+                        // defaultOption.value = 'none';
+                        // select.appendChild(defaultOption);
 
-                    let variablesOptions = chartData.variables.options.filter(item => item !== "");
-                    const firstOption = variablesOptions[0];
-                    if (firstOption) {
-                        initOptionsId.push({
-                            id: chartData.variables.id.replace('select-', ''),
-                            option_id: firstOption.dataset_id
-                        });
-                    }
-                    variablesOptions.forEach(option => {
-                        const optionElement = document.createElement('option');
-                        if (typeof option === 'object' && option !== null) {
-                            optionElement.textContent = option.name;
-                            optionElement.value = option.dataset_id;
-                        } else {
-                            optionElement.textContent = option;
-                            optionElement.value = option;
+                        let variablesOptions = chartData.variables.options.filter(item => item !== "");
+                        const firstOption = variablesOptions[0];
+                        if (firstOption) {
+                            initOptionsId.push({
+                                id: chartData.variables.id.replace('select-', ''),
+                                option_id: firstOption.dataset_id
+                            });
                         }
-                        select.appendChild(optionElement);
-                    });
+                        variablesOptions.forEach(option => {
+                            const optionElement = document.createElement('option');
+                            if (typeof option === 'object' && option !== null) {
+                                optionElement.textContent = option.name;
+                                optionElement.value = option.dataset_id;
+                            } else {
+                                optionElement.textContent = option;
+                                optionElement.value = option;
+                            }
+                            select.appendChild(optionElement);
+                        });
 
-                    const labelElement = select.previousElementSibling;
-                    if (labelElement) {
-                        labelElement.textContent = chartData.variables.name;
+                        const labelElement = select.previousElementSibling;
+                        if (labelElement) {
+                            labelElement.textContent = chartData.variables.name;
+                        }
                     }
                 }
-
                 const chartContainer = canvas.closest(".isResizable");
                 const table = chartContainer.querySelector(".chart-table");
 
@@ -1242,199 +1242,204 @@ function updateDataTable(data) {
         }
 
         document.querySelectorAll(".build-table").forEach((tableElem, index) => {
-            if (typeof data.dataTables[index] !== "undefined") {
-                fullTableJson.push({
-                    'id': data.dataTables[index].id,
-                    'perPage': data.dataTables[index].perPage,
-                    'fullTable': data.dataTables[index].table.slice(),
-                });
+                if (typeof data.dataTables[index] !== "undefined") {
+                    fullTableJson.push({
+                        'id': data.dataTables[index].id,
+                        'perPage': data.dataTables[index].perPage,
+                        'fullTable': data.dataTables[index].table.slice(),
+                    });
 
-                // Select
-                const tableVarName = data.dataTables[index].variables.name;
-                const tableOptions = data.dataTables[index].variables.options.filter(item => item !== "");
-                const selectId = data.dataTables[index].variables.id;
+                    // Select
+                    if (typeof data.dataTables[index].variables !== "undefined" && data.dataTables[index].variables && typeof data.dataTables[index].variables.id !== "undefined" && data.dataTables[index].variables.id) {
+
+                        const tableVarName = data.dataTables[index].variables.name;
+                        const tableOptions = data.dataTables[index].variables.options.filter(item => item !== "");
+                        const selectId = data.dataTables[index].variables.id;
 
 
-                let select = document.getElementById(selectId);
+                        let select = document.getElementById(selectId);
 
-                if (select) {
-                    let label = select.querySelector('label');
-                    if (label) {
-                        label.textContent = tableVarName;
-                    }
-
-                    let selectOptions = select.querySelector('select');
-                    selectOptions.innerHTML = '';
-
-                    const defaultOption = document.createElement('option');
-                    // defaultOption.textContent = 'none';
-                    // defaultOption.value = 'none';
-                    // selectOptions.appendChild(defaultOption);
-
-                    if (Array.isArray(tableOptions) && tableOptions.length > 0) {
-                        let firstOptions = tableOptions[0];
-                        if (firstOptions) {
-                            initOptionsId.push({
-                                id: selectId.replace('select-', ''),
-                                option_id: firstOptions.dataset_id
-                            });
-                        }
-                        tableOptions.forEach(option => {
-                            let optionElement = document.createElement('option');
-                            if (typeof option === 'object' && option !== null) {
-                                optionElement.textContent = option.name;
-                                optionElement.value = option.dataset_id;
-                            } else {
-                                optionElement.textContent = option;
-                                optionElement.value = option;
+                        if (select) {
+                            let label = select.querySelector('label');
+                            if (label) {
+                                label.textContent = tableVarName;
                             }
-                            selectOptions.appendChild(optionElement);
-                        });
+
+                            let selectOptions = select.querySelector('select');
+                            selectOptions.innerHTML = '';
+
+                            const defaultOption = document.createElement('option');
+                            // defaultOption.textContent = 'none';
+                            // defaultOption.value = 'none';
+                            // selectOptions.appendChild(defaultOption);
+
+                            if (Array.isArray(tableOptions) && tableOptions.length > 0) {
+                                let firstOptions = tableOptions[0];
+                                if (firstOptions) {
+                                    initOptionsId.push({
+                                        id: selectId.replace('select-', ''),
+                                        option_id: firstOptions.dataset_id
+                                    });
+                                }
+                                tableOptions.forEach(option => {
+                                    let optionElement = document.createElement('option');
+                                    if (typeof option === 'object' && option !== null) {
+                                        optionElement.textContent = option.name;
+                                        optionElement.value = option.dataset_id;
+                                    } else {
+                                        optionElement.textContent = option;
+                                        optionElement.value = option;
+                                    }
+                                    selectOptions.appendChild(optionElement);
+                                });
+                            }
+                        }
                     }
-                }
 
-                let columnsNames = Object.keys(data.dataTables[index].table[0]);
-
-                let tableRows = data.dataTables[index].table.length > data.dataTables[index].perPage ? data.dataTables[index].table.slice(0, data.dataTables[index].perPage) : data.dataTables[index].table.slice();
-
-                let tableId = data.dataTables[index].id;
-                let perPage = data.dataTables[index].perPage;
-
-                let colorOdd = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.colorOdd : null;
-                let colorEven = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.colorEven : null;
-                let backgroundTableEven = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.backgroundColorEven : null;
-                let backgroundTableOdd = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.backgroundColorOdd : null;
-
-                let tableElement = document.getElementById(tableId);
-                let pagBlock = tableElement.closest(".build-table-wrapper").nextElementSibling;
-                let pagTableId = pagBlock.getAttribute("id");
-
-                console.log(pagTableId, pagBlock)
-
-                tableElement.closest(".build-table-wrapper").setAttribute("data-perpage", perPage);
-
-                let tablePaginationBlock = document.getElementById(`${pagTableId}`);
-                let paginationList = tablePaginationBlock.querySelector(".ydc-pagination");
-
-                while (tableElem.firstChild) {
-                    tableElem.removeChild(tableElem.firstChild);
-                }
-
-                let btnTable = document.createElement("button");
-                btnTable.classList.add("btn-export");
-                btnTable.innerHTML = iconExcel;
-                btnTable.classList.add("btn-export-table");
-
-                tableElem.parentElement.prepend(btnTable);
-
-                createRulesBtn(tableElem.parentElement);
-
-                btnTable.addEventListener("click", () => {
-                    getTableExcelFromTable(tableElem, searchState[tableId].filteredRows);
-                });
-
-                let tbody = document.createElement("tbody");
-                let columnKeys = Object.keys(tableRows[0]);
-
-                let blockT = [];
-
-                renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, backgroundTableOdd, colorOdd, tableId, pagTableId, paginationList, perPage);
-
-                tableRows.forEach((rowData) => {
-                    let dataRow = document.createElement("tr");
-                    columnKeys.forEach((columnName) => {
-                        let th = document.createElement("th");
-                        th.textContent = rowData[columnName];
-                        dataRow.appendChild(th);
-                    });
-                    tbody.appendChild(dataRow);
-                    blockT.push(dataRow);
-                });
-
-                tableElem.appendChild(tbody);
-
-                if (!searchState[data.dataTables[index].id]) {
                     let columnsNames = Object.keys(data.dataTables[index].table[0]);
-                    initializeSearchState(data.dataTables[index].id, columnsNames.length);
-                    searchState[data.dataTables[index].id].columnsNames = columnsNames;
-                    searchState[data.dataTables[index].id].filteredRows = fullTableJson[index].fullTable;
-                }
 
-                let tableWrapper = tableElement.closest(".block-drag");
-                let popupRules = tableWrapper.querySelector('.popup-group');
+                    let tableRows = data.dataTables[index].table.length > data.dataTables[index].perPage ? data.dataTables[index].table.slice(0, data.dataTables[index].perPage) : data.dataTables[index].table.slice();
 
-                let colorTable = {
-                    'backgroundTableEven': backgroundTableEven,
-                    'backgroundTableOdd': backgroundTableOdd,
-                    'colorOdd': colorOdd,
-                    'colorEven': colorEven
-                };
+                    let tableId = data.dataTables[index].id;
+                    let perPage = data.dataTables[index].perPage;
 
-                popupRules.appendChild(createMultiSelect(columnsNames, tableId, 'Columns Names'));
+                    let colorOdd = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.colorOdd : null;
+                    let colorEven = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.colorEven : null;
+                    let backgroundTableEven = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.backgroundColorEven : null;
+                    let backgroundTableOdd = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.backgroundColorOdd : null;
 
-                let btnFilter = document.createElement('div');
-                btnFilter.classList.add('table-filter-btn');
-                btnFilter.innerHTML = '<button class="reset-filter-btn btn btn-outline-warning">Reset Filter</button>' +
-                    '<button class="get-filter-btn btn btn-outline-success">Filter</button>';
-                popupRules.appendChild(btnFilter);
+                    let tableElement = document.getElementById(tableId);
+                    let pagBlock = tableElement.closest(".build-table-wrapper").nextElementSibling;
+                    let pagTableId = pagBlock.getAttribute("id");
 
-                btnFilter.querySelector('.get-filter-btn').addEventListener('click', async function (e) {
-                    createLoadingOverlay()
+                    console.log(pagTableId, pagBlock)
 
-                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    tableElement.closest(".build-table-wrapper").setAttribute("data-perpage", perPage);
 
-                    getGroupTable(data.dataTables[index].id, colorTable, pagTableId, perPage, e);
-                    let popupGr = document.querySelectorAll('.popup-group');
-                    popupGr.forEach(p => {
-                        p.classList.remove('movePopup');
+                    let tablePaginationBlock = document.getElementById(`${pagTableId}`);
+                    let paginationList = tablePaginationBlock.querySelector(".ydc-pagination");
+
+                    while (tableElem.firstChild) {
+                        tableElem.removeChild(tableElem.firstChild);
+                    }
+
+                    let btnTable = document.createElement("button");
+                    btnTable.classList.add("btn-export");
+                    btnTable.innerHTML = iconExcel;
+                    btnTable.classList.add("btn-export-table");
+
+                    tableElem.parentElement.prepend(btnTable);
+
+                    createRulesBtn(tableElem.parentElement);
+
+                    btnTable.addEventListener("click", () => {
+                        getTableExcelFromTable(tableElem, searchState[tableId].filteredRows);
                     });
 
-                    removeLoadingOverlay();
-                });
+                    let tbody = document.createElement("tbody");
+                    let columnKeys = Object.keys(tableRows[0]);
 
-                btnFilter.querySelector('.reset-filter-btn').addEventListener('click', async function () {
-                    searchState[tableId].filteredRows = Array.from(fullTableJson[index].fullTable);
-                    let arr = Array.from(fullTableJson[index].fullTable);
-                    searchState[tableId].newColumns = columnsNames;
-                    let select = popupRules.querySelector('[data-label="columns names"]');
-                    select.setAttribute('data-value', columnsNames);
-                    let selectBlock = select.closest('.msd');
-                    selectBlock.querySelectorAll('.msd_options_option').forEach(function (checkbox) {
-                        if (!checkbox.classList.contains('msd_options_option-check')) {
-                            checkbox.querySelector('.js-msdCheck').click();
-                        }
+                    let blockT = [];
+
+                    renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, backgroundTableOdd, colorOdd, tableId, pagTableId, paginationList, perPage);
+
+                    tableRows.forEach((rowData) => {
+                        let dataRow = document.createElement("tr");
+                        columnKeys.forEach((columnName) => {
+                            let th = document.createElement("th");
+                            th.textContent = rowData[columnName];
+                            dataRow.appendChild(th);
+                        });
+                        tbody.appendChild(dataRow);
+                        blockT.push(dataRow);
                     });
 
-                    let allSingSelect = popupRules.querySelectorAll('.block-group-rule .msd');
-                    allSingSelect.forEach(item => {
-                        for (let label of item.querySelectorAll('.msd_label')) {
-                            label.setAttribute('data-value', 'Select rule');
-                            label.innerText = "Select rule";
-                        }
-                        item.querySelectorAll('.msd_options_option').forEach(checkbox => {
-                            if (checkbox.classList.contains('msd_options_option-check')) {
+                    tableElem.appendChild(tbody);
+
+                    if (!searchState[data.dataTables[index].id]) {
+                        let columnsNames = Object.keys(data.dataTables[index].table[0]);
+                        initializeSearchState(data.dataTables[index].id, columnsNames.length);
+                        searchState[data.dataTables[index].id].columnsNames = columnsNames;
+                        searchState[data.dataTables[index].id].filteredRows = fullTableJson[index].fullTable;
+                    }
+
+                    let tableWrapper = tableElement.closest(".block-drag");
+                    let popupRules = tableWrapper.querySelector('.popup-group');
+
+                    let colorTable = {
+                        'backgroundTableEven': backgroundTableEven,
+                        'backgroundTableOdd': backgroundTableOdd,
+                        'colorOdd': colorOdd,
+                        'colorEven': colorEven
+                    };
+
+                    popupRules.appendChild(createMultiSelect(columnsNames, tableId, 'Columns Names'));
+
+                    let btnFilter = document.createElement('div');
+                    btnFilter.classList.add('table-filter-btn');
+                    btnFilter.innerHTML = '<button class="reset-filter-btn btn btn-outline-warning">Reset Filter</button>' +
+                        '<button class="get-filter-btn btn btn-outline-success">Filter</button>';
+                    popupRules.appendChild(btnFilter);
+
+                    btnFilter.querySelector('.get-filter-btn').addEventListener('click', async function (e) {
+                        createLoadingOverlay()
+
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+
+                        getGroupTable(data.dataTables[index].id, colorTable, pagTableId, perPage, e);
+                        let popupGr = document.querySelectorAll('.popup-group');
+                        popupGr.forEach(p => {
+                            p.classList.remove('movePopup');
+                        });
+
+                        removeLoadingOverlay();
+                    });
+
+                    btnFilter.querySelector('.reset-filter-btn').addEventListener('click', async function () {
+                        searchState[tableId].filteredRows = Array.from(fullTableJson[index].fullTable);
+                        let arr = Array.from(fullTableJson[index].fullTable);
+                        searchState[tableId].newColumns = columnsNames;
+                        let select = popupRules.querySelector('[data-label="columns names"]');
+                        select.setAttribute('data-value', columnsNames);
+                        let selectBlock = select.closest('.msd');
+                        selectBlock.querySelectorAll('.msd_options_option').forEach(function (checkbox) {
+                            if (!checkbox.classList.contains('msd_options_option-check')) {
                                 checkbox.querySelector('.js-msdCheck').click();
                             }
                         });
+
+                        let allSingSelect = popupRules.querySelectorAll('.block-group-rule .msd');
+                        allSingSelect.forEach(item => {
+                            for (let label of item.querySelectorAll('.msd_label')) {
+                                label.setAttribute('data-value', 'Select rule');
+                                label.innerText = "Select rule";
+                            }
+                            item.querySelectorAll('.msd_options_option').forEach(checkbox => {
+                                if (checkbox.classList.contains('msd_options_option-check')) {
+                                    checkbox.querySelector('.js-msdCheck').click();
+                                }
+                            });
+                        });
+
+                        searchState[tableId].queries = searchState[tableId].queries.map(q => Array.isArray(q) ? q = [] : q = "");
+                        searchState[tableId].visibleRows = arr;
+                        searchState[tableId].sort.column = "";
+                        searchState[tableId].sort.direction = "";
+
+                        await updateTableDisplay(searchState[tableId].filteredRows, 1, perPage, pagTableId, 0);
+                        await setupPagination(tableId, searchState[tableId].filteredRows.length, pagTableId, perPage, 0, searchState[tableId].filteredRows);
+                        await showRowCount(perPage, 1, searchState[tableId].filteredRows.length, pagTableId);
+                        await renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, backgroundTableOdd, colorOdd, tableId, pagTableId, paginationList, perPage);
                     });
 
-                    searchState[tableId].queries = searchState[tableId].queries.map(q => Array.isArray(q) ? q = [] : q = "");
-                    searchState[tableId].visibleRows = arr;
-                    searchState[tableId].sort.column = "";
-                    searchState[tableId].sort.direction = "";
-
-                    await updateTableDisplay(searchState[tableId].filteredRows, 1, perPage, pagTableId, 0);
-                    await setupPagination(tableId, searchState[tableId].filteredRows.length, pagTableId, perPage, 0, searchState[tableId].filteredRows);
-                    await showRowCount(perPage, 1, searchState[tableId].filteredRows.length, pagTableId);
-                    await renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, backgroundTableOdd, colorOdd, tableId, pagTableId, paginationList, perPage);
-                });
-
-                getShowHideColumns(columnsNames, popupRules, tableId, fullTableJson[index].fullTable, tableElem, pagTableId, perPage, blockT, colorTable);
-                parseGroupSelects(tableId, popupRules);
-                setupPagination(tableId, fullTableJson[index].fullTable.length, pagTableId, perPage, 0, blockT);
-                showRowCount(perPage, 1, fullTableJson[index].fullTable.length, pagTableId);
+                    getShowHideColumns(columnsNames, popupRules, tableId, fullTableJson[index].fullTable, tableElem, pagTableId, perPage, blockT, colorTable);
+                    parseGroupSelects(tableId, popupRules);
+                    setupPagination(tableId, fullTableJson[index].fullTable.length, pagTableId, perPage, 0, blockT);
+                    showRowCount(perPage, 1, fullTableJson[index].fullTable.length, pagTableId);
+                }
             }
-        });
+        )
+        ;
         saveInitialTableData(fullTableJson);
     } else {
         let tablesBlock = document.querySelectorAll('.build-table-wrapper');

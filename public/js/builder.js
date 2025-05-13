@@ -186,28 +186,31 @@ $(document).ready(function () {
             builderJson.dataCharts.forEach((chartData) => {
                 const canvasId = chartData.id;
                 const canvas = document.getElementById(canvasId);
-                const selectId = chartData.variables.id;
-                const selectElement = document.getElementById(selectId);
-                let select = selectElement.querySelector('select');
-                if (select) {
-                    select.innerHTML = '';
+                if (typeof chartData.variables !== "undefined" && chartData.variables && typeof chartData.variables.id !== "undefined" && chartData.variables.id) {
 
-                    chartData.variables.options.forEach(option => {
-                        const optionElement = document.createElement('option');
-                        if (typeof option === 'object' && option !== null) {
-                            optionElement.textContent = option.name;
-                            optionElement.value = option.dataset_id;
-                        } else {
-                            optionElement.textContent = option;
-                            optionElement.value = option;
-                            optionElement.setAttribute('data-id', '')
+                    const selectId = chartData.variables.id;
+                    const selectElement = document.getElementById(selectId);
+                    let select = selectElement.querySelector('select');
+                    if (select) {
+                        select.innerHTML = '';
+
+                        chartData.variables.options.forEach(option => {
+                            const optionElement = document.createElement('option');
+                            if (typeof option === 'object' && option !== null) {
+                                optionElement.textContent = option.name;
+                                optionElement.value = option.dataset_id;
+                            } else {
+                                optionElement.textContent = option;
+                                optionElement.value = option;
+                                optionElement.setAttribute('data-id', '')
+                            }
+                            select.appendChild(optionElement);
+                        });
+
+                        const labelElement = select.previousElementSibling;
+                        if (labelElement) {
+                            labelElement.textContent = chartData.variables.name;
                         }
-                        select.appendChild(optionElement);
-                    });
-
-                    const labelElement = select.previousElementSibling;
-                    if (labelElement) {
-                        labelElement.textContent = chartData.variables.name;
                     }
                 }
 
@@ -392,40 +395,41 @@ $(document).ready(function () {
                 pagTableId = pagBlock.getAttribute('id');
                 block.setAttribute('data-perpage', perPage);
                 let tableRows = [];
+                if (typeof tableData.variables !== "undefined" && tableData.variables && typeof tableData.variables.id !== "undefined" && tableData.variables.id) {
 
-                // Select
-                const tableVarName = tableData.variables.name;
-                const tableOptions = tableData.variables.options;
-                const selectId = tableData.variables.id;
+                    // Select
+                    const tableVarName = tableData.variables.name;
+                    const tableOptions = tableData.variables.options;
+                    const selectId = tableData.variables.id;
 
-                console.log('OPTIONS', tableOptions);
+                    console.log('OPTIONS', tableOptions);
 
-                let select = document.getElementById(selectId);
+                    let select = document.getElementById(selectId);
 
-                let label = document.querySelector(`#${selectId} label`);
-                let selectOptions = select.querySelector('select');
+                    let label = document.querySelector(`#${selectId} label`);
+                    let selectOptions = select.querySelector('select');
 
-                if (label) {
-                    label.textContent = tableVarName;
+                    if (label) {
+                        label.textContent = tableVarName;
+                    }
+
+                    selectOptions.innerHTML = '';
+
+                    if (Array.isArray(tableOptions) && tableOptions.length > 0) {
+                        tableOptions.forEach(option => {
+                            let optionElement = document.createElement('option');
+                            if (typeof option === 'object' && option !== null) {
+                                optionElement.textContent = option.name;
+                                optionElement.value = option.dataset_id;
+                            } else {
+                                optionElement.textContent = option;
+                                optionElement.value = option;
+                            }
+                            selectOptions.appendChild(optionElement);
+                        });
+                    }
+
                 }
-
-                selectOptions.innerHTML = '';
-
-                if (Array.isArray(tableOptions) && tableOptions.length > 0) {
-                    tableOptions.forEach(option => {
-                        let optionElement = document.createElement('option');
-                        if (typeof option === 'object' && option !== null) {
-                            optionElement.textContent = option.name;
-                            optionElement.value = option.dataset_id;
-                        } else {
-                            optionElement.textContent = option;
-                            optionElement.value = option;
-                        }
-                        selectOptions.appendChild(optionElement);
-                    });
-                }
-
-
                 let colorOdd = typeof tableData.colorTable !== "undefined" ? tableData.colorTable.colorOdd : null;
                 let colorEven = typeof tableData.colorTable !== "undefined" ? tableData.colorTable.colorEven : null;
 
@@ -1165,7 +1169,6 @@ $(document).on('click', '.column-elem', function (e) {
     $(`#settings-column input[name='col-radio'][value='${displayCol}']`).prop("checked", true);
 
 
-
     if (displayCol == "flex") {
         $('.extra-block-setting-col').show("slow");
         flexDirectionCol = $(this).css('flex-direction');
@@ -1295,7 +1298,7 @@ $(document).on('dragover', '.block-drag', function (e) {
 });
 
 function deleteElementFromJson(elements, arr) {
-    elements.each(function() {
+    elements.each(function () {
         let id = $(this).attr('id');
         arr = arr.filter(item => item.id !== id);
     });

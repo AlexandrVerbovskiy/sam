@@ -395,40 +395,41 @@ $(document).ready(function () {
                 pagTableId = pagBlock.getAttribute('id');
                 block.setAttribute('data-perpage', perPage);
                 let tableRows = [];
+                if (typeof tableData.variables !== "undefined" && tableData.variables && typeof tableData.variables.id !== "undefined" && tableData.variables.id) {
 
-                // Select
-                const tableVarName = tableData.variables.name;
-                const tableOptions = tableData.variables.options;
-                const selectId = tableData.variables.id;
+                    // Select
+                    const tableVarName = tableData.variables.name;
+                    const tableOptions = tableData.variables.options;
+                    const selectId = tableData.variables.id;
 
-                console.log('OPTIONS', tableOptions);
+                    console.log('OPTIONS', tableOptions);
 
-                let select = document.getElementById(selectId);
+                    let select = document.getElementById(selectId);
 
-                let label = document.querySelector(`#${selectId} label`);
-                let selectOptions = select.querySelector('select');
+                    let label = document.querySelector(`#${selectId} label`);
+                    let selectOptions = select.querySelector('select');
 
-                if (label) {
-                    label.textContent = tableVarName;
+                    if (label) {
+                        label.textContent = tableVarName;
+                    }
+
+                    selectOptions.innerHTML = '';
+
+                    if (Array.isArray(tableOptions) && tableOptions.length > 0) {
+                        tableOptions.forEach(option => {
+                            let optionElement = document.createElement('option');
+                            if (typeof option === 'object' && option !== null) {
+                                optionElement.textContent = option.name;
+                                optionElement.value = option.dataset_id;
+                            } else {
+                                optionElement.textContent = option;
+                                optionElement.value = option;
+                            }
+                            selectOptions.appendChild(optionElement);
+                        });
+                    }
+
                 }
-
-                selectOptions.innerHTML = '';
-
-                if (Array.isArray(tableOptions) && tableOptions.length > 0) {
-                    tableOptions.forEach(option => {
-                        let optionElement = document.createElement('option');
-                        if (typeof option === 'object' && option !== null) {
-                            optionElement.textContent = option.name;
-                            optionElement.value = option.dataset_id;
-                        } else {
-                            optionElement.textContent = option;
-                            optionElement.value = option;
-                        }
-                        selectOptions.appendChild(optionElement);
-                    });
-                }
-
-
                 let colorOdd = typeof tableData.colorTable !== "undefined" ? tableData.colorTable.colorOdd : null;
                 let colorEven = typeof tableData.colorTable !== "undefined" ? tableData.colorTable.colorEven : null;
 

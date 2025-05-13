@@ -325,8 +325,6 @@ $(document).ready(function () {
             }
         });
     }
-
-
     function updateSelectAllCheckbox() {
         let allChecked = true;
         $('.js-msdCheck').each(function () {

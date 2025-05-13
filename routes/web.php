@@ -100,7 +100,9 @@ Route::middleware(['auth', 'blocked', 'verified'])->group(function () {
     Route::get('/advanced-settings/{id}', [App\Http\Controllers\BuilderController::class, 'advancedSettingsForm'])->name('advanced-settings');
     Route::post('/update-builder', [App\Http\Controllers\BuilderController::class, 'update']);
     Route::post('/builder', [App\Http\Controllers\BuilderController::class, 'create']);
-    Route::get('/my_builder', [App\Http\Controllers\BuilderController::class, 'myBuilder'])->name('my_builder');
+    Route::get('/my_builder', function () {
+        return redirect()->route('projects');
+    })->name('my_builder');
     Route::get('/projects', [App\Http\Controllers\ProjectController::class, 'projects'])->name('projects');
     Route::get('/project/{projectId}/dashboards', [App\Http\Controllers\ProjectController::class, 'dashboardsByProject'])->name('dashboards_by_projects');
 });

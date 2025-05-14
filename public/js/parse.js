@@ -454,7 +454,7 @@ function generateChartFilterInputs(chartId, dataset, requestData) {
     const filterContainer = document.createElement('div');
     filterContainer.classList.add('filter-container');
 
-    if (dataset.dataset_query.input) {
+    if (typeof dataset !== "undefined" && dataset.dataset_query.input) {
         const filterGroup = document.createElement('div');
         filterGroup.classList.add('filter-group');
 
@@ -472,7 +472,7 @@ function generateChartFilterInputs(chartId, dataset, requestData) {
     }
 
 
-    if (dataset["x-axis_query"].input) {
+    if (typeof dataset !== "undefined" && dataset["x-axis_query"].input) {
         const filterGroup = document.createElement('div');
         filterGroup.classList.add('filter-group');
 

@@ -1216,17 +1216,26 @@ script1.addEventListener('load', function () {
                         $arr = [];
                         foreach ($labels as $label) {
                             $valueFound = false;
+                            $values = [];
                             foreach ($newData as $item) {
                                 if ($item[$query["datasets"]] == $itemDataset && $item[$query["x-axis"]] == $label) {
                                     if (isset($item[$query["labels"]])) {
-                                        $arr[] = (float)$item[$query["labels"]];
+                                        $values[] = (float)$item[$query["labels"]];
                                         $valueFound = true;
-                                        break;
                                     }
                                 }
                             }
                             if (!$valueFound) {
                                 $arr[] = 0;
+                            } else {
+                                $arr[] = match ($query['label_operator']) {
+                                    "Sum" => array_sum($values),
+                                    "Max" => max($values),
+                                    "Min" => min($values),
+                                    "Count" => count($values),
+                                    "Average" => array_sum($values) / (count($values) ?: 1),
+                                    default => $values[0],
+                                };
                             }
                         }
                         $datasetsData[] = [

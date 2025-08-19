@@ -2330,7 +2330,7 @@ function createFilters(sourceObject) {
     });
 
     sourceObject.between.forEach((betweenObj, index) => {
-        if (betweenObj.from.trim() !== "" && betweenObj.to.trim() !== "") {
+        if (betweenObj.from && betweenObj.to && betweenObj.from.trim() !== "" && betweenObj.to.trim() !== "") {
             let filter = {
                 "operator": "between",
                 "column": sourceObject.columnsNames[index],

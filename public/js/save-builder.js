@@ -98,7 +98,6 @@ $(document).off('click', '.save-btn-builder-form').on('click', '.save-btn-builde
             processData: false,
             contentType: false,
             success: function (response) {
-                console.log('RESPONSE', response);
                 let builder = response.data.builder.json;
                 let id = response.data.builder.id;
                 $('.box-builder').addClass('loader-hidden');
@@ -139,7 +138,6 @@ $(document).on('click', '#delete-builder', function () {
             'id': id,
         },
         success: function (response) {
-            // console.log(response);
             $('#notif').text('Dashboard was deleted')
             $('#notif').addClass('visible-notif');
             setTimeout(() => {
@@ -157,14 +155,10 @@ $(document).on('click', '#delete-builder', function () {
 // Update
 $(document).off('click', '.update-btn-builder').on('click', '.update-btn-builder', async function () {
     try {
-        // console.log('TUT TABLE', builderJson.dataTables);
         localStorage.setItem('update', 'true');
         $('.box-builder').removeClass('loader-hidden');
         const id = $(this).attr('data-id');
-
         const fullHtmlCode = await generateFullHtmlCode();
-        //  console.log('fullHTML', fullHtmlCode)
-
         const cleanedHtmlCode = fullHtmlCode.replaceAll('active-element', '');
 
         await updatePreviewAndSendData(id, cleanedHtmlCode);
@@ -173,6 +167,84 @@ $(document).off('click', '.update-btn-builder').on('click', '.update-btn-builder
         handleError(error);
     }
 });
+
+// Add Tenant
+$('.add-tenant-btn').on('click', function() {
+    const builderId = $(this).data('builder-id');
+    $('#builderIdInput').val(builderId); // save builder id in hidden input
+    $('#tenantName').val(''); // clear input
+    $('#tenantFormError').hide();
+    $('#addTenantModal').modal('show');
+});
+$('#close-tenant-btn').on('click', function() {
+    $('#addTenantModal').modal('hide');
+});
+
+$('.reject-tenant').on('click', function() {
+    $('#addTenantModal').modal('hide');
+});
+
+$('#tenantName').on('input', function () {
+    $('#tenantFormError').addClass('d-none').hide();
+
+    let tenantName = $('#tenantName').val();
+    const maxLength = 25
+
+    if (tenantName.length > maxLength) {
+        tenantName = tenantName.slice(0, maxLength);
+        $('#tenantName').val(tenantName);
+        $('#tenantFormError').text(`Tenant name cannot exceed ${maxLength} characters.`).removeClass('d-none').show();
+    } else {
+        $('#tenantFormError').addClass('d-none').hide();
+    }
+});
+
+// On form submit
+$('#addTenantForm').on('submit', function(e) {
+    e.preventDefault();
+
+    const tenantName = $('#tenantName').val().trim();
+    const builderId = $('#builderIdInput').val();
+    $('#tenantFormError').addClass('d-none').hide();
+
+    if (!tenantName) {
+        $('#tenantFormError').text('Tenant name cannot be empty.').removeClass('d-none').show();
+        return;
+    }
+    $('#tenantFormError').addClass('d-none').hide();
+
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+        }
+    });
+
+    $.ajax({
+        url: '/dashboard/tenant',
+        method: 'POST',
+        data: {
+            name: tenantName,
+            builder_id: builderId,
+        },
+        success: function(response) {
+            $('#addTenantModal').modal('hide');
+            $('#notif').text(response.message).addClass('visible-notif');
+
+            setTimeout(() => {
+                $('#notif').removeClass('visible-notif');
+                window.location.reload();
+            }, 2000);
+        },
+        error: function(xhr) {
+            let errorMsg = 'Error creating tenant.';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                errorMsg = xhr.responseJSON.message;
+            }
+            $('#tenantFormError').text(errorMsg).removeClass('d-none').show();
+        }
+    });
+});
+// End Add Tenant
 
 //  Chose projects for update/save dashboard
 var companiesNamesSelect = document.getElementById('company-update-name');
@@ -230,7 +302,6 @@ async function updatePreviewAndSendData(id, fullHtmlCode) {
         formDataUpdate.append('preview', link.toDataURL('image/jpeg'));
         const dataObjString = JSON.stringify(newJson);
         formDataUpdate.append('data_obj', dataObjString);
-        console.log('FORMDATA', dataObjString)
 
         await sendUpdateRequest(formDataUpdate, id);
 
@@ -249,7 +320,6 @@ async function sendUpdateRequest(formData, id) {
             contentType: false
         });
 
-        console.log('Response Update', response);
         $('.box-builder').addClass('loader-hidden');
         setTimeout(() => {
             window.location.href = `/update-builder/${id}`;
@@ -265,7 +335,6 @@ async function sendUpdateRequest(formData, id) {
 }
 
 function handleError(error) {
-    console.error('Error', error);
     $('#notif').text('Something went wrong');
     $('#notif').addClass('visible-notif');
     $('.box-builder').addClass('loader-hidden');
@@ -277,7 +346,6 @@ function handleError(error) {
 $(document).on('click', '.btn-copy', function () {
     let design = $(this).attr('data-design');
     let obj = $(this).attr('data-obj');
-    // console.log(design)
     localStorage.setItem('data', design);
     localStorage.setItem('data-obj', JSON.stringify(obj));
     $('#notif').text('Design was copied')
@@ -438,15 +506,13 @@ function getTableData(table, count, id, perPage, colorTable) {
 
     let jsonData = JSON.stringify(data);
 
-    console.log(jsonData)
 
     let tableName = `table${count}`;
-    console.log('dataTables1', builderJson.dataTables)
+
     if (!dataTables.some(table => table.hasOwnProperty(tableName))) {
         let short = builderJson.dataTables ? builderJson.dataTables.find(item => item.id === id)?.short : false;
         let variables = builderJson.dataTables ? builderJson.dataTables.find(item => item.id === id)?.variables : false;
 
-        console.log('VARIABLES', variables);
         let parsedData = JSON.parse(jsonData);
         dataTables.push({
             'id': id,
@@ -460,7 +526,6 @@ function getTableData(table, count, id, perPage, colorTable) {
                 options: []
             }
         });
-        console.log('dataTables', dataTables);
     }
 }
 
@@ -469,8 +534,6 @@ async function addData(designHtml) {
         $('.build-table').each(function (index) {
             let id = $(this).attr('id');
             let perPage = $(this).parent().attr('data-perpage');
-            console.log('rrr', $(this).find('thead th:nth-child(even)').css('background-color'),
-                $(this).find('thead th:nth-child(even)').css('color'));
             let colorEven = $(this).find('thead th:nth-child(even)').css('color');
             let backgroundColorEven = $(this).find('thead th:nth-child(even)').css('background-color');
             let colorOdd = $(this).find('thead th:nth-child(odd)').css('color');
@@ -479,7 +542,6 @@ async function addData(designHtml) {
             let backColorRowOdd = $(this).find('tbody tr:nth-child(odd)').css('background-color');
             let colorTextTableRow = $(this).find('tbody th').css('color');
 
-            console.log('table color', colorTextTableRow)
             let colorTable = {
                 'colorOdd': colorOdd,
                 'colorEven': colorEven,
@@ -497,13 +559,10 @@ async function addData(designHtml) {
     if ($('.chart-container').length > 0) {
         $('.chart-container').each(function () {
             let id = $(this).find('canvas').attr('id');
-            console.log('builderJson.dataCharts', builderJson.dataCharts, id);
             let chart = []
             if (builderJson.dataCharts) {
                 chart = builderJson.dataCharts.filter(item => item.id === id);
             }
-
-            console.log('CHART', chart);
 
             let selectContainer = $(this).closest('.isResizable').find('.select-container');
             let varId = selectContainer.attr('id');
@@ -515,9 +574,6 @@ async function addData(designHtml) {
 
             let variables = builderJson.dataCharts ? builderJson.dataCharts.find(item => item.id === id)?.variables : false;
 
-            console.log('variables', variables)
-
-            // console.log(chart, myData)
             chart = chart && chart.length > 0 ? chart[0] : myData;
             if (chart) {
 
@@ -536,8 +592,6 @@ async function addData(designHtml) {
                 }
 
                 let isDatasetsLabels = chart.showDatasetLabels;
-
-                // console.log('LABELS IS', isDatasetsLabels)
 
                 if (type && datasets && datalabel) {
                     const existingChart = dataCharts.find(chart => chart.id === id);
@@ -564,7 +618,6 @@ async function addData(designHtml) {
 
         });
 
-        //  console.log('dataCharts', dataCharts);
     }
 
     if ($('.imageWrapper img').length > 0) {
@@ -617,7 +670,6 @@ async function addData(designHtml) {
 
     builderJson = saveJson;
 
-    console.log('SAveJSOUPDATE', builderJson);
 }
 
 function getHtmlForZip(fullHtmlCode, style, js, config, data, excelStyle, excel) {

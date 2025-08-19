@@ -65,6 +65,16 @@ let initialTableData = {};
 
 let initOptionsId = [];
 
+function t(key) {
+    try {
+        const data = JSON.parse(translates);
+        const value = data[key];
+        return typeof value === 'string' ? value : key;
+    } catch (e) {
+        return key;
+    }
+}
+
 function initializeSearchState(tableId, columnCount) {
     if (!searchState[tableId]) {
         searchState[tableId] = {
@@ -98,7 +108,7 @@ function initializeChartState(id, dataChart) {
             },
             filters: {
                 "datasets": datasets,
-                "axis-x": dataChart.labels.map(item => item.trim())
+                "axis-x": dataChart.labels.map(item => t(item.trim()))
             }
         }
     }
@@ -107,11 +117,12 @@ function initializeChartState(id, dataChart) {
 async function index() {
     try {
         let data = dataByJson;
-        console.log(data);
         if (!data) {
             console.error("Error");
             return;
         }
+
+        console.log('translates', JSON.parse(translates));
 
         if (data && data.dataCharts && data.dataCharts.length) {
             updateDataChart(data)
@@ -217,7 +228,6 @@ async function index() {
             }
         });
 
-        console.log('initObjVariables', initOptionsId);
         fetchDataForOptions(initOptionsId);
 
     } catch (error) {
@@ -258,7 +268,7 @@ function fetchDataForOptions(optionsArray) {
                     if (id.includes('myChart')) {
                         let chartToUpdate = myChartsItems[id];
                         if (chartToUpdate) {
-                            chartToUpdate.data.labels = responseData.data.labels;
+                            chartToUpdate.data.labels = responseData.data.labels.map(label => t(label));;
                             chartToUpdate.data.datasets = responseData.data.datasets;
                             chartToUpdate.update();
 
@@ -282,6 +292,7 @@ function fetchDataForOptions(optionsArray) {
                         getUpdateTableAfterResponse(id, responseData.data);
                         generateTableFilterInputs(id, responseData.dataset, requestData);
                     }
+
                 } else {
                     console.error('Error fetching data:', xhr.statusText);
                 }
@@ -309,8 +320,6 @@ selectContainers.forEach(container => {
                 dataset_id: selectedOption,
             };
         }
-
-        console.log('elementId', elementId);
 
         if (selectedOption == 'none' && elementId.includes('myChart')) {
             resetChartToInitialState(elementId.trim());
@@ -354,6 +363,8 @@ selectContainers.forEach(container => {
                             chartToUpdate.data.datasets = responseData.data.datasets;
                             chartToUpdate.update();
                             let labels = [];
+
+                            console.log('responseData', responseData.data)
                             responseData.data.datasets.forEach(data => labels.push(data.label));
                             stateChart[elementId] = {
                                 group_by: {
@@ -365,7 +376,7 @@ selectContainers.forEach(container => {
                                 }
                             }
                             updatePopupGroupSelectors(elementId, responseData);
-                            generateChartFilterInputs(elementId, responseData.dataset, requestData)
+                            generateChartFilterInputs(elementId, responseData.datasets, requestData)
                         } else {
                             console.log(`Chart with id ${elementId} not found in myChartsItems.`);
                         }
@@ -388,10 +399,21 @@ selectContainers.forEach(container => {
     });
 });
 
+// Hide popups
+function hidePopupsGroup() {
+    setTimeout(() => {
+        let popupBlock = document.querySelectorAll('.custom-variables-popup-group');
+        if (popupBlock.length > 0) {
+            popupBlock.forEach((popup) => {
+                popup.classList.remove('movePopup')
+            });
+        }
+    }, 100)
+}
+
 // For Table
 function generateTableFilterInputs(tableId, dataset, requestData) {
-    console.log('Dataset', dataset);
-
+    hidePopupsGroup();
     const filterContainer = document.createElement('div');
     filterContainer.classList.add('filter-container');
 
@@ -400,23 +422,23 @@ function generateTableFilterInputs(tableId, dataset, requestData) {
         filterGroup.classList.add('filter-group');
 
         const label = document.createElement('label');
-        label.textContent = filter.column;
+        label.textContent = t(filter.column);
 
         const operatorInfo = document.createElement('p');
-        operatorInfo.textContent = `Operator: ${filter.operator}`;
-        if (filter.input) {
+        operatorInfo.textContent = `${t('Operator')}: ${t(filter.operator)}`;
+        // if (filter.input) {
             if (filter.operator === 'between') {
                 const fromLabel1 = document.createElement('label');
-                fromLabel1.textContent = filter.column;
+                fromLabel1.textContent = t(filter.column);
                 const fromLabel = document.createElement('label');
-                fromLabel.textContent = 'From:';
+                fromLabel.textContent = `${t('From')}:`;
                 const fromInput = document.createElement('input');
                 fromInput.type = filter.operator;
                 fromInput.dataset.column = filter.column;
                 fromInput.dataset.operator = 'from';
 
                 const toLabel = document.createElement('label');
-                toLabel.textContent = 'To:';
+                toLabel.textContent = `${t('To')}:`;
                 const toInput = document.createElement('input');
                 toInput.type = filter.operator;
                 toInput.dataset.column = filter.column;
@@ -432,15 +454,19 @@ function generateTableFilterInputs(tableId, dataset, requestData) {
                 const input = document.createElement('input');
                 input.type = filter.input;
                 input.dataset.column = filter.column;
-                input.placeholder = `Enter ${filter.input}`;
+                if (filter.input) {
+                    input.placeholder = `Enter ${filter.input}`;
+                } else {
+                    input.placeholder = `Enter text`;
+                }
+
+                input.value = filter?.query?.join(',')
                 filterGroup.appendChild(label);
                 filterGroup.appendChild(operatorInfo);
                 filterGroup.appendChild(input);
             }
             filterContainer.appendChild(filterGroup);
-        }
-
-
+        // }
     });
 
     let elem = document.querySelector(`#${tableId}`).parentElement;
@@ -449,22 +475,25 @@ function generateTableFilterInputs(tableId, dataset, requestData) {
 
 // For Chart
 function generateChartFilterInputs(chartId, dataset, requestData) {
-    console.log('Dataset', dataset);
-
+    hidePopupsGroup();
     const filterContainer = document.createElement('div');
     filterContainer.classList.add('filter-container');
 
-    if (typeof dataset !== "undefined" && dataset.dataset_query.input) {
+    if (typeof dataset !== "undefined") {
         const filterGroup = document.createElement('div');
         filterGroup.classList.add('filter-group');
 
         const label = document.createElement('label');
-        label.textContent = 'Dataset Query';
+        label.textContent = t('Dataset Query');
 
         const input = document.createElement('input');
         input.type = dataset.dataset_query.input || 'text';
         input.name = 'dataset_query';
-        input.placeholder = `Enter ${input.type}`;
+        if (input.type) {
+            input.placeholder = `Enter ${input.type}`;
+        } else {
+            input.placeholder = `Enter text`;
+        }
 
         filterGroup.appendChild(label);
         filterGroup.appendChild(input);
@@ -472,12 +501,12 @@ function generateChartFilterInputs(chartId, dataset, requestData) {
     }
 
 
-    if (typeof dataset !== "undefined" && dataset["x-axis_query"].input) {
+    if (typeof dataset !== "undefined" && dataset["x-axis_query"]?.input) {
         const filterGroup = document.createElement('div');
         filterGroup.classList.add('filter-group');
 
         const label = document.createElement('label');
-        label.textContent = 'X-axis Query';
+        label.textContent = t('X-axis Query');
 
         const input = document.createElement('input');
         input.type = dataset["x-axis_query"].input;
@@ -505,11 +534,11 @@ function createCustomVariablesPopup(elemId, elem, filterContainer, dataset, requ
     popup.classList.add('custom-variables-popup-group');
 
     let sendBtn = document.createElement('button');
-    sendBtn.textContent = 'Filter';
+    sendBtn.textContent = t('Filter');
     sendBtn.classList.add('send-btn', 'btn', 'btn-outline-success', 'py-2', 'lh-1', 'mt-2', 'me-3');
 
     const resetButton = document.createElement('button');
-    resetButton.textContent = 'Reset Filter';
+    resetButton.textContent = t('Reset Filter');
     resetButton.classList.add('reset-elem-btn', 'btn', 'btn-outline-warning', 'py-2', 'lh-1', 'mt-2');
     resetButton.addEventListener('click', () => {
         resetElemFilters(elemId);
@@ -551,7 +580,7 @@ function createCustomVariablesPopup(elemId, elem, filterContainer, dataset, requ
 function resetElemFilters(elemId) {
     let select = document.querySelector(`#select-${elemId} select`);
     if (select) {
-        console.log('Selected value:', select.value);
+        // console.log('Selected value:', select.value);
         let arr = [{
             id: elemId,
             option_id: select.value,
@@ -563,7 +592,6 @@ function resetElemFilters(elemId) {
 
 
 function sendTableFilterData(tableId, filterContainer, dataset, requestData) {
-    console.log('requestData', requestData);
 
     dataset.filters.forEach(filter => {
         let inputFrom = filterContainer.querySelector(`input[data-column="${filter.column}"][data-operator="from"]`);
@@ -576,7 +604,7 @@ function sendTableFilterData(tableId, filterContainer, dataset, requestData) {
             }
         } else {
             let input = filterContainer.querySelector(`input[data-column="${filter.column}"]`);
-            if (input && input.name === filter.column) {
+            if (input) {
                 filter.query = input.value.trim() === '' ? [] : input.value.split(',').map(item => item.trim());
             }
         }
@@ -590,7 +618,6 @@ function sendTableFilterData(tableId, filterContainer, dataset, requestData) {
     };
 
     requestData.dataset = JSON.stringify(datasetData);
-    console.log('Request-data', requestData);
 
     let queryParams = new URLSearchParams(requestData).toString();
     let url = `${domain}/api/element?${queryParams}`;
@@ -661,7 +688,6 @@ function sendChartFilterData(chartId, filterContainer, dataset, requestData) {
     xhr.upload.addEventListener('progress', function (event) {
         if (event.lengthComputable) {
             let percentComplete = (event.loaded / event.total) * 100;
-            console.log(`Load: ${percentComplete.toFixed(2)}%`);
         }
     });
 
@@ -671,6 +697,8 @@ function sendChartFilterData(chartId, filterContainer, dataset, requestData) {
 
             if (xhr.status === 200) {
                 let responseData = JSON.parse(xhr.responseText);
+
+                console.log('responseData-sendChartFilterData', responseData)
 
                 let chartToUpdate = myChartsItems[chartId];
 
@@ -690,7 +718,7 @@ function sendChartFilterData(chartId, filterContainer, dataset, requestData) {
                         }
                     };
                     updatePopupGroupSelectors(chartId, responseData);
-                    generateChartFilterInputs(chartId, responseData.dataset, requestData);
+                    generateChartFilterInputs(chartId, responseData.data.datasets, requestData);
                 } else {
                     console.log(`Chart with id ${chartId} not found in myChartsItems.`);
                 }
@@ -724,8 +752,6 @@ function getUpdateTableAfterResponse(tableId, responseData) {
         }
     });
     let ft = fullTableJson.find(table => table.id === tableId).fullTable;
-    console.log('newData', ft);
-
     let tbody = document.createElement("tbody");
 
     newData.forEach(rowData => {
@@ -743,7 +769,6 @@ function getUpdateTableAfterResponse(tableId, responseData) {
 
     if (ft.length > 0) {
         let columnsNames = Object.keys(ft[0]);
-        console.log(columnsNames)
 
         let colorOdd = typeof tableInit.colorTable !== "undefined" ? tableInit.colorTable.colorOdd : null;
         let colorEven = typeof tableInit.colorTable !== "undefined" ? tableInit.colorTable.colorEven : null;
@@ -765,8 +790,8 @@ function getUpdateTableAfterResponse(tableId, responseData) {
             searchState[tableId].columnsNames = columnsNames;
 
             searchState[tableId].queries = new Array(columnsNames.length).fill('');
-            searchState[tableId].types = new Array(columnsNames.length).fill('contains');
-            searchState[tableId].between = new Array(columnsNames.length).fill({'from': "", "to": ""});
+            searchState[tableId].types = new Array(columnsNames.length).fill(t('contains'));
+            searchState[tableId].between = new Array(columnsNames.length).fill(t('from'));
             searchState[tableId].type_column = new Array(columnsNames.length).fill('');
         }
 
@@ -779,8 +804,8 @@ function getUpdateTableAfterResponse(tableId, responseData) {
 
         let btnFilter = document.createElement('div');
         btnFilter.classList.add('table-filter-btn');
-        btnFilter.innerHTML = '<button class="reset-filter-btn btn btn-outline-warning">Reset Filter</button>' +
-            '<button class="get-filter-btn btn btn-outline-success">Filter</button>';
+        btnFilter.innerHTML = `<button class="reset-filter-btn btn btn-outline-warning">${t('Reset Filter')}</button>` +
+            `<button class="get-filter-btn btn btn-outline-success">${t('Filter')}</button>`;
         popupRules.appendChild(btnFilter);
 
         btnFilter.querySelector('.get-filter-btn').addEventListener('click', async function (e) {
@@ -804,7 +829,6 @@ function getUpdateTableAfterResponse(tableId, responseData) {
             let columnsNames = Object.keys(ft[0]);
             searchState[tableId].newColumns = columnsNames;
 
-            console.log('searchState[tableId].newColumns', searchState[tableId].newColumns);
             let select = popupRules.querySelector('[data-label="columns names"]');
             select.setAttribute('data-value', columnsNames);
             let selectBlock = select.closest('.msd');
@@ -864,14 +888,12 @@ function saveInitialChartData(chartData) {
 };
 
 function saveInitialTableData(tableData) {
-    console.log(tableData);
     tableData.forEach(data => {
         initialTableData[data.id] = {
             table: data.fullTable,
         };
     });
 
-    console.log('initialTableData', initialTableData);
 }
 
 function resetTableToInitialState(tableId) {
@@ -882,8 +904,6 @@ function resetTableToInitialState(tableId) {
         if (tableToUpdate) {
             tableToUpdate.table = initialData.table;
         }
-
-        console.log('tableToUpdate', tableToUpdate);
 
         let elem = document.querySelector(`#${tableId}`).parentElement;
         if (elem) {
@@ -904,7 +924,6 @@ function resetChartToInitialState(chartId) {
             chartToUpdate.data.labels = initialData.labels.slice();
             chartToUpdate.data.datasets = initialData.datasets.map(dataset => ({...dataset}));
             chartToUpdate.update();
-            console.log('stateChart', stateChart)
             stateChart[chartId] = {
                 group_by: {
                     "operator": ""
@@ -943,11 +962,11 @@ function updatePopupGroupSelectors(elementId, responseData) {
 
         popupRules.appendChild(createMultiSelect(responseData.data.labels, elementId, 'Labels'));
 
-        let rules = ['none', 'Min', 'Max', 'Sum', 'Average', 'Count'];
-        popupRules.appendChild(createSingleSelect(rules, elementId, 'Group By'));
+        let rules = [t('none'), t('Group'), t('Min'), t('Max'), t('Sum'), t('Average'), t('Count')];
+        popupRules.appendChild(createSingleSelect(rules, elementId, t('Group By')));
 
         let btnFilter = document.createElement('div');
-        btnFilter.innerHTML = '<button class="get-filter-btn btn btn-outline-success">Filter</button>';
+        btnFilter.innerHTML = `<button class="get-filter-btn btn btn-outline-success">${t("Filter")}</button>`;
         popupRules.appendChild(btnFilter);
 
         btnFilter.addEventListener('click', async function (e) {
@@ -973,8 +992,6 @@ function updatePopupGroupSelectors(elementId, responseData) {
             stateChart[elementId].filters.datasets = newDatasets;
             stateChart[elementId].filters['axis-x'] = filteredChart.labels.map(item => item.trim());
 
-            console.log('currentChart', currentChart)
-
             currentChart.update();
             let popupGr = document.querySelectorAll('.popup-group');
             popupGr.forEach(p => {
@@ -997,7 +1014,7 @@ function updateDataChart(data) {
                     const config = {
                         type: chartData.type,
                         data: {
-                            labels: chartData.labels,
+                            labels: chartData.labels.map(label => t(label)),
                             datasets: chartData.datasets,
                         },
                         options: {
@@ -1035,6 +1052,12 @@ function updateDataChart(data) {
                         // select.appendChild(defaultOption);
 
                         let variablesOptions = chartData.variables.options.filter(item => item !== "");
+
+                        if (variablesOptions.length === 0) {
+                            selectElement.style.display = 'none';
+                        } else {
+                            selectElement.style.display = '';
+                        }
                         const firstOption = variablesOptions[0];
                         if (firstOption) {
                             initOptionsId.push({
@@ -1042,13 +1065,14 @@ function updateDataChart(data) {
                                 option_id: firstOption.dataset_id
                             });
                         }
+
                         variablesOptions.forEach(option => {
                             const optionElement = document.createElement('option');
                             if (typeof option === 'object' && option !== null) {
-                                optionElement.textContent = option.name;
+                                optionElement.textContent = t(option.name);
                                 optionElement.value = option.dataset_id;
                             } else {
-                                optionElement.textContent = option;
+                                optionElement.textContent = t(option);
                                 optionElement.value = option;
                             }
                             select.appendChild(optionElement);
@@ -1056,7 +1080,10 @@ function updateDataChart(data) {
 
                         const labelElement = select.previousElementSibling;
                         if (labelElement) {
-                            labelElement.textContent = chartData.variables.name;
+                            labelElement.textContent = t(chartData.variables.name);
+                        }
+                        if (variablesOptions.length === 1) {
+                            selectElement.style.display = 'none';
                         }
                     }
                 }
@@ -1076,12 +1103,12 @@ function updateDataChart(data) {
                             const dataset = datasets[rowIndex];
 
                             const labelCell = cells[0];
-                            labelCell.textContent = dataset.label;
+                            labelCell.textContent = t(dataset.label);
 
                             cells.forEach((cell, cellIndex) => {
                                 if (cellIndex < dataset.data.length) {
                                     if (cellIndex > 0) {
-                                        cell.textContent = dataset.data[cellIndex - 1];
+                                        cell.textContent = t(dataset.data[cellIndex - 1]);
                                     }
                                 }
                             });
@@ -1127,11 +1154,11 @@ function updateDataChart(data) {
                         datasetsLabel.push(item.label)
                     })
 
-                    let rules = ['none', 'Min', 'Max', 'Sum', 'Average', 'Count'];
+                    let rules = [t('none'), t('Group'), t('Min'), t('Max'), t('Sum'), t('Average'), t('Count')];
 
                     popupRules.appendChild(createMultiSelect(datasetsLabel, nameChart, 'Datasets'));
-                    popupRules.appendChild(createMultiSelect(data.dataCharts[i].labels, nameChart, 'Labels'));
-                    popupRules.appendChild(createSingleSelect(rules, nameChart, 'Group By'));
+                    popupRules.appendChild(createMultiSelect(data.dataCharts[i].labels.map(label => t(label)), nameChart,'Labels'));
+                    popupRules.appendChild(createSingleSelect(rules, nameChart,'Group By'));
 
                     let btnFilter = document.createElement('div');
                     btnFilter.innerHTML = '<button class="get-filter-btn btn btn-outline-success">Filter</button>';
@@ -1144,7 +1171,7 @@ function updateDataChart(data) {
                     }
 
                     let configChart = data.dataCharts[i].datasets;
-                    let labelsChart = data.dataCharts[i].labels;
+                    let labelsChart = data.dataCharts[i].labels.map(label => t(label));
                     let typeChart = data.dataCharts[i].type;
                     let extraX = data.dataCharts[i].extraX;
                     let extraY = data.dataCharts[i].extraY;
@@ -1195,7 +1222,7 @@ function updateDataChart(data) {
                         let newDatasets = datasetsSelect.getAttribute('data-value') ? datasetsSelect.getAttribute('data-value').split(',') : datasetsLabel;
 
                         let labelsSelect = e.target.closest('.popup-group').querySelector('.msd_label[data-label="labels"]');
-                        let newLabels = labelsSelect.getAttribute('data-value') ? labelsSelect.getAttribute('data-value').split(',') : data.dataCharts[i].labels;
+                        let newLabels = labelsSelect.getAttribute('data-value') ? labelsSelect.getAttribute('data-value').split(',') : data.dataCharts[i].labels.map(label => t(label));
                         let newRuleSelect = e.target.closest('.popup-group').querySelector('.msd_label[data-label="group by"]');
                         let newRule = newRuleSelect.getAttribute('data-value') ? newRuleSelect.getAttribute('data-value').trim() : "none";
 
@@ -1262,16 +1289,19 @@ function updateDataTable(data) {
                         if (select) {
                             let label = select.querySelector('label');
                             if (label) {
-                                label.textContent = tableVarName;
+                                label.textContent = t(tableVarName);
                             }
 
                             let selectOptions = select.querySelector('select');
                             selectOptions.innerHTML = '';
 
                             const defaultOption = document.createElement('option');
-                            // defaultOption.textContent = 'none';
-                            // defaultOption.value = 'none';
-                            // selectOptions.appendChild(defaultOption);
+
+                            if (tableOptions.length === 0) {
+                                select.style.display = 'none';
+                            } else {
+                                select.style.display = '';
+                            }
 
                             if (Array.isArray(tableOptions) && tableOptions.length > 0) {
                                 let firstOptions = tableOptions[0];
@@ -1281,38 +1311,37 @@ function updateDataTable(data) {
                                         option_id: firstOptions.dataset_id
                                     });
                                 }
+
                                 tableOptions.forEach(option => {
                                     let optionElement = document.createElement('option');
                                     if (typeof option === 'object' && option !== null) {
-                                        optionElement.textContent = option.name;
+                                        optionElement.textContent = t(option.name);
                                         optionElement.value = option.dataset_id;
                                     } else {
-                                        optionElement.textContent = option;
+                                        optionElement.textContent = t(option);
                                         optionElement.value = option;
                                     }
                                     selectOptions.appendChild(optionElement);
                                 });
+
+                                if (tableOptions.length === 1) {
+                                    select.style.display = 'none';
+                                }
                             }
                         }
                     }
 
                     let columnsNames = Object.keys(data.dataTables[index].table[0]);
-
                     let tableRows = data.dataTables[index].table.length > data.dataTables[index].perPage ? data.dataTables[index].table.slice(0, data.dataTables[index].perPage) : data.dataTables[index].table.slice();
-
                     let tableId = data.dataTables[index].id;
                     let perPage = data.dataTables[index].perPage;
-
                     let colorOdd = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.colorOdd : null;
                     let colorEven = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.colorEven : null;
                     let backgroundTableEven = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.backgroundColorEven : null;
                     let backgroundTableOdd = typeof data.dataTables[index].colorTable !== "undefined" ? data.dataTables[index].colorTable.backgroundColorOdd : null;
-
                     let tableElement = document.getElementById(tableId);
                     let pagBlock = tableElement.closest(".build-table-wrapper").nextElementSibling;
                     let pagTableId = pagBlock.getAttribute("id");
-
-                    console.log(pagTableId, pagBlock)
 
                     tableElement.closest(".build-table-wrapper").setAttribute("data-perpage", perPage);
 
@@ -1373,12 +1402,12 @@ function updateDataTable(data) {
                         'colorEven': colorEven
                     };
 
-                    popupRules.appendChild(createMultiSelect(columnsNames, tableId, 'Columns Names'));
+                    popupRules.appendChild(createMultiSelect(columnsNames, tableId,'Columns Names'));
 
                     let btnFilter = document.createElement('div');
                     btnFilter.classList.add('table-filter-btn');
-                    btnFilter.innerHTML = '<button class="reset-filter-btn btn btn-outline-warning">Reset Filter</button>' +
-                        '<button class="get-filter-btn btn btn-outline-success">Filter</button>';
+                    btnFilter.innerHTML = `<button class="reset-filter-btn btn btn-outline-warning">${t('Reset Filter')}</button>` +
+                        `<button class="get-filter-btn btn btn-outline-success">${t('Filter')}</button>`;
                     popupRules.appendChild(btnFilter);
 
                     btnFilter.querySelector('.get-filter-btn').addEventListener('click', async function (e) {
@@ -1461,7 +1490,7 @@ function updateDataTable(data) {
 
             let childNodes = th.childNodes;
             let textNode = Array.from(childNodes).find(node => node.nodeType === Node.TEXT_NODE);
-            let columnName = textNode ? textNode.textContent.trim() : '';
+            let columnName = textNode ? t(textNode.textContent.trim()) : '';
 
             let tbody = table.querySelector("tbody");
             let pagBlock = table.closest(".build-table-wrapper").nextElementSibling;
@@ -1783,7 +1812,7 @@ function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, can
                                 popupChartElement.style.left = x + "px";
 
                                 var labelElement = document.createElement("strong");
-                                labelElement.textContent = "Label: ";
+                                labelElement.textContent = t("Label") + ": ";
                                 popupChartElement.appendChild(labelElement);
 
                                 var labelTextElement = document.createTextNode(labelText);
@@ -1796,7 +1825,7 @@ function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, can
                                             if (extraDataXLabel[j].title.length > 0) {
                                                 let divTitle = document.createElement("div");
                                                 let strong = document.createElement("strong");
-                                                strong.innerHTML = "Title: ";
+                                                strong.innerHTML = t("Title") + ": ";
                                                 divTitle.append(strong);
                                                 divTitle.append(extraDataXLabel[j].title);
                                                 popupChartElement.appendChild(divTitle);
@@ -1804,7 +1833,7 @@ function getExtraData(event, extraDataXLabel, extraDataYLabel, currentChart, can
                                             if (extraDataXLabel[j].text.length > 0) {
                                                 let divText = document.createElement("div");
                                                 let strongText = document.createElement("strong");
-                                                strongText.innerHTML = "Text: ";
+                                                strongText.innerHTML = t("Text") + ": ";
                                                 divText.append(strongText);
                                                 divText.append(extraDataXLabel[j].text);
                                                 popupChartElement.appendChild(divText);
@@ -1956,8 +1985,6 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
         newTable = tableData[0].fullTable;
     }
 
-    console.log('searchState[tableId].queries', searchState[tableId].queries);
-
     let sortedRows = newTable.filter((r) => {
         let match = true;
         for (let i = 0; i < columnCount; i++) {
@@ -1994,11 +2021,7 @@ function filterTableByColumn(tableId, columnIndex, query, paginationList, maxRow
         }
         return match;
     });
-    console.log('searchState[tableId].filteredRows', searchState[tableId].filteredRows);
     searchState[tableId].filteredRows = sortedRows;
-
-    console.log('Table after filtering', sortedRows, searchState[tableId].filteredRows);
-
     updateTableDisplay(sortedRows, 1, maxRows, pagTableId, columnIndex);
     setupPagination(tableId, sortedRows.length, pagTableId, maxRows, 0, sortedRows);
     showRowCount(maxRows, 1, sortedRows.length, pagTableId);
@@ -2070,7 +2093,6 @@ function updateTableDisplay(rows, currentPage, maxRows, pagTableId, columnIndex)
     let pagination = document.getElementById(`${pagTableId}`);
     let flag = false;
     let visibleRows = [];
-    console.log(pagTableId)
     // var activeTableId = pagination.previousElementSibling;
     let id = pagTableId.replace('p-', '');
     // let id = activeTableId.querySelector("table").getAttribute("id");
@@ -2175,7 +2197,7 @@ function showRowCount(maxRows, currentPage, totalRows, pagTableId) {
     const tablePaginationBlock = document.getElementById(`${pagTableId}`);
     const rowsCountElement = tablePaginationBlock.querySelector(".ydc-rows-count");
 
-    const string = `Showing ${start_index} to ${end_index} of ${totalRows} entries`;
+    const string = `${t('Showing')} ${start_index} ${t('to')} ${end_index} ${t('of')} ${totalRows} ${t('entries')}`;
 
     if (rowsCountElement) {
         rowsCountElement.textContent = string;
@@ -2236,17 +2258,13 @@ function replaceOperator(operator) {
 
 async function getTableExcelFromChart(nameChart, chart) {
     let newDomain = domain ? domain : 'https://builder.demec.io';
-
     let selectConId = `select-${nameChart}`;
     let selectElement = document.getElementById(selectConId);
-
-    console.log(selectElement);
     let selectedValue = "";
 
     if (selectElement) {
         let select = selectElement.querySelector('select')
         selectedValue = select.value;
-        console.log('Selected value:', selectedValue);
     } else {
         console.error(`Element with ID '${selectConId}' not found.`);
     }
@@ -2331,14 +2349,11 @@ async function getTableExcelFromTable(tableElem, tableData) {
     const tableName = tableElem.getAttribute('id');
     let selectConId = `select-${tableName}`;
     let selectElement = document.getElementById(selectConId);
-
-    console.log(selectElement);
     let selectedValue = "";
 
     if (selectElement) {
         let select = selectElement.querySelector('select')
         selectedValue = select.value;
-        console.log('Selected value:', selectedValue);
     } else {
         console.error(`Element with ID '${selectConId}' not found.`);
     }
@@ -2441,12 +2456,12 @@ function createSingleSelect(options, id, name) {
 
     let nameField = document.createElement('span');
     nameField.classList.add('msd_name');
-    nameField.textContent = name;
+    nameField.textContent = t(name);
     msdElement.appendChild(nameField);
 
     let labelElement = document.createElement('label');
     labelElement.classList.add('msd_label', 'js-msd');
-    labelElement.textContent = 'Select rule';
+    labelElement.textContent = t('Select rule');
     labelElement.setAttribute('data-label', name.toLowerCase())
 
     const optionsContainer = document.createElement('div');
@@ -2461,7 +2476,7 @@ function createSingleSelect(options, id, name) {
         const optionLabel = document.createElement('label');
         optionLabel.setAttribute('for', id + '-' + name + '-' + option.toLowerCase());
         optionLabel.classList.add('msd_options_option');
-        optionLabel.textContent = option;
+        optionLabel.textContent = t(option);
 
         const optionCheckbox = document.createElement('input');
         optionCheckbox.setAttribute('id', id + '-' + name + '-' + option.toLowerCase());
@@ -2478,7 +2493,7 @@ function createSingleSelect(options, id, name) {
                 }
 
                 selectedOption = optionCheckbox;
-                labelElement.textContent = selectedOption.value;
+                labelElement.textContent = t(selectedOption.value);
                 labelElement.setAttribute('data-value', selectedOption.value);
                 optionLabel.classList.add('msd_options_option-check');
                 const optionName = selectedOption.value;
@@ -2562,22 +2577,24 @@ function createMultiSelect(options, id, name) {
 
     let nameField = document.createElement('span');
     nameField.classList.add('msd_name');
-    nameField.textContent = name;
+    nameField.textContent = t(name);
     msdElement.appendChild(nameField);
 
     const labelElement = document.createElement('label');
     labelElement.classList.add('msd_label', 'js-msd');
-    labelElement.textContent = 'Select option';
+    labelElement.textContent = t('Select option');
     labelElement.setAttribute('data-label', name.toLowerCase());
     labelElement.setAttribute('data-value', options);
 
     const optionsContainer = document.createElement('div');
     optionsContainer.classList.add('msd_options_container', 'js-msds');
+    optionsContainer.style.maxHeight = '200px';
+    optionsContainer.style.overflowY = 'auto';
 
     const filterInput = document.createElement('input');
     filterInput.setAttribute('type', 'text');
     filterInput.classList.add('filter-input');
-    filterInput.setAttribute('placeholder', 'Filter options');
+    filterInput.setAttribute('placeholder', t('Filter options'));
 
     const optionsList = document.createElement('div');
     optionsList.classList.add('msd_options');
@@ -2586,7 +2603,7 @@ function createMultiSelect(options, id, name) {
         const optionLabel = document.createElement('label');
         optionLabel.setAttribute('for', id + '-' + option.toLowerCase());
         optionLabel.classList.add('msd_options_option', 'msd_options_option-check');
-        optionLabel.textContent = option;
+        optionLabel.textContent = t(option);
 
         const optionCheckbox = document.createElement('input');
         optionCheckbox.setAttribute('id', id + '-' + option.toLowerCase());
@@ -2631,7 +2648,7 @@ function createMultiSelect(options, id, name) {
 
             let string = [...new Set(selectedOptions)].join(', ');
             labelElement.setAttribute('data-value', string);
-            msdElement.querySelector('.msd_label').textContent = string;
+            msdElement.querySelector('.msd_label').textContent = t(string);
         }
 
     });
@@ -2639,7 +2656,7 @@ function createMultiSelect(options, id, name) {
     msdElement.querySelector('.filter-input').addEventListener('keyup', function () {
         const filterValue = this.value.toLowerCase();
         msdElement.querySelectorAll('.msd_options_option').forEach(function (option) {
-            const optionText = option.textContent.toLowerCase();
+            const optionText = t(option.textContent.toLowerCase());
             option.style.display = optionText.includes(filterValue) ? 'block' : 'none';
         });
     });
@@ -2650,15 +2667,8 @@ function createMultiSelect(options, id, name) {
 function filterChart(originalChart, newDatasets, newLabels, rule) {
     newDatasets = newDatasets.map(item => item.trim());
     newLabels = newLabels.map(item => item.trim());
-
-    console.log('enterDATA ', originalChart, originalChart.datasets[0].data, newDatasets, newLabels, rule);
-
     let oldLabels = originalChart.labels.map(item => item.trim());
-
-    console.log('oldLabels', oldLabels);
-
     let filteredChart = JSON.parse(JSON.stringify(originalChart));
-
     let filteredDatasets = [];
     filteredChart.datasets.forEach((dataset) => {
         if (newDatasets.includes(dataset.label)) {
@@ -2667,10 +2677,8 @@ function filterChart(originalChart, newDatasets, newLabels, rule) {
     });
 
     filteredChart.datasets = filteredDatasets;
-
     let filteredLabels = [];
     let newDataSetsData = {};
-
     let arrDataIndex = [];
     oldLabels.forEach((item, index) => {
         if (newLabels.includes(item)) {
@@ -2705,11 +2713,8 @@ function filterChart(originalChart, newDatasets, newLabels, rule) {
     }
 
     if (rule && rule !== 'none') {
-        console.log('filteredChart', filteredChart);
         filteredChart.datasets = calculateChart(rule, filteredChart);
     }
-
-    console.log('filteredChart', filteredChart);
 
     return filteredChart;
 }
@@ -2717,8 +2722,6 @@ function filterChart(originalChart, newDatasets, newLabels, rule) {
 function calculateChart(rule, data) {
     let newData = [];
     let dataArr = [];
-    console.log('data.datasets', data.datasets);
-    console.log('rule', rule);
     data.datasets.map(arr => dataArr.push(arr.data));
 
     switch (rule) {
@@ -2913,7 +2916,7 @@ function parseGroupSelects(id, popupRules) {
         popupRules.appendChild(wrapper);
     }
 
-    let rules = ['none', 'Group', 'Min', 'Max', 'Sum', 'Average', 'Count'];
+    let rules = [t('none'), t('Group'), t('Min'), t('Max'), t('Sum'), t('Average'), t('Count')];
     let existingSelects = wrapper.querySelectorAll('.msd_name');
     let existingNames = Array.from(existingSelects).map(select => select.textContent);
 
@@ -3134,10 +3137,6 @@ function updateGroupPagination(visibleRows, paginationList, totalRows, maxRows, 
 
 function createTableGroupDisplay(rows, colorTable, currentPage, maxRows, pagTableId, columnIndex) {
     let pagination = document.getElementById(`${pagTableId}`);
-
-    // var activeTableId = pagination.previousElementSibling;
-    // let id = activeTableId.querySelector("table").getAttribute("id");
-    console.log(pagTableId)
     let id = pagTableId.replace('p-', '');
     let activeTableId = document.getElementById(id)
 
@@ -3161,10 +3160,11 @@ function createTableGroupDisplay(rows, colorTable, currentPage, maxRows, pagTabl
         })
         let th = document.createElement("th");
         if (operator === 'Group') {
-            th.textContent = `${columnName} (Group)`;
+            th.textContent = `${t(columnName)} (${t("Group")})`;
         } else {
-            th.textContent = `${columnName}`;
+            th.textContent = t(columnName);
         }
+
 
         if (index % 2 === 0) {
             th.style.backgroundColor = colorTable.backgroundTableEven;
@@ -3219,7 +3219,7 @@ function renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, 
         }
         th.setAttribute('data-column-index', j);
         th.setAttribute('data-name', columnKeys[j] === "0" ? "name" : columnKeys[j])
-        th.textContent = columnKeys[j] === "0" ? "name" : columnKeys[j];
+        th.textContent = columnKeys[j] === "0" ? t("name") : t(columnKeys[j]);
         let svgHTML =
             '<svg class="svg-inline--fa fa-sort" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="sort" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" data-fa-i2svg=""><path fill="currentColor" d="M137.4 41.4c12.5-12.5 32.8-12.5 45.3 0l128 128c9.2 9.2 11.9 22.9 6.9 34.9s-16.6 19.8-29.6 19.8H32c-12.9 0-24.6-7.8-29.6-19.8s-2.2-25.7 6.9-34.9l128-128zm0 429.3l-128-128c-9.2-9.2-11.9-22.9-6.9-34.9s16.6-19.8 29.6-19.8H288c12.9 0 24.6 7.8 29.6 19.8s2.2 25.7-6.9 34.9l-128 128c-12.5 12.5-32.8 12.5-45.3 0z"></path></svg>';
 
@@ -3228,7 +3228,7 @@ function renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, 
         b.classList.add('search-block-th');
         b.appendChild(searchInput);
         searchInput.type = "text";
-        searchInput.placeholder = "Search...";
+        searchInput.placeholder = `${t('Search')}...`;
         searchInput.classList.add("search-input");
         let showBlock = document.createElement('div');
         showBlock.classList.add('show-btn-filter');
@@ -3238,35 +3238,36 @@ function renderTableHead(tableElem, columnKeys, backgroundTableEven, colorEven, 
         let filterBlock = document.createElement("div");
         filterBlock.classList.add('filter-table-wrapper');
         filterBlock.innerHTML = `
-            <div class="container-filter-block">
-            <div class="block-radios">
-                <div class="radio-filter-table">
-                    <input type="radio" name="searchType-${tableId}-${j}" value="exact" id="searchExact-${tableId}-${j}">
-                    <label for="searchExact-${tableId}-${j}" class="radio-filter-table-label">Exact</label>
-                </div>
-                <div class="radio-filter-table">
-                    <input type="radio" name="searchType-${tableId}-${j}" checked value="contains" id="searchContains-${tableId}-${j}">
-                    <label for="searchContains-${tableId}-${j}" class="radio-filter-table-label">Contains</label>
-                </div>
-                <div class="radio-filter-table">
-                    <input type="radio" name="searchType-${tableId}-${j}" value="start_with" id="searchStartsWith-${tableId}-${j}">
-                    <label for="searchStartsWith-${tableId}-${j}" class="radio-filter-table-label">Start with</label>
-                </div>
-                <div class="radio-filter-table">
-                    <input type="radio" name="searchType-${tableId}-${j}" value="between" class="searchBetween" id="searchBetween-${tableId}-${j}">
-                    <label for="searchBetween-${tableId}-${j}" class="radio-filter-table-label">Between</label>
-                </div>
-                <div class="radio-filter-table">
-                    <input type="radio" name="searchType-${tableId}-${j}" value="none" class="searchNone"
-                    id="searchNone-${tableId}-${j}">
-                    <label for="searchNone-${tableId}-${j}" class="radio-filter-table-label">None</label>
-                </div>
-                </div>
+    <div class="container-filter-block">
+        <div class="block-radios">
+            <div class="radio-filter-table">
+                <input type="radio" name="searchType-${tableId}-${j}" value="exact" id="searchExact-${tableId}-${j}">
+                <label for="searchExact-${tableId}-${j}" class="radio-filter-table-label">${t('Exact')}</label>
             </div>
-                <div class="extra-block-between">
-                    <label>From: <input type="text" class="searchFrom" id="searchFrom-${tableId}-${j}"></label>
-                    <label>To: <input type="text" class="searchTo" id="searchTo-${tableId}-${j}"></label>
-                </div>`;
+            <div class="radio-filter-table">
+                <input type="radio" name="searchType-${tableId}-${j}" checked value="contains" id="searchContains-${tableId}-${j}">
+                <label for="searchContains-${tableId}-${j}" class="radio-filter-table-label">${t('Contains')}</label>
+            </div>
+            <div class="radio-filter-table">
+                <input type="radio" name="searchType-${tableId}-${j}" value="start_with" id="searchStartsWith-${tableId}-${j}">
+                <label for="searchStartsWith-${tableId}-${j}" class="radio-filter-table-label">${t('Start with')}</label>
+            </div>
+            <div class="radio-filter-table">
+                <input type="radio" name="searchType-${tableId}-${j}" value="between" class="searchBetween" id="searchBetween-${tableId}-${j}">
+                <label for="searchBetween-${tableId}-${j}" class="radio-filter-table-label">${t('Between')}</label>
+            </div>
+            <div class="radio-filter-table">
+                <input type="radio" name="searchType-${tableId}-${j}" value="none" class="searchNone" id="searchNone-${tableId}-${j}">
+                <label for="searchNone-${tableId}-${j}" class="radio-filter-table-label">${t('None')}</label>
+            </div>
+        </div>
+        </div>
+        <div class="extra-block-between">
+            <label>${t('From')}: <input type="text" class="searchFrom" id="searchFrom-${tableId}-${j}"></label>
+            <label>${t('To')}: <input type="text" class="searchTo" id="searchTo-${tableId}-${j}"></label>
+        </div>
+    </div>`;
+
 
         th.insertAdjacentHTML("beforeend", svgHTML);
         b.appendChild(filterBlock);

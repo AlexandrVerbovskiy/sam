@@ -1283,6 +1283,12 @@ fieldset {
     margin-right: 16px;
 }
 
+.sort-block-col-padding {
+    padding: 15px;
+    border-radius: 10px;
+    margin-right: 16px;
+}
+
 @media (max-width: 768px) {
     .dropdown-menu {
         position: absolute !important;

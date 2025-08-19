@@ -132,7 +132,7 @@ class Element extends Model
             $path .= "tenants/$tenant/";
         }
         $path .= 'elements';
-        $fileNameExt = ($tenant ? $element->custom_id : $element->id)  . '.json';
+        $fileNameExt = ($tenant ? $element->custom_id : $element->id) . '.json';
         $elementContents = json_encode($element);
         $tempFilePath = tempnam(sys_get_temp_dir(), 'TMP');
         file_put_contents($tempFilePath, $elementContents);
@@ -168,5 +168,37 @@ class Element extends Model
         }
         $element = $this->where("builder_id", $dashboardId)->where("custom_id", $id)->where("tenant", $tenant)->first();
         return $element;
+    }
+
+    public function getElements($dashboardId, $tenant = null)
+    {
+        return $this->where(["builder_id" => $dashboardId, "tenant" => $tenant])->get();
+    }
+
+    public function getUniqueHeaders($dashboardId)
+    {
+        $elements = $this->where(["builder_id" => $dashboardId])->get();
+        $words = [];
+        foreach ($elements as $element) {
+            if (($element->type == "chart" || $element->type == "table") && $element->data) {
+                $content = Storage::disk('s3')->get($element->data);
+                $contentData = json_decode($content, true);
+                if ($element->type == "chart") {
+                    foreach ($contentData['labels'] as $label){
+                        if (!in_array($label, $words)) {
+                            $words[] = $label;
+                        }
+                    }
+                }
+                if ($element->type == "table") {
+                    foreach ($contentData['table'][0] as $key => $value){
+                        if (!in_array($key, $words)) {
+                            $words[] = $key;
+                        }
+                    }
+                }
+            }
+        }
+        return $words;
     }
 }

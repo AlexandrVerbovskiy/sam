@@ -1,49 +1,60 @@
 $(document).ready(function () {
     // Multiselect
-    let arrOption1 = [];
     $(".js-msd").click(function () {
-        $(this).closest('div').find('.js-msds').slideToggle();
+        $(this).closest('.msd').find('.js-msds').slideToggle();
     });
 
-    updateSelectedOptions();
-
     $(".select-all-checkbox").change(function () {
+        const container = $(this).closest('.msd');
         const isChecked = $(this).prop("checked");
-        $(".msd_options_checkbox").prop("checked", isChecked);
+        const checkboxes = container.find(".msd_options_checkbox.js-msdCheck");
 
-        if (isChecked) {
-            $(".msd_options_option").addClass('msd_options_option-check');
-        } else {
-            $(".msd_options_option").removeClass('msd_options_option-check');
-        }
+        checkboxes.prop("checked", isChecked);
+        checkboxes.each(function () {
+            toggleCheckedClass(this);
+        });
 
-        updateSelectedOptions();
+        updateSelectedOptionsFor(container);
     });
 
     $(".js-msdCheck").change(function () {
-        if ($(this).prop("checked")) {
-            $(this).parent('label').addClass('msd_options_option-check');
-        } else {
-            $(this).parent('label').removeClass('msd_options_option-check');
-        }
-        updateSelectedOptions();
+        toggleCheckedClass(this);
+
+        const container = $(this).closest('.msd');
+        const checkboxes = container.find(".msd_options_checkbox.js-msdCheck");
+        const allChecked = checkboxes.length === checkboxes.filter(":checked").length;
+
+        container.find(".select-all-checkbox").prop("checked", allChecked);
+
+        updateSelectedOptionsFor(container);
     });
 
-    function updateSelectedOptions() {
-        arrOption1 = [];
-        $(".js-msdCheck:checked").each(function () {
-            if ($(this).parent('label').text().trim() !== 'Select All') {
-                arrOption1.push($(this).parent('label').text().trim());
+    $(".msd").each(function () {
+        updateSelectedOptionsFor($(this));
+    });
+
+    function toggleCheckedClass(el) {
+        if ($(el).prop("checked")) {
+            $(el).parent('label').addClass('msd_options_option-check');
+        } else {
+            $(el).parent('label').removeClass('msd_options_option-check');
+        }
+    }
+    function updateSelectedOptionsFor(container) {
+        const selectedLabels = [];
+
+        container.find(".msd_options_checkbox.js-msdCheck:checked").each(function () {
+            const labelText = $(this).parent('label').clone().children().remove().end().text().trim();
+            if (labelText !== 'Select All') {
+                selectedLabels.push(labelText);
             }
-
         });
-        let string = [...new Set(arrOption1)].join(', ') + '<i class="fa-solid fa-angle-down"></i>';
-        $('.msd_label').html(string);
 
-        const allCheckboxes = $(".msd_options_checkbox");
-        const allChecked = allCheckboxes.length === allCheckboxes.filter(":checked").length;
+        const text = selectedLabels.length
+            ? [...new Set(selectedLabels)].join(', ') + ' <i class="fa-solid fa-angle-down"></i>'
+            : 'Select values';
 
-        $(".select-all-checkbox").prop("checked", allChecked);
+        container.find('.msd_label').html(text);
     }
 
     $(".filter-input").keyup(function () {

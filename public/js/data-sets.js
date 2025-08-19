@@ -1,13 +1,17 @@
 $(document).ready(function () {
-    console.log('builder', builder);
-    console.log('tenants', tenants);
-    console.log('dataSource', dataSource);
-    console.log('dataSets', dataSets);
-    console.log('columns', columnArray);
+    // console.log('builder', builder);
+    // console.log('tenants', tenants);
+    // console.log('dataSource', dataSource);
+    // console.log('dataSets', dataSets);
+    // console.log('columns', columnArray);
 
     let selectedColumns = columnArray;
     let isUpdate = false;
     let selectedDataset = {};
+    const timeRangesToHideFromTo = [
+        'last hour', 'last day', 'last-week', 'last month', 'last year',
+        'today', 'current week', 'current month', 'current year'
+    ];
 
     function toggleColumns(selectedColumns) {
         $('.column-select').each(function () {
@@ -25,6 +29,7 @@ $(document).ready(function () {
     function initBlock() {
         let selectedElement = $('#elementIdSelect').val();
         $('#deleteOptionBtn').addClass('d-none');
+        $('#datasetsWrapper').addClass('d-flex');
 
         if (selectedElement && selectedElement.includes('myChart')) {
             $('.isTable').removeClass('d-flex').addClass('d-none');
@@ -38,47 +43,67 @@ $(document).ready(function () {
 
         let tenantVal = $('#tenantSelect').val() === 'none' ? null : $('#tenantSelect').val();
 
-        console.log('Selected Tenant Value:', tenantVal, selectedElement);
-
         if (selectedElement && dataSets) {
-            if(typeof tenantVal === 'undefined') {
-                var filteredOptions = dataSets.filter(function (option) {
+            let filteredOptions = [];
+            if (typeof tenantVal === 'undefined') {
+                filteredOptions = dataSets.filter(function (option) {
                     return option.element_id === selectedElement;
                 });
             } else {
-                var filteredOptions = dataSets.filter(function (option) {
-                    return option.element_id === selectedElement &&  option.tenant === tenantVal;
+                filteredOptions = dataSets.filter(function (option) {
+                    return option.element_id === selectedElement && option.tenant === tenantVal;
                 });
             }
 
-
-            console.log('Filtered Options:', filteredOptions);
-            $('#datasets').parent().show();
-            var select = $('#datasets');
+            let select = $('#datasets');
             select.empty();
-            filteredOptions.forEach(function(option) {
-                select.append('<option value="' + option.id + '">' + option.option + '</option>');
-            });
+
             select.prepend('<option value="" selected>Select options</option>');
-        } else {
-            console.log('Selected element or dataSets not defined.');
+
+            console.log('dataSets filteredOptions', dataSets, filteredOptions)
+
+            if (filteredOptions.length > 0) {
+                $('#datasets').parent().show();
+
+                filteredOptions.forEach(function(option) {
+                    select.append('<option value="' + option.id + '">' + option.option + '</option>');
+                });
+
+                if (filteredOptions.length === 1) {
+                    select.val(filteredOptions[0].id);
+
+                    setTimeout(function() {
+                        updateDatasetState(filteredOptions[0].id);
+                    }, 10);
+                }
+            } else {
+                $('#datasetsWrapper').removeClass('d-flex').css('display', 'none');
+            }
         }
     }
 
 
+
     $('#datasets').change(function () {
         var selectedDatasetId = $(this).val();
+        console.log('selectedDatasetId', selectedDatasetId)
+        updateDatasetState(selectedDatasetId);
+    });
+
+    function updateDatasetState(selectedDatasetId) {
         updateFormFields(selectedDatasetId);
         $('#datasets option').removeAttr('selected');
 
         $('#datasets').val(selectedDatasetId);
 
-        if ($(this).val() !== '') {
+        console.log('$(\'#datasets\').val(', $('#datasets').val())
+
+        if ($('#datasets').val() !== '') {
             $('#deleteOptionBtn').removeClass('d-none');
         } else {
             $('#deleteOptionBtn').addClass('d-none');
         }
-    });
+    }
 
     $('#tenantSelect').on('change', function () {
         var selectedTenant = $(this).val();
@@ -103,7 +128,6 @@ $(document).ready(function () {
     });
 
     function getElementsByTenant(tenant) {
-
         if(tenant === 'none') {
             var filteredElements = builder.elements.filter(function (element) {
                 return element.tenant === null;
@@ -118,19 +142,27 @@ $(document).ready(function () {
         return filteredElements;
     }
     function updateFormFields(selectedDatasetId) {
-        console.log('selectedDatasetId', selectedDatasetId, dataSets)
         selectedDataset = dataSets.find(function(dataset) {
             return dataset.id == selectedDatasetId;
         });
 
-        console.log(selectedDataset)
+        console.log('selectedDataset', selectedDataset)
 
         if (selectedDataset) {
             isUpdate = true;
             var data = JSON.parse(selectedDataset.data);
-            console.log(data)
+
+            console.log('DATA', data);
 
             $('#variable_name').val(selectedDataset.option);
+
+            if (data.order_by) {
+                const field = data.order_by.field || '';
+                const direction = data.order_by.direction || 'none';
+
+                $('#orderByChartField').val(field);
+                $('#orderByChartDirection').val(direction);
+            }
 
             if (data.new_columns) {
                 selectedColumns = data.new_columns;
@@ -153,7 +185,6 @@ $(document).ready(function () {
                             ? (filter.query.includes(null) ? '' : filter.query.join(','))
                             : ''
                     );
-                    console.log('filter', filter);
                     if (filter.operator === 'between') {
                         $('#between-inputs-' + formCol).show();
                         $('#from-' + formCol).val(filter.from);
@@ -178,7 +209,6 @@ $(document).ready(function () {
                     }
                     let setCol = setting.column.replace(/\s+/g, '');
                     $('#column-' + setCol + ' option[value="' + operator.trim() + '"]').prop('selected', true);
-                    console.log($('#column-' + setCol).val())
                 });
             }
 
@@ -190,7 +220,6 @@ $(document).ready(function () {
             }
 
             // Chart
-            console.log(data.datasets)
             if (data.datasets) {
                 $('#datasets-col').val(data.datasets);
             }
@@ -199,9 +228,16 @@ $(document).ready(function () {
                 $('#dataset_query').val(data.dataset_query.values.join(', '));
                 $('input[name="dataset_operator"][value="' + data.dataset_query.operator + '"]').prop('checked', true);
 
-                console.log('data.dataset_query.input', data.dataset_query.input);
                 if (data.dataset_query.input) {
                     $('input[name="dataset-type"][value="' + data.dataset_query.input + '"]').prop('checked', true);
+                    console.log('data.dataset_query.input', data.dataset_query.input)
+                    if (data.dataset_query.input === 'dropdown') {
+                        console.log('AGA', data.dataset_query.values.join(', '))
+                        getUnickDataColumn();
+                        setTimeout(() => {
+                            checkDropdownCheckboxes(data.dataset_query.values);
+                        }, 1000)
+                    }
                 } else {
                     $('input[name="dataset-type"][value="none"]').prop('checked', true);
                 }
@@ -212,7 +248,6 @@ $(document).ready(function () {
             }
 
             if (data.label_operator) {
-                console.log('data.label_operator', data.label_operator);
                 $('#label_operator').val(data.label_operator).prop('checked', true);;
             }
 
@@ -229,6 +264,26 @@ $(document).ready(function () {
                     $('input[name="x-axis-type"][value="none"]').prop('checked', true);
                 }
 
+                if (data["x-axis_query"]['operator'] === "where" && data["x-axis_query"]['select_box']) {
+                    const selectBoxData = data["x-axis_query"]['select_box'];
+                    $('#x-axis-query-wrapper').hide();
+
+                    $('#time-range').val(selectBoxData.name);
+                    $('#time-range-wrapper').show();
+                    if (selectBoxData.from && selectBoxData.to) {
+                        $('#from').val(selectBoxData.from);
+                        $('#to').val(selectBoxData.to);
+                        $('#from-to-wrapper').addClass('d-flex').show();
+                    } else {
+                        $('#from-to-wrapper').removeClass('d-flex').hide();
+                    }
+                } else {
+                    $('#from-to-wrapper').removeClass('d-flex').hide();
+                    $('#time-range-wrapper').hide();
+                    $('#from').val("");
+                    $('#to').val("");
+                    $('#time-range').val("none");
+                }
             }
         } else {
             isUpdate = false;
@@ -267,6 +322,8 @@ $(document).ready(function () {
     }
 
     $('#elementIdSelect').change(function () {
+        isUpdate = false;
+        $('#variable_name').val('');
         initBlock();
     });
 
@@ -359,7 +416,7 @@ $(document).ready(function () {
     });
 
     function updateSelectedColumnsLabel() {
-        let label = $('.msd_label');
+        let label = $('.show-columns');
         if (selectedColumns.length > 0) {
             label.text(selectedColumns.join(', '));
             $('.column-select').each(function () {
@@ -394,7 +451,6 @@ $(document).ready(function () {
         var optionValue = $(this).val();
         var columnId = $(this).attr('name').replace('filter-', '');
 
-        console.log('123', optionValue, columnId);
         if (optionValue === 'between') {
             $('#between-inputs-' + columnId).show();
         } else {
@@ -405,6 +461,8 @@ $(document).ready(function () {
 
     $('#filterForm').on('submit', function (event) {
         event.preventDefault();
+
+        console.log('$(\'#elementIdSelect\').val().includes(\'myChart\')', $('#elementIdSelect').val().includes('myChart'))
 
         if ($('#elementIdSelect').val().includes('myChart')) {
             applyChartFilter();
@@ -438,7 +496,6 @@ $(document).ready(function () {
                 let column = $(this).attr('data-column');
                 let rule = $(this).val();
                 let formCol = column.replace(/\s+/g, '');
-                console.log(formCol, column)
                 let filterValue = $('#filter-' + formCol).val().trim();
                 let filterType = $('input[name="filter-' + formCol + '"]:checked').val();
                 let columnType = determineColumnType(filterValue);
@@ -464,7 +521,7 @@ $(document).ready(function () {
                     if (typeof inputValue == 'undefined' || inputValue === 'none') {
                         inputValue = null;
                     }
-                    console.log('inputValue', inputValue);
+
                     searchState.queries.push({
                         operator: filterType,
                         input: inputValue,
@@ -504,7 +561,6 @@ $(document).ready(function () {
             }
         });
 
-        console.log('searchState', searchState);
         $('.errorOptionField').text('');
         $('#error-apply').addClass('d-none').text('');
 
@@ -545,7 +601,7 @@ $(document).ready(function () {
 
         let url = isUpdate ? '/dataset/update' : '/dataset/create';
 
-        console.log('dataToSend',dataToSend);
+        console.log('data To Send', dataToSend);
 
         $.ajax({
             url: url,
@@ -582,6 +638,10 @@ $(document).ready(function () {
 
         let xAxisQueryValues = $('#x-axis_query').val().split(',').map(item => item.trim());
         let inputXValue = $('input[name="x-axis-type"]:checked').val();
+        // Order by
+        let orderByField = $('#orderByChartField').val();
+        let orderByDirection = $('#orderByChartDirection').val();
+
         if (typeof inputXValue == 'undefined' || inputXValue === 'none') {
             inputXValue = null;
         }
@@ -589,22 +649,67 @@ $(document).ready(function () {
             xAxisQueryValues = [];
         }
 
+        let xAxisQuery = {
+            values: xAxisQueryValues,
+            input: inputXValue,
+            operator: $('input[name="x_axis_operator"]:checked').val()
+        };
+
+        if (xAxisQuery.operator === "where") {
+            let selectedName = $('#time-range').val();
+
+            if (selectedName === "none") {
+                $("#errorTimeRange").text('Time range value is required');
+                return;
+            } else {
+                $("#errorTimeRange").text('');
+            }
+
+            let selectBoxData = {
+                name: selectedName
+            };
+
+            if (!timeRangesToHideFromTo.includes(selectedName)) {
+                let from = $('#from').val();
+                let to = $('#to').val();
+
+                if (!from || !to) {
+                    $("#errorFromTo").addClass('d-block').show();
+                    $("#errorFromTo").text('Both "From" and "To" values are required.');
+                    return;
+                } else {
+                    $("#errorFromTo").removeClass('d-block').hide();
+                    $("#errorFromTo").text('');
+                }
+
+                selectBoxData.from = from;
+                selectBoxData.to = to;
+            }
+
+            xAxisQuery.select_box = selectBoxData;
+        }
+
         let dataToSend = {
-            datasets: $('#datasets-col').val().trim(),
+            datasets: ($('#datasets-col').val() || '').trim() || 'null',
             dataset_query: {
                 values: datasetQueryValues,
                 input: inputDatasetValue,
                 operator: $('input[name="dataset_operator"]:checked').val()
             },
-            labels: $('#labels').val().trim(),
-            label_operator: $('#label_operator').val(),
-            'x-axis': $('#x-axis').val(),
-            'x-axis_query': {
-                values: xAxisQueryValues,
-                input: inputXValue,
-                operator: $('input[name="x_axis_operator"]:checked').val()
-            }
+            labels: ($('#labels').val() || '').trim(),
+            label_operator: $('#label_operator').val() || '',
+            'x-axis': $('#x-axis').val() || '',
+            'x-axis_query': xAxisQuery
         };
+
+        console.log('DATA TO SEND', dataToSend)
+
+        if (orderByField && orderByDirection !== 'none') {
+            dataToSend.order_by = {
+                field: orderByField,
+                direction: orderByDirection
+            };
+        }
 
         let tableId = $('#elementIdSelect').val();
         let optionName = $('#variable_name').val() ? $('#variable_name').val().trim() : "";
@@ -636,6 +741,8 @@ $(document).ready(function () {
             element_id: tableId,
             data: dataToSend
         }
+
+        console.log('DATA CHART', data);
 
         let url = isUpdate ? '/dataset/update' : '/dataset/create';
 
@@ -719,6 +826,193 @@ $(document).ready(function () {
             }
         });
     });
+
+//     Add dropdown multiselect
+    $('input[name="dataset-type"]').change(function () {
+        getUnickDataColumn();
+    });
+
+    $('#datasets-col').change(function () {
+        getUnickDataColumn();
+    });
+
+    function getUnickDataColumn() {
+        // $('#dropdownWrapper').addClass('d-none');
+        $('.js-msds').hide();
+        if ($('#dropdownColumn').is(':checked')) {
+            $('#dropdownWrapper').removeClass('d-none');
+
+            const selectedColumn = $('#datasets-col').val();
+            const url = `/datasource/column/values?column=${encodeURIComponent(selectedColumn)}&builder_id=${encodeURIComponent(builder.id)}`;
+
+            $.ajax({
+                url: url,
+                method: 'GET',
+                success: function (response) {
+                    if (response.data) {
+                        renderCustomMultiselect(response.data);
+                    } else {
+                        console.error('No unique values returned');
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error fetching unique values:', error);
+                }
+            });
+        } else {
+            $('#dropdownWrapper').addClass('d-none');
+        }
+    }
+
+    function renderCustomMultiselect(values = []) {
+        let label = $('#dropdown-label');
+        label.text('Select value')
+        let html = `
+        <label class="msd_options_option">
+            <input id="selectAllDropdown" type="checkbox" class="msd_options_checkbox">
+            Select All
+        </label>`;
+
+        values.forEach((value, i) => {
+            const id = `dropdownCheck_${i}`;
+            html += `
+            <label class="msd_options_option">
+                ${value}
+                <input type="checkbox" class="msd_options_checkbox dropdown-checkbox" value="${value}" id="${id}">
+            </label>`;
+        });
+
+        $('#customMultiSelectList').html(html);
+
+        $('.dropdown-checkbox').prop('checked', false);
+        $('#selectAllDropdown').prop('checked', false);
+        updateDropdownSelectedSummary();
+    }
+    function truncateString(str, maxLength) {
+        return str.length > maxLength ? str.slice(0, maxLength - 3) + '...' : str;
+    }
+    function updateDropdownSelectedSummary() {
+        const selected = $('.dropdown-checkbox:checked').map(function () {
+            return this.value;
+        }).get();
+        $('#dataset_query').val(selected.length ? selected.join(', ') : '');
+        // $('.dropdown-label').text(selected.length ? selected.join(', ') : 'Select value')
+        const fullText = selected.length ? selected.join(', ') : 'Select value';
+        $('.dropdown-label').text(truncateString(fullText, 60));
+    }
+
+// Select All handler
+    $(document).on('change', '#selectAllDropdown', function () {
+        const container = $(this).closest('.msd');
+        const checked = $(this).is(':checked');
+
+        container.find('.dropdown-checkbox').prop('checked', checked).trigger('change');
+        $(this).parent('label').toggleClass('msd_options_option-check', checked);
+    });
+
+// Individual checkbox handler
+    $(document).on('change', '.dropdown-checkbox', function () {
+        const total = $('.dropdown-checkbox').length;
+        const selected = $('.dropdown-checkbox:checked').length;
+
+        $('#selectAllDropdown').prop('checked', total === selected);
+
+        if (total === selected) {
+            $('#selectAllDropdown').parent('label').addClass('msd_options_option-check');
+        } else {
+            $('#selectAllDropdown').parent('label').removeClass('msd_options_option-check');
+        }
+
+        toggleCheckedClass($(this), $(this).is(':checked'));
+        updateDropdownSelectedSummary();
+    });
+
+
+    function toggleCheckedClass($checkbox, isChecked) {
+        const $label = $checkbox.closest('.msd_options_option');
+        if (isChecked) {
+            $label.addClass('msd_options_option-check');
+        } else {
+            $label.removeClass('msd_options_option-check');
+        }
+    }
+
+// Filter logic
+    $(document).on('input', '.filter-input', function () {
+        const term = $(this).val().toLowerCase();
+        $('#customMultiSelectList label').each(function () {
+            const labelText = $(this).text().toLowerCase();
+            if (labelText.includes(term) || $(this).find('input').attr('id') === 'selectAllDropdown') {
+                $(this).show();
+            } else {
+                $(this).hide();
+            }
+        });
+    });
+    function checkDropdownCheckboxes(precheckedValues = []) {
+        setTimeout(() => {
+            $('.dropdown-checkbox').each(function () {
+                const checkboxValue = $(this).val();
+                if (precheckedValues.includes(checkboxValue)) {
+                    $(this).prop('checked', true);
+                    toggleCheckedClass($(this), true);
+                }
+            });
+
+            const total = $('.dropdown-checkbox').length;
+            const selected = $('.dropdown-checkbox:checked').length;
+            $('#selectAllDropdown').prop('checked', total === selected);
+            if (total === selected) {
+                $('#selectAllDropdown').parent('label').addClass('msd_options_option-check');
+            }
+
+            updateDropdownSelectedSummary();
+        }, 100);
+    }
+
+//     Check radiobutton for Chart
+    $('input[name="x_axis_operator"]').change(function () {
+        const operator = $('input[name="x_axis_operator"]:checked').val();
+
+        if (operator === 'where') {
+            $('#x-axis-query-wrapper').hide();
+            $('#time-range-wrapper').show();
+            $('#from-to-wrapper').addClass('d-flex').show();
+            $("#errorFromTo").addClass('d-block').show();
+        } else {
+            $('#x-axis-query-wrapper').show();
+            $('#time-range-wrapper').hide();
+            $('#from-to-wrapper').removeClass('d-flex').hide();
+            $("#errorFromTo").removeClass('d-block').hide();
+        }
+    });
+
+    $('#time-range').change(function () {
+        const selectedValue = $(this).val();
+        $("#errorFromTo").text('');
+        $("#errorFromTo").removeClass('d-block').hide();
+        $("#errorTimeRange").text('');
+
+        if (timeRangesToHideFromTo.includes(selectedValue)) {
+            $('#from-to-wrapper').removeClass('d-flex').hide();
+        } else {
+            $('#from-to-wrapper').addClass('d-flex').show();
+        }
+    });
+
+    $('#from-to-wrapper #from, #from-to-wrapper #to').on('input', function () {
+        let from = $('#from').val();
+        let to = $('#to').val();
+
+        if (from && to) {
+            $("#errorFromTo").removeClass('d-block').hide();
+            $("#errorFromTo").text('');
+        } else {
+            $("#errorFromTo").addClass('d-block').show();
+            $("#errorFromTo").text('Both "From" and "To" values are required.');
+        }
+    });
+
 });
 
 

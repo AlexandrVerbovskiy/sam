@@ -90,7 +90,6 @@ function removeActiveClass(className) {
 
 function dropRow() {
     if (dragRow === true) {
-        // console.log('APPEND ROW', dragRow);
         $('#settings-row').show();
         $('#settings-column').hide();
         let rows = `<div class="build-row1 block-drag" data-row=${rowCount}>
@@ -123,7 +122,6 @@ function dropRow() {
 
 function dropColumn() {
     if (dragColumn == true) {
-      //  console.log('APPEND Column', columnCount);
         if ($('.build-column').length) {
             removeActiveClass('.build-column2')
             removeActiveClass('.build-column1')
@@ -301,7 +299,6 @@ function getMarginColumn(elem) {
     $(document).on('input', `#tab3-column-advanced #${elem}`, function () {
         let val = $(this).val().trim();
         marginUnits = $('#tab3-column-advanced .adv-header-block #margin-item').find(':selected').val();
-        //  console.log(val, marginUnits);
         $('.column-elem.active-element').parent().css(`${elem}`, `${val}${marginUnits}`);
     })
 }
@@ -310,7 +307,6 @@ function getPaddingRow(elem) {
     $(document).on('input', `#tab3-row-advanced #${elem}`, function () {
         let val = $(this).val().trim();
         paddingUnits = $('#tab3-row-advanced .adv-header-block #padding-item').find(':selected').val();
-        // console.log(val, paddingUnits);
         $('.build-row1.active-element').css(`${elem}`, `${val}${paddingUnits}`);
     })
 }
@@ -319,7 +315,6 @@ function getPaddingColumn(elem) {
     $(document).on('input', `#tab3-column-advanced #${elem}`, function () {
         let val = $(this).val().trim();
         paddingUnits = $('#tab3-column-advanced .adv-header-block #padding-item').find(':selected').val();
-        // console.log(val, paddingUnits);
         $('.column-elem.active-element').parent().css(`${elem}`, `${val}${paddingUnits}`);
     })
 }
@@ -327,7 +322,6 @@ function getPaddingColumn(elem) {
 function changeMarginUnits(classBlock) {
     $(`${classBlock} .adv-header-block #margin-item`).on('change', function () {
         marginUnits = $(this).find(':selected').val();
-        // console.log(marginUnits)
         $(`${classBlock} #margin-top`).trigger("input");
         $(`${classBlock} #margin-left`).trigger("input");
         $(`${classBlock} #margin-right`).trigger("input");
@@ -339,7 +333,6 @@ function changeMarginUnits(classBlock) {
 function changePaddingUnits(classBlock) {
     $(`${classBlock} .adv-header-block #padding-item`).on('change', function () {
         paddingUnits = $(this).find(':selected').val();
-        // console.log(paddingUnits)
         $(`${classBlock} #padding-top`).trigger("input");
         $(`${classBlock} #padding-left`).trigger("input");
         $(`${classBlock} #padding-right`).trigger("input");
@@ -400,7 +393,6 @@ function backgroundImage(classBlock, classElem) {
 
 function backgroundImageSize(classBlock, classElem) {
     $(document).on('click', `${classBlock} .object-fit input`, function () {
-        // console.log($(this).val())
         $(`${classElem}.active-element`).css('background-size', $(this).val());
     });
 }
@@ -408,7 +400,6 @@ function backgroundImageSize(classBlock, classElem) {
 function backgroundImagePosition(classBlock, classElem) {
     $(`${classBlock} #background-position`).on('change', function () {
         position = $(this).find(':selected').val();
-        // console.log(position)
         $(`${classElem}.active-element`).css('background-position', `${position}`);
     });
 }
@@ -451,10 +442,7 @@ function resetOverlay(classBlock, classElem) {
 
         if (matches && matches.length > 1) {
             const urlContent = matches[1];
-            // console.log(urlContent);
             $(`${classElem}.active-element`).css('background', `url(${urlContent}) center / cover no-repeat`);
-        } else {
-            console.log("URL not found in the CSS string.");
         }
     });
 }
@@ -495,7 +483,6 @@ function borderDown(classBlock, classElem) {
 function borderColor(classBlock, classElem) {
     $(`${classBlock} #shape-color-border`).on('change', function () {
         colorBorder = $(this).val();
-      //  console.log(colorBorder)
         $(`${classElem}`).css("border-color", colorBorder)
     });
 }
@@ -504,7 +491,6 @@ function borderColor(classBlock, classElem) {
 function colorText(classBlock, classElem) {
     $(`${classBlock}`).on('change', function () {
         colorText = $(this).val();
-      //  console.log(colorText)
         $(`${classElem}`).css("color", colorText)
     });
 }
@@ -512,7 +498,6 @@ function colorText(classBlock, classElem) {
 function objectFitImg(classBlock, classElem) {
     $(`${classBlock} input[name="cover-img"]`).on('change', function () {
         let position = $(this).val();
-        //  console.log(position, classElem)
         $(`${classElem}.active-element`).find('img').css('object-fit', `${position}`);
     });
 }
@@ -690,7 +675,6 @@ function textLeftUp(classBlock, classElem) {
         $(`${classBlock} .left-texteditor-result`).text(`${textLeftCount}%`);
         $(`${classElem}.active-element`).css("left", `${textLeftCount}%`);
         let wElem = Math.ceil(parseInt($('.containers-text.active-element').css('width')) / parseInt($('.containers-text.active-element').parent().css('width')) * 100);
-       // console.log(wElem)
         if (textLeftCount >= (100 - wElem)) {
             textLeftCount = (100 - wElem);
         } else {
@@ -770,7 +754,6 @@ function textTopUp(classBlock, classElem) {
         $(`${classBlock} .top-texteditor-result`).text(`${textTopCount}%`);
         $(`${classElem}.active-element`).css("top", `${textTopCount}%`);
         let hElem = Math.ceil(parseInt($('.containers-text.active-element').css('height')) / parseInt($('.containers-text.active-element').parent().css('height')) * 100);
-    //    console.log(hElem)
         if (textTopCount >= (100 - hElem)) {
             textTopCount = 100 - hElem
         }
@@ -935,7 +918,6 @@ function buttonLeftUp(classBlock, classElem) {
         $(`${classBlock} .left-button-result`).text(`${buttonLeftCount}%`);
         $(`${classElem}.active-element`).css("left", `${buttonLeftCount}%`);
         let wElem = Math.ceil(parseInt($('.containers-button.active-element').css('width')) / parseInt($('.containers-button.active-element').parent().css('width')) * 100);
-      //  console.log(wElem)
         if (buttonLeftCount >= (100 - wElem)) {
             buttonLeftCount = (100 - wElem);
         } else {
@@ -1012,7 +994,6 @@ function buttonTopUp(classBlock, classElem) {
         $(`${classBlock} .top-button-result`).text(`${buttonTopCount}%`);
         $(`${classElem}.active-element`).css("top", `${buttonTopCount}%`);
         let hElem = Math.ceil(parseInt($('.containers-button.active-element').css('height')) / parseInt($('.containers-button.active-element').parent().css('height')) * 100);
-      //  console.log(hElem)
         if (buttonTopCount >= (100 - hElem)) {
             buttonTopCount = 100 - hElem
         }
@@ -1059,39 +1040,29 @@ function buttonTopDown(classBlock, classElem) {
 
 // Button Element
 $(`#tab2-button-style #padding-item`).on('change', function () {
-    // paddingUnits = $(this).find(':selected').val();
-    // // console.log(paddingUnits)
     btnPaddingUnit = $(this).find(':selected').val();
     $(`#tab2-button-style #padding-top`).trigger("input");
     $(`#tab2-button-style #padding-left`).trigger("input");
     $(`#tab2-button-style #padding-right`).trigger("input");
     $(`#tab2-button-style #padding-bottom`).trigger("input");
-    // console.log('TOP', $(`#tab2-button-style #padding-top`).val())
-    // console.log('left', $(`#tab2-button-style #padding-left`).val())
-    // console.log('right', $(`#tab2-button-style #padding-right`).val())
-    // console.log('bottom', $(`#tab2-button-style #padding-bottom`).val())
 })
 
 $(`#tab2-button-style .margin-number-wrapper input`).on('input', function () {
 
     if ($(this).attr('id') == 'padding-top') {
-      //  console.log('TOP', $(`#tab2-button-style #padding-top`).val());
         btnPaddingTop = $(`#tab2-button-style #padding-top`).val();
         $('.containers-button.active-element .button-btn').css('padding-top', `${btnPaddingTop}${btnPaddingUnit}`);
     }
     if ($(this).attr('id') == 'padding-left') {
         btnPaddingLeft = $(`#tab2-button-style #padding-left`).val();
-      //  console.log('left', btnPaddingLeft);
         $('.containers-button.active-element .button-btn').css('padding-left', `${btnPaddingLeft}${btnPaddingUnit}`);
     }
     if ($(this).attr('id') == 'padding-right') {
         btnPaddingRight = $(`#tab2-button-style #padding-right`).val();
-       // console.log('Right', btnPaddingRight);
         $('.containers-button.active-element .button-btn').css('padding-right', `${btnPaddingRight}${btnPaddingUnit}`);
     }
     if ($(this).attr('id') == 'padding-bottom') {
         btnPaddingBottom = $(`#tab2-button-style #padding-bottom`).val()
-      //  console.log('Button', btnPaddingBottom);
         $('.containers-button.active-element .button-btn').css('padding-bottom', `${btnPaddingBottom}${btnPaddingUnit}`);
     }
 })
@@ -1123,13 +1094,11 @@ $(`#tab2-button-style .font-size-input-btn`).on('input', function () {
     var vwValue = pxToVw(size, screenWidth);
     // $('.containers-button.active-element .button-btn').css('font-size', vwValue + 'vw')
     btnFontSize = vwValue + 'vw';
-   // console.log(btnFontSize);
     $('.containers-button.active-element .button-btn').css("font-size", `${btnFontSize}`);
 });
 
 $(`#tab1-button-layout .text-btn-input`).on('input', function () {
     textBtn = $(this).val();
-  //  console.log(textBtn);
     $('.containers-button.active-element .button-btn').val(textBtn);
 });
 
@@ -1347,5 +1316,42 @@ function getHeightElements() {
         }
     }
 }
+// Download HTM whith language
+$('#download-html').on('click', function(e) {
+    e.preventDefault();
+    $('#languageModal').modal('show');
+});
+
+$('#languageSelect').on('change', function () {
+    const isCustom = $(this).val() === 'custom';
+    $('#customLangWrapper').toggleClass('d-none', !isCustom);
+});
+
+$('#customLangInput').on('input', function () {
+    $('#errorInputLang').text('');
+})
+
+$('#downloadBtn').on('click', function() {
+    let langCode = $('#languageSelect').val();
+
+    if (langCode === 'custom') {
+        langCode = $('#customLangInput').val().trim();
+        if (!langCode || langCode.length > 2) {
+            $('#errorInputLang').text('Please enter a valid language code.');
+            return;
+        }
+    }
+
+    const builderId = $('#download-html').data('builder-id');
+    let url = `/builder/export?id=${builderId}`;
+
+    if (langCode && langCode !== 'en') {
+        url += `&lang=${langCode}`;
+    }
+
+    $('#languageModal').modal('hide');
+    window.location.href = url;
+});
+
 
 

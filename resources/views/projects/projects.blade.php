@@ -101,6 +101,9 @@
                                     {{$project->name}}
                                 </a>
                             </td>
+                            <td data-label="created_at" class="text-center">
+                                {{$project->created_at}}
+                            </td>
 
                             <td class="text-center companies-btn-table user-table-cabinet"
                                 style="vertical-align: middle;">

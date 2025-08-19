@@ -13,6 +13,11 @@
     animation-delay: 0.5s;
 }
 
+.msd_options {
+    overflow-y: auto;
+    max-height: 200px;
+}
+
 .add-project-btn {
     margin: auto;
     display: flex;
@@ -31,15 +36,22 @@
     margin: 0 0 15px;
 }
 
+#customMultiSelectList {
+    height: 150px;
+    overflow-y: auto;
+    min-height: 150px;
+}
+
 .msd_label {
     min-height: 40px;
     max-height: max-content;
     word-break: break-word;
     line-height: 40px;
     display: block;
-    padding: 0 20px;
-    border-radius: 10px;
-    border: 1px solid gray;
+    padding: 0 20px 0 10px;
+    border-radius: var(--bs-border-radius);
+    border: var(--bs-border-width) solid var(--bs-border-color)
+    /*border: 1px solid gray;*/
     position: relative;
     background-color: var(--color-modalContent) !important;
     color: var(--color-white) !important;
@@ -67,7 +79,7 @@
 }
 
 .msd_options {
-    overflow-y: scroll;
+    overflow-y: auto;
     max-height: 130px;
     border-radius: 5px;
     max-height: 130px;

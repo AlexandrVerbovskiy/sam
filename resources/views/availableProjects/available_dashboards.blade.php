@@ -7,18 +7,18 @@
                 Return to the projects
             </a>
         </div>
-           Dashboards of project - {{$project->name}}
-    @php $company = new \App\Models\Company();@endphp
-    @if(count($company->getUserCompanies(auth()->id())))
-        <a href="/builder?project={{$project->id}}" class="btn add-builder add-project-dashboard"
-           style="top: auto; position: absolute; right: 15px;"
-           type="button">
-            <div class="btn-plus-img-wrapper">
-                <div class="btn-plus-img"></div>
-            </div>
-            <span class="add-user-text-link">New<br/>Dashboard</span>
-        </a>
-    @endif
+        Dashboards of project - {{$project->name}}
+        @php $company = new \App\Models\Company();@endphp
+        @if(count($company->getUserCompanies(auth()->id())))
+            <a href="/builder?project={{$project->id}}" class="btn add-builder add-project-dashboard"
+               style="top: auto; position: absolute; right: 15px;"
+               type="button">
+                <div class="btn-plus-img-wrapper">
+                    <div class="btn-plus-img"></div>
+                </div>
+                <span class="add-user-text-link">New<br/>Dashboard</span>
+            </a>
+        @endif
     </div>
 @endsection
 @section('content')
@@ -30,7 +30,8 @@
         <div class="row col-12 d-flex justify-content-between align-items-end" style="z-index: 1">
             <div class="mb-1 col-xl-4 col-md-6">
                 <label for="searchBuilder" class="form-label mb-1">Search by id</label>
-                <input type="text" class="form-control" id="searchBuilder" name="searchBuilder" value="" placeholder="Search by id...">
+                <input type="text" class="form-control" id="searchBuilder" name="searchBuilder" value=""
+                       placeholder="Search by id...">
             </div>
 
         </div>
@@ -69,6 +70,9 @@
                 </th>
                 <th>
                     {{__("Delete")}}
+                </th>
+                <th>
+                    {{__("Add Tenant")}}
                 </th>
             </tr>
             </thead>
@@ -150,10 +154,45 @@
                                 data-target="#delete-modal-builder-{{$builder->id}}"
                                 class="btn btn-disable" type="button">{{__("Delete")}}</button>
                     </td>
+                    <td data-label="Add Tenant" class="align-middle">
+                        <button type="button" class="btn btn-view add-tenant-btn"
+                                data-builder-id="{{$builder->id}}">
+                            {{__("Add Tenant")}}
+                        </button>
+                    </td>
                 </tr>
             @endforeach
         </table>
+        <!-- Add Tenant Modal -->
+        <div class="modal fade" id="addTenantModal" tabindex="-1" role="dialog"
+             aria-labelledby="addTenantModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <form id="addTenantForm">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="addTenantModalLabel">Create New Tenant</h5>
+                            <button type="button" class="btn close fs-5" data-dismiss="modal" id="close-tenant-btn" aria-label="Close">
+                                <span aria-hidden="true" class="fs-5">&times;</span>
+                            </button>
 
+                        </div>
+                        <div class="modal-body">
+                            <p>You are about to create a new tenant. Please enter the tenant name.</p>
+                            <input type="hidden" id="builderIdInput" name="builder_id" />
+                            <div class="form-group">
+                                <label for="tenantName">Tenant Name</label>
+                                <input type="text" class="form-control" id="tenantName" name="tenantName" />
+                            </div>
+                            <div id="tenantFormError" class="text-danger" style="display:none;"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary reject-tenant" data-dismiss="modal">Reject</button>
+                            <button type="submit" class="btn btn-primary">Create</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
     <div id="notif"></div>
     <div class=" d-flex justify-content-center" id="pagination">

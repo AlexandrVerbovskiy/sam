@@ -265,4 +265,19 @@ class DataSource extends Model
         }
         return $dataSource;
     }
+
+    public function getUniqueHeaders($id)
+    {
+        $dataSource = $this->where('builder_id', $id)->first();
+        $words = [];
+        if ($dataSource) {
+            $columns = explode(",", $dataSource->columns);
+            foreach ($columns as $column) {
+                if (!in_array($column, $words)) {
+                    $words[] = $column;
+                }
+            }
+        }
+        return $words;
+    }
 }

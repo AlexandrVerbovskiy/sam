@@ -327,7 +327,6 @@ class BuilderController extends Controller
         return response()->json($this->response);
     }
 
-
     public function delete(Request $request)
     {
         if ($request->input("id")) {
@@ -344,6 +343,7 @@ class BuilderController extends Controller
     {
         if ($request->input("id")) {
             $tenant = $request->input("tenant");
+            $lang = $request->input("lang", "en");
             $builder = $this->builder->getBuilder($request->input("id"), $tenant);
             if (!$builder) {
                 return response()->json(['message' => 'Dashboard Not Found.'], 404);
@@ -357,6 +357,82 @@ class BuilderController extends Controller
                 return response()->json(['message' => 'Unauthenticated.'], 401);
             }
             if ($builder) {
+                $arrayTranslates = [];
+                $headersMain = [];
+                $headersDatasource = [];
+                $options = [];
+                $defaultWords = [
+                    'of',
+                    "min",
+                    "max",
+                    "contains",
+                    "from",
+                    "Dataset Query",
+                    "Operator",
+                    "average",
+                    "Select rule",
+                    "Select option",
+                    "none",
+                    "Group",
+                    "Min",
+                    "Max",
+                    "Sum",
+                    "Average",
+                    "Count",
+                    "Reset Filter",
+                    "Filter",
+                    "X-axis Query",
+                    "Dataset",
+                    "Labels",
+                    "Search",
+                    "Filter options",
+                    "Columns Names",
+                    "Exact",
+                    "Contains",
+                    "Start with",
+                    "Between",
+                    "None",
+                    "From",
+                    "To",
+                    'Showing',
+                    'to',
+                    'entries',
+                    "Datasets",
+                    "Group By",
+                    "Options"
+                ];
+                if ($lang) {
+                    $headersMain = $this->element->getUniqueHeaders($builder->id);
+                    $headersDatasource = $this->dataSource->getUniqueHeaders($builder->id);
+                    $options = $this->dataset->getUniqueOptions($builder->id);
+                    $words = array_values(array_unique(array_merge($defaultWords, $headersMain, $headersDatasource, $options)));
+                    $text = implode("|||", $words);
+                    $parameters = array(
+                        'lang' => $lang,
+                        'text' => $text
+                    );
+                    $url = env("TRANSLATE_URL") . '?' . http_build_query($parameters);
+                    $ch = curl_init($url);
+                    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+                    $response = json_decode(curl_exec($ch), true, 512, JSON_UNESCAPED_UNICODE);
+                    curl_close($ch);
+                    if ($response && isset($response['result'])) {
+                        $mark = "|||";
+                        if (str_contains($response['result'], '、')) {
+                            $mark = "、";
+                        }
+                        $translates = explode($mark, $response['result']);
+                        $translates = array_filter($translates, fn($w) => trim($w) !== '/' && trim($w) !== '');
+                        $translates = array_values($translates);
+//                        dd($translates, $words);
+                        foreach ($translates as $key => $value) {
+                            $arrayTranslates[$words[$key]] = trim($translates[$key]);
+                        }
+                    }
+                }
+//                dd($arrayTranslates);
+                $jsonTranslates = json_encode($arrayTranslates, JSON_UNESCAPED_UNICODE);
                 $fileLibPath = public_path('/lib.html');
                 $css = $this->cssController->readCssApi();
                 $cssLinks = "";
@@ -370,6 +446,7 @@ class BuilderController extends Controller
                 $pathDataByJson = env("AWS_URL") . $linkData;
                 $startJs = "
                     <script>
+const translates = `$jsonTranslates`;
 document.addEventListener('DOMContentLoaded', function (){
 let loading = document.createElement('div');
 loading.classList.add('loading-text');
@@ -589,7 +666,7 @@ script1.addEventListener('load', function () {
                         if (isset($query["dataset_query"]) && count($query["dataset_query"]['values'])) {
                             $newData = $this->filterDatasets($newData, $query);
                         }
-                        if (isset($query["x-axis_query"]) && count($query["x-axis_query"]['values'])) {
+                        if (isset($query["x-axis_query"]['operator'])) {
                             $newData = $this->filterX($newData, $query);
                         }
                         $labels = [];
@@ -1012,6 +1089,9 @@ script1.addEventListener('load', function () {
 
     public function setApiDatasource(Request $request)
     {
+        if (!$request->hasFile('file')) {
+            return response()->json(['message' => 'File is required.'], 400);
+        }
         $dashboardId = $request->input('builder_id');
         $builder = $this->builder->getBuilder($dashboardId, null);
         if (!$builder) {
@@ -1025,6 +1105,13 @@ script1.addEventListener('load', function () {
         if (!$companyCheck) {
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
+//        if ($clearCheck == "1") {
+//            $dataSource = $this->dataSource->getSourceByBuilderId($builder->id);
+//            if ($dataSource->data) {
+//                Storage::disk('s3')->put($dataSource->data, '');
+//            }
+//            $dataSource->update(['data' => null]);
+//        }
         $file = $request->file('file');
         $extension = $file->getClientOriginalExtension();
         switch ($extension) {
@@ -1047,6 +1134,14 @@ script1.addEventListener('load', function () {
         ]);
         $file = $request->file('file');
         $builderId = $request->input('builder_id');
+        $clearCheck = $request->input('clear_data');
+        if ($clearCheck == "1") {
+            $dataSource = $this->dataSource->getSourceByBuilderId($builderId);
+            if ($dataSource->data) {
+                Storage::disk('s3')->put($dataSource->data, '');
+            }
+            $dataSource->update(['data' => null]);
+        }
         $content = file_get_contents($file->getRealPath());
         $data = json_decode($content, true);
         if (is_null($data)) {
@@ -1070,6 +1165,14 @@ script1.addEventListener('load', function () {
         ]);
         $file = $request->file('file');
         $builderId = $request->input('builder_id');
+        $clearCheck = $request->input('clear_data', null);
+        if ($clearCheck == "1") {
+            $dataSource = $this->dataSource->getSourceByBuilderId($builderId);
+            if ($dataSource->data) {
+                Storage::disk('s3')->put($dataSource->data, '');
+            }
+            $dataSource->update(['data' => null]);
+        }
         $spreadsheet = IOFactory::load($file->getRealPath());
         $sheet = $spreadsheet->getActiveSheet();
         $data = [];
@@ -1101,7 +1204,14 @@ script1.addEventListener('load', function () {
         ]);
         $file = $request->file('file');
         $builderId = $request->input('builder_id');
-
+        $clearCheck = $request->input('clear_data');
+        if ($clearCheck == "1") {
+            $dataSource = $this->dataSource->getSourceByBuilderId($builderId);
+            if ($dataSource->data) {
+                Storage::disk('s3')->put($dataSource->data, '');
+            }
+            $dataSource->update(['data' => null]);
+        }
         if (($handle = fopen($file->getRealPath(), 'r')) !== false) {
             $delimiter = $this->detectDelimiter($handle);
             $keys = fgetcsv($handle, 1000, $delimiter);
@@ -1140,6 +1250,44 @@ script1.addEventListener('load', function () {
         return ',';
     }
 
+    public function getXAxis($dataset, $element)
+    {
+        $datasource = DataSource::where('builder_id', $element->builder_id)->first();
+        $query = json_decode($dataset->data, true);
+        $data = json_decode(Storage::disk('s3')->get($datasource->data), true);
+        $newData = $data;
+        if ($query && $data) {
+            if (isset($query["dataset_query"])) {
+                $check = false;
+                if (isset($query["dataset_query"]['input']) && ($query["dataset_query"]['input'] == "text" || $query["dataset_query"]['input'] == 'number')) {
+                    $check = true;
+                }
+                if (count($query["dataset_query"]['values'])) {
+                    $newData = $this->filterDatasets($newData, $query);
+                }
+            }
+            if (isset($query["x-axis_query"])) {
+                $check = false;
+                if (isset($query["x-axis_query"]['input']) && ($query["x-axis_query"]['input'] == "text" || $query["x-axis_query"]['input'] == 'number')) {
+                    $check = true;
+                }
+                if (isset($query["x-axis_query"]['operator'])) {
+                    $newData = $this->filterX($newData, $query);
+                }
+            }
+            $labels = [];
+            $datasets = [];
+            $datasetsData = [];
+            foreach ($newData as $item) {
+                if (isset($item[$query["x-axis"]]) && !in_array($item[$query["x-axis"]], $labels)) {
+                    $labels[] = $item[$query["x-axis"]];
+                }
+            }
+            return $labels;
+        }
+        return null;
+    }
+
     public function getApiElement(Request $request)
     {
         $datasetId = $request->input('dataset_id');
@@ -1158,6 +1306,10 @@ script1.addEventListener('load', function () {
             if (!$datasource) {
                 $this->response['message'] = "Datasource not found";
                 return response()->json($this->response, 404);
+            }
+            if (!$datasource->data) {
+                $this->response['message'] = "Datasource data not loaded";
+                return response()->json($this->response, 400);
             }
             $query = json_decode($request->input('dataset') ?: $dataset->data, true);
             $data = json_decode(Storage::disk('s3')->get($datasource->data), true);
@@ -1183,6 +1335,7 @@ script1.addEventListener('load', function () {
                     $newData = $this->hideColumn($newData, $newColumns);
                 }
                 if ($element->type == 'chart') {
+                    $sort = $query["order_by"] ?? null;
                     if (isset($query["dataset_query"])) {
                         $check = false;
                         if (isset($query["dataset_query"]['input']) && ($query["dataset_query"]['input'] == "text" || $query["dataset_query"]['input'] == 'number')) {
@@ -1197,13 +1350,29 @@ script1.addEventListener('load', function () {
                         if (isset($query["x-axis_query"]['input']) && ($query["x-axis_query"]['input'] == "text" || $query["x-axis_query"]['input'] == 'number')) {
                             $check = true;
                         }
-                        if (count($query["x-axis_query"]['values'])) {
+                        if (isset($query["x-axis_query"]['operator'])) {
                             $newData = $this->filterX($newData, $query);
                         }
                     }
                     $labels = [];
                     $datasets = [];
                     $datasetsData = [];
+                    if ($sort && isset($sort['field']) && isset($sort['direction']) && $sort['direction'] && $sort['direction'] !== "null") {
+                        $column = $sort['field'];
+                        $direction = $sort['direction'];
+                        usort($newData, function ($a, $b) use ($column, $direction) {
+                            $valueA = $a[$column];
+                            $valueB = $b[$column];
+                            if ($valueA == $valueB) {
+                                return 0;
+                            }
+                            if ($direction === 'asc') {
+                                return ($valueA < $valueB) ? -1 : 1;
+                            } else {
+                                return ($valueA > $valueB) ? -1 : 1;
+                            }
+                        });
+                    }
                     foreach ($newData as $item) {
                         if (isset($item[$query["x-axis"]]) && !in_array($item[$query["x-axis"]], $labels)) {
                             $labels[] = $item[$query["x-axis"]];
@@ -1253,9 +1422,9 @@ script1.addEventListener('load', function () {
                     'message' => 'Ok',
                     'data' => $newData
                 ];
-                if (isset($check) && $check) {
-                    $this->response['dataset'] = $query;
-                }
+//                if (isset($check) && $check) {
+                $this->response['dataset'] = $query;
+//                }
             }
         }
         return response()->json($this->response);
@@ -1284,22 +1453,229 @@ script1.addEventListener('load', function () {
 
     public function filterX($newData, $query)
     {
-        if (count($query["x-axis_query"]['values'])) {
-            if ($query["x-axis_query"]['operator'] == "where_in") {
-                foreach ($newData as $key => $item) {
-                    if (isset($item[$query['x-axis']]) && !in_array($item[$query['x-axis']], $query["x-axis_query"]['values'])) {
-                        unset($newData[$key]);
-                    }
+        $operator = $query["x-axis_query"]['operator'] ?? null;
+        $values = $query["x-axis_query"]['values'] ?? [];
+        $xAxisKey = $query['x-axis'] ?? null;
+        if ($operator === "where_in" && count($values)) {
+            foreach ($newData as $key => $item) {
+                if (!isset($item[$xAxisKey]) || !in_array($item[$xAxisKey], $values)) {
+                    unset($newData[$key]);
                 }
             }
-            if ($query["x-axis_query"]['operator'] == "where_not_in") {
-                foreach ($newData as $key => $item) {
-                    if (isset($item[$query['x-axis']]) && in_array($item[$query['x-axis']], $query["x-axis_query"]['values'])) {
+        }
+        if ($operator === "where_not_in" && count($values)) {
+            foreach ($newData as $key => $item) {
+                if (isset($item[$xAxisKey]) && in_array($item[$xAxisKey], $values)) {
+                    unset($newData[$key]);
+                }
+            }
+        }
+        if ($operator === "where" && isset($query["x-axis_query"]['select_box']['name'])) {
+            $now = Carbon::now();
+            $from = $query["x-axis_query"]['select_box']['from'] ?? null;
+            $to = $query["x-axis_query"]['select_box']['to'] ?? null;
+            $unit = $query["x-axis_query"]['select_box']['name'];
+
+            switch ($unit) {
+                case "hours":
+                    if (!is_null($from) && !is_null($to)) {
+                        if ($from === $to) {
+                            $hour = $now->copy()->addHours($from);
+                            $fromTime = $hour->copy()->startOfHour();
+                            $toTime = $hour->copy()->endOfHour();
+                        } else {
+                            $fromTime = $now->copy()->addHours($from);
+                            $toTime = $now->copy()->addHours($to);
+                        }
+                    } else {
+                        return $newData;
+                    }
+                    break;
+                case "days":
+                    if (!is_null($from) && !is_null($to)) {
+                        if ($from === $to) {
+                            $day = $now->copy()->addDays($from);
+                            $fromTime = $day->copy()->startOfDay();
+                            $toTime = $day->copy()->endOfDay();
+                        } else {
+                            $fromTime = $now->copy()->addDays($from)->startOfDay();
+                            $toTime = $now->copy()->addDays($to)->endOfDay();
+                        }
+                    } else {
+                        return $newData;
+                    }
+                    break;
+                case "months":
+                    if (!is_null($from) && !is_null($to)) {
+                        if ($from === $to) {
+                            $month = $now->copy()->addMonths($from);
+                            $fromTime = $month->copy()->startOfMonth();
+                            $toTime = $month->copy()->endOfMonth();
+                        } else {
+                            $fromMonth = $now->copy()->addMonths($from)->startOfMonth();
+                            $toMonth = $now->copy()->addMonths($to)->endOfMonth();
+                            $fromTime = min($fromMonth, $toMonth);
+                            $toTime = max($fromMonth, $toMonth);
+                        }
+                    } else {
+                        return $newData;
+                    }
+                    break;
+                case "year":
+                    if (!is_null($from) && !is_null($to)) {
+                        if ($from === $to) {
+                            $year = $now->copy()->addYears($from)->year;
+                            $fromTime = Carbon::createFromDate($year, 1, 1)->startOfDay();
+                            $toTime = Carbon::createFromDate($year, 12, 31)->endOfDay();
+                        } else {
+                            $fromYear = $now->copy()->addYears($from)->startOfYear();
+                            $toYear = $now->copy()->addYears($to)->endOfYear();
+                            $fromTime = min($fromYear, $toYear);
+                            $toTime = max($fromYear, $toYear);
+                        }
+                    } else {
+                        return $newData;
+                    }
+                    break;
+                case "last hour":
+                    $fromTime = $now->copy()->subHour();
+                    $toTime = $now;
+                    break;
+                case "last day":
+                    $fromTime = $now->copy()->subDay();
+                    $toTime = $now;
+                    break;
+                case "last week":
+                    $fromTime = $now->copy()->subWeek()->startOfWeek();
+                    $toTime = $now->copy()->subWeek()->endOfWeek();
+                    break;
+                case "last month":
+                    $fromTime = $now->copy()->startOfMonth()->subMonth()->startOfMonth();
+                    $toTime = $now->copy()->startOfMonth()->subMonth()->endOfMonth();
+//                    Log::info('time', ['now' => $now, 'from' => $fromTime, 'to' => $toTime]);
+                    break;
+                case "last year":
+                    $fromTime = $now->copy()->subYear()->startOfYear();
+                    $toTime = $now->copy()->subYear()->endOfYear();
+                    break;
+                case "today":
+                    $fromTime = $now->copy()->startOfDay();
+                    $toTime = $now->copy()->endOfDay();
+                    break;
+                case "current week":
+                    $fromTime = $now->copy()->startOfWeek();
+                    $toTime = $now->copy()->endOfWeek();
+                    break;
+                case "current month":
+                    $fromTime = $now->copy()->startOfMonth();
+                    $toTime = $now->copy()->endOfMonth();
+                    break;
+                case "current year":
+                    $fromTime = $now->copy()->startOfYear();
+                    $toTime = $now->copy()->endOfYear();
+                    break;
+                default:
+                    return $newData;
+            }
+            $start = min($fromTime, $toTime);
+            $end = max($fromTime, $toTime);
+            foreach ($newData as $key => $item) {
+                if (isset($item[$xAxisKey])) {
+                    try {
+                        $currentValue = Carbon::parse($item[$xAxisKey]);
+                        if ($currentValue->lt($start) || $currentValue->gt($end)) {
+                            unset($newData[$key]);
+                        }
+                    } catch (\Exception $e) {
                         unset($newData[$key]);
+                        continue;
                     }
                 }
             }
         }
         return $newData;
+    }
+
+
+    public function setTenant(Request $request)
+    {
+        $dashboardId = $request->input("builder_id");
+        $tenant = $request->input("name");
+        try {
+            $request->validate([
+                'name' => 'required',
+                'builder_id' => 'required',
+            ]);
+        } catch (ValidationException $e) {
+            $this->response['message'] = $e->getMessage();
+            return response()->json($this->response, 422);
+        }
+        if ($dashboardId && $tenant) {
+            $builder = $this->builder->getBuilder($dashboardId, $tenant);
+            if (!$builder) {
+                return response()->json(['message' => 'This tenant name already exist in dashboard.'], 400);
+            }
+            $builder = $this->builder->getBuilder($dashboardId, null);
+            if (!$builder) {
+                return response()->json(['message' => 'Dashboard  Not Found.'], 404);
+            }
+            if (auth()->user()->role == "api") {
+                $companyCheck = $this->dashboardsApiUser->checkAccess($builder->id, auth()->id(), $tenant);
+            } else {
+                $companyCheck = $this->company->checkUserInCompany($builder->company_id, auth()->id());
+            }
+            if (!$companyCheck) {
+                return response()->json(['message' => 'Unauthenticated.'], 401);
+            }
+            $elements = $this->element->getElements($dashboardId);
+            if (!count($elements)) {
+                return response()->json(['message' => 'Dashboard has not elements.'], 400);
+            }
+            $existTenant = $this->element->where(['tenant' => $tenant, "builder_id" => $dashboardId])->get();
+            if (count($existTenant)) {
+                return response()->json(['message' => 'This tenant name already exist'], 400);
+            }
+            $element = $this->element->setElement($dashboardId, $elements[0]->custom_id, $elements[0]->type, null, $tenant);
+            $this->response = [
+                'error' => false,
+                'message' => 'Tenant has been created',
+                "data" => $element
+            ];
+            return response()->json($this->response);
+        }
+    }
+
+    public function setApiTenant(Request $request)
+    {
+        return $this->setTenant($request);
+    }
+
+    public function uniqueColumnValues(Request $request)
+    {
+        $column = $request->input('column');
+        $id = $request->input('builder_id');
+        if ($column && $id) {
+            $values = [];
+            $dataSource = $this->dataSource->getSourceByBuilderId($id);
+            if ($dataSource->data) {
+                $content = Storage::disk('s3')->get($dataSource->data);
+                $contentData = json_decode($content, true);
+                foreach ($contentData as $key => $item) {
+                    if (isset($item[$column]) && !empty($item[$column]) && !in_array($item[$column], $values)) {
+                        $values[] = $item[$column];
+                    }
+                }
+                $this->response = [
+                    'error' => false,
+                    'message' => 'Success!',
+                    "data" => $values
+                ];
+            } else {
+                $this->response['message'] = "Datasource data not loaded";
+            }
+        } else {
+            $this->response['message'] = "Required field is missing";
+        }
+        return response()->json($this->response);
     }
 }

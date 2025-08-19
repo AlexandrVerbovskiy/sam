@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use App\Http\Controllers\BuilderController;
 
 class Dataset extends Model
 {
@@ -91,5 +92,29 @@ class Dataset extends Model
             $arr = array_merge($arr, $datasets);
         }
         return $arr;
+    }
+
+    public function getUniqueOptions($id)
+    {
+        $elements = Element::where('builder_id', $id)->get();
+        $words = [];
+        $contr = new BuilderController();
+        foreach ($elements as $element) {
+            $datasets = $this->where('element_id', $element->custom_id)->get();
+            foreach ($datasets as $dataset) {
+                if (!in_array($dataset->option, $words)) {
+                    $words[] = $dataset->option;
+                }
+                if ($element->type == "chart") {
+                    $xWords = $contr->getXAxis($dataset, $element);
+                    foreach ($xWords as $xWord) {
+                        if (!in_array($xWord, $words)) {
+                            $words[] = $xWord;
+                        }
+                    }
+                }
+            }
+        }
+        return $words;
     }
 }

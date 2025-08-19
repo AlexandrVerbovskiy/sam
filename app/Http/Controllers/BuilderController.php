@@ -777,117 +777,119 @@ script1.addEventListener('load', function () {
                 $query = $filter["query"] ?? "";
                 if (is_array($query) || $filter["operator"] === "between") {
                     $query = is_array($query) && count($query) ? array_map('strtolower', $query) : "";
-                    switch ($filter["operator"]) {
-                        case "between":
-                            $from = $filter["from"] ?? "";
-                            $to = $filter["to"] ?? "";
-                            $typeColumn = $filter["type_column"] ?? "";
-                            if ($from || $to) {
-                                switch ($typeColumn) {
-                                    case 'string':
-                                        $from = Str::lower($from);
-                                        $to = Str::lower($to);
-                                        foreach ($data as $key => $item) {
-                                            $item = (object)$item;
-                                            if (isset($item->{$column})) {
-                                                $text = Str::lower($item->{$column});
-                                                if ($from > $text || $text > $to) {
-                                                    unset($data[$key]);
+                    if (isset($filter["operator"])) {
+                        switch ($filter["operator"]) {
+                            case "between":
+                                $from = $filter["from"] ?? "";
+                                $to = $filter["to"] ?? "";
+                                $typeColumn = $filter["type_column"] ?? "";
+                                if ($from || $to) {
+                                    switch ($typeColumn) {
+                                        case 'string':
+                                            $from = Str::lower($from);
+                                            $to = Str::lower($to);
+                                            foreach ($data as $key => $item) {
+                                                $item = (object)$item;
+                                                if (isset($item->{$column})) {
+                                                    $text = Str::lower($item->{$column});
+                                                    if ($from > $text || $text > $to) {
+                                                        unset($data[$key]);
+                                                    }
                                                 }
                                             }
-                                        }
-                                        break;
-                                    case 'date':
-                                    case 'datetime':
-                                        $from = Carbon::parse($from);
-                                        $to = Carbon::parse($to);
-                                        foreach ($data as $key => $item) {
-                                            $item = (object)$item;
-                                            if (isset($item->{$column})) {
-                                                $text = Carbon::parse($item->{$column});
-                                                if ($from > $text || $text > $to) {
-                                                    unset($data[$key]);
+                                            break;
+                                        case 'date':
+                                        case 'datetime':
+                                            $from = Carbon::parse($from);
+                                            $to = Carbon::parse($to);
+                                            foreach ($data as $key => $item) {
+                                                $item = (object)$item;
+                                                if (isset($item->{$column})) {
+                                                    $text = Carbon::parse($item->{$column});
+                                                    if ($from > $text || $text > $to) {
+                                                        unset($data[$key]);
+                                                    }
                                                 }
                                             }
-                                        }
-                                        break;
-                                    case 'number':
-                                        $from = (double)$from;
-                                        $to = (double)$to;
-                                        foreach ($data as $key => $item) {
-                                            $item = (object)$item;
-                                            if (isset($item->{$column})) {
-                                                $text = (double)$item->{$column};
-                                                if ($from > $text || $text > $to) {
-                                                    unset($data[$key]);
+                                            break;
+                                        case 'number':
+                                            $from = (double)$from;
+                                            $to = (double)$to;
+                                            foreach ($data as $key => $item) {
+                                                $item = (object)$item;
+                                                if (isset($item->{$column})) {
+                                                    $text = (double)$item->{$column};
+                                                    if ($from > $text || $text > $to) {
+                                                        unset($data[$key]);
+                                                    }
                                                 }
                                             }
-                                        }
-                                        break;
-                                    default:
-                                        break;
+                                            break;
+                                        default:
+                                            break;
+                                    }
                                 }
-                            }
-                            break;
-                        case "contains":
-                            if ($query) {
-                                foreach ($data as $key => $item) {
-                                    $item = (object)$item;
-                                    if (isset($item->{$column})) {
-                                        $found = false;
-                                        foreach ($query as $q) {
-                                            if (str_contains(Str::lower($item->{$column}), Str::lower($q))) {
-                                                $found = true;
-                                                break;
+                                break;
+                            case "contains":
+                                if ($query) {
+                                    foreach ($data as $key => $item) {
+                                        $item = (object)$item;
+                                        if (isset($item->{$column})) {
+                                            $found = false;
+                                            foreach ($query as $q) {
+                                                if (str_contains(Str::lower($item->{$column}), Str::lower($q))) {
+                                                    $found = true;
+                                                    break;
+                                                }
                                             }
-                                        }
-                                        if (!$found) {
-                                            unset($data[$key]);
+                                            if (!$found) {
+                                                unset($data[$key]);
+                                            }
                                         }
                                     }
                                 }
-                            }
-                            break;
-                        case "start_with":
-                            if ($query) {
-                                foreach ($data as $key => $item) {
-                                    $item = (object)$item;
-                                    if (isset($item->{$column})) {
-                                        $matchFound = false;
-                                        foreach ($query as $q) {
-                                            if (str_starts_with(Str::lower($item->{$column}), Str::lower($q))) {
-                                                $matchFound = true;
-                                                break;
+                                break;
+                            case "start_with":
+                                if ($query) {
+                                    foreach ($data as $key => $item) {
+                                        $item = (object)$item;
+                                        if (isset($item->{$column})) {
+                                            $matchFound = false;
+                                            foreach ($query as $q) {
+                                                if (str_starts_with(Str::lower($item->{$column}), Str::lower($q))) {
+                                                    $matchFound = true;
+                                                    break;
+                                                }
                                             }
-                                        }
-                                        if (!$matchFound) {
-                                            unset($data[$key]);
+                                            if (!$matchFound) {
+                                                unset($data[$key]);
+                                            }
                                         }
                                     }
                                 }
-                            }
-                            break;
-                        case "exact":
-                            if ($query) {
-                                foreach ($data as $key => $item) {
-                                    $item = (object)$item;
-                                    if (isset($item->{$column})) {
-                                        $matchFound = false;
-                                        foreach ($query as $q) {
-                                            if (Str::lower($item->{$column}) == Str::lower($q)) {
-                                                $matchFound = true;
-                                                break;
+                                break;
+                            case "exact":
+                                if ($query) {
+                                    foreach ($data as $key => $item) {
+                                        $item = (object)$item;
+                                        if (isset($item->{$column})) {
+                                            $matchFound = false;
+                                            foreach ($query as $q) {
+                                                if (Str::lower($item->{$column}) == Str::lower($q)) {
+                                                    $matchFound = true;
+                                                    break;
+                                                }
                                             }
-                                        }
-                                        if (!$matchFound) {
-                                            unset($data[$key]);
+                                            if (!$matchFound) {
+                                                unset($data[$key]);
+                                            }
                                         }
                                     }
                                 }
-                            }
-                            break;
-                        default:
-                            break;
+                                break;
+                            default:
+                                break;
+                        }
                     }
                 }
             }

@@ -53,7 +53,7 @@
             @if( isset($tenants))
                 <div class="select-block" style="justify-content: start; flex-grow: 1; gap: 5px;">
                     <div class="select-title">Tenant:</div>
-                    <select class="field__select" name="width" id="tenant" style="width: 200px;">
+                    <select class="field__select ellipsis-text" name="width" id="tenant" style="width: 200px;">
                         <option value="0" selected>Choose tenant</option>
                         @foreach($tenants as $t)
                             <option value="{{$t->tenant}}">{{$t->tenant}}</option>
@@ -68,15 +68,21 @@
 
 
             @if($builder)
-                <a id="download-html" href="/builder/export?id={{$builder->id}}">
-                    <i class="fa fa-download" aria-hidden="true"></i>
-                    Html
-                </a>
-                <div class="update-btn-block" data-toggle="modal"
-                     data-target="#confirm-update-modal-block" data-id="{{$builder->id}}">
-                    <div class="save-btn-header-save">
-                        <div
-                                class="btn-open-modal update-btn-form"><span>Update</span>
+                <div class="d-flex">
+                    {{--                <a id="download-html" href="/builder/export?id={{$builder->id}}">--}}
+                    {{--                    <i class="fa fa-download" aria-hidden="true"></i>--}}
+                    {{--                    Html--}}
+                    {{--                </a>--}}
+                    <a href="#" id="download-html" data-builder-id="{{ $builder->id }}">
+                        <i class="fa fa-download" aria-hidden="true"></i>
+                        Html
+                    </a>
+                    <div class="update-btn-block" data-toggle="modal"
+                         data-target="#confirm-update-modal-block" data-id="{{$builder->id}}">
+                        <div class="save-btn-header-save">
+                            <div
+                                    class="btn-open-modal update-btn-form"><span>Update</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -93,6 +99,57 @@
                     </div>
                 </div>
             @endif
+
+            @php
+                $topLanguages = [
+                    ['code' => 'de', 'name' => 'German'],
+                    ['code' => 'fr', 'name' => 'French'],
+                    ['code' => 'en', 'name' => 'English'],
+                    ['code' => 'tr', 'name' => 'Turkish'],
+                    ['code' => 'it', 'name' => 'Italian'],
+                    ['code' => 'es', 'name' => 'Spanish'],
+                    ['code' => 'pl', 'name' => 'Polish'],
+                    ['code' => 'ro', 'name' => 'Romanian'],
+                    ['code' => 'nl', 'name' => 'Dutch'],
+                    ['code' => 'el', 'name' => 'Greek'],
+                    ['code' => 'custom', 'name' => 'Other (custom)'],
+                ];
+            @endphp
+
+                    <!-- Modal for Download HTML -->
+            <div class="modal fade" id="languageModal" tabindex="-1" aria-labelledby="languageModalLabel"
+                 aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="languageModalLabel">Select Language for Download</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <label for="languageSelect" class="form-label">Language</label>
+                            <select class="form-control" id="languageSelect">
+                                @foreach ($topLanguages as $lang)
+                                    <option value="{{ $lang['code'] }}" {{ $lang['code'] === 'en' ? 'selected' : '' }}>{{ $lang['name'] }}</option>
+                                @endforeach
+                            </select>
+
+
+                            <div id="customLangWrapper" class="mt-3 d-none">
+                                <label for="customLangInput" class="form-label">Enter language code</label>
+                                <input type="text" id="customLangInput" class="form-control" placeholder="e.g. az">
+                                <smal id="errorInputLang" class="text-danger my-1"></smal>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" id="downloadBtn" class="btn btn-primary">Download</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
     <div class="build-main">
@@ -252,7 +309,8 @@
                     <div class="select-block mb-2">
                         <div class="select-title">Choose company</div>
                         @if($projectId)
-                            <select class="field__select" name="company" readonly id="company-update-name" style="width: 60%">
+                            <select class="field__select" name="company" readonly id="company-update-name"
+                                    style="width: 60%">
                                 @foreach($companies as $company)
                                     @foreach($company->projects as $project)
                                         @if($project->id == $projectId)
@@ -276,10 +334,11 @@
                     <div class="select-block">
                         <div class="select-title">Choose project</div>
                         @if($projectId && isset($projectBlock))
-                            <select class="field__select" name="project" readonly id="project-update-name" style="width: 60%">
+                            <select class="field__select" name="project" readonly id="project-update-name"
+                                    style="width: 60%">
                                 <option selected value="{{$projectBlock->id}}">{{$projectBlock->name}}</option>
                             </select>
-                            @else
+                        @else
                             <select class="field__select" name="project" id="project-update-name" style="width: 60%">
                                 <option value="0">Choose Project</option>
                             </select>

@@ -3,6 +3,12 @@
     display: flex;
 }
 
+.ellipsis-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .loading-text {
     position: fixed;
     left: 0;
@@ -262,6 +268,7 @@
     padding: 0px 19px;
     /*margin-left: auto;*/
     margin: 0;
+    margin-right: 10px;
     cursor: pointer;
     transition: all 0.3s ease;
     text-decoration: none;

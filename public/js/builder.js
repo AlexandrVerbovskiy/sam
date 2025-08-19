@@ -102,6 +102,9 @@ $(document).ready(function () {
             $(this).removeClass('disabled-btn-build');
         });
     }
+    function truncateTenantName(name, maxLength = 10) {
+        return name.length > maxLength ? name.slice(0, maxLength) + '...' : name;
+    }
 
     $(document).on('change', '#tenant', function () {
         let tenant = $(this).val();
@@ -114,7 +117,8 @@ $(document).ready(function () {
                 success: function (response) {
                     $('.box-builder').addClass('loader-hidden');
                     if (response.error == false) {
-                        $('#notif').text(`Tenant - ${tenant} loaded`);
+                        const shortTenant = truncateTenantName(tenant);
+                        $('#notif').text(`Tenant - ${shortTenant} loaded`);
                         $('#notif').addClass('visible-notif');
                         document.getElementsByClassName('build-main-field')[0].innerHTML = '<div class="box-builder loader-hidden">\n' +
                             '                    <div class="loader-item"></div>\n' +
@@ -193,6 +197,8 @@ $(document).ready(function () {
                     let select = selectElement.querySelector('select');
                     if (select) {
                         select.innerHTML = '';
+
+                        console.log('chartData.variables.options', chartData.variables.options)
 
                         chartData.variables.options.forEach(option => {
                             const optionElement = document.createElement('option');

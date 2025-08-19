@@ -49,30 +49,32 @@ class Builder extends Model
         $elements = $builder->elements;
         $elements = $elements->where("tenant", $tenant);
         foreach ($elements as $element) {
-            $fileContent = Storage::disk('s3')->get($element->data);
-            $dataArray = json_decode($fileContent, true);
-            if ($short && $element->type === "table" && isset($dataArray["table"]) && $dataArray["table"] && count($dataArray["table"]) > 100) {
-                $dataArray["table"] = array_slice($dataArray["table"], 0, 100);
-                $dataArray['short'] = true;
-            }
-            switch ($element->type) {
-                case "chart":
-                    $data["dataCharts"][] = $dataArray;
-                    break;
-                case "table":
-                    $data["dataTables"][] = $dataArray;
-                    break;
-                case "text-editor":
-                    $data["textEditor"][] = $dataArray;
-                    break;
-                case "card":
-                    $data["cards"][] = $dataArray;
-                    break;
-                case "image":
-                    $data["images"][] = $dataArray;
-                    break;
-                default:
-                    break;
+            if ($element->data) {
+                $fileContent = Storage::disk('s3')->get($element->data);
+                $dataArray = json_decode($fileContent, true);
+                if ($short && $element->type === "table" && isset($dataArray["table"]) && $dataArray["table"] && count($dataArray["table"]) > 100) {
+                    $dataArray["table"] = array_slice($dataArray["table"], 0, 100);
+                    $dataArray['short'] = true;
+                }
+                switch ($element->type) {
+                    case "chart":
+                        $data["dataCharts"][] = $dataArray;
+                        break;
+                    case "table":
+                        $data["dataTables"][] = $dataArray;
+                        break;
+                    case "text-editor":
+                        $data["textEditor"][] = $dataArray;
+                        break;
+                    case "card":
+                        $data["cards"][] = $dataArray;
+                        break;
+                    case "image":
+                        $data["images"][] = $dataArray;
+                        break;
+                    default:
+                        break;
+                }
             }
         }
 

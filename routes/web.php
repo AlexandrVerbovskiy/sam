@@ -88,6 +88,7 @@ Route::middleware(['auth', 'blocked', 'verified'])->group(function () {
     Route::post('/dataSource/create-column', [App\Http\Controllers\BuilderController::class, 'createColumn']);
     Route::post('/dataSource/update-column', [App\Http\Controllers\BuilderController::class, 'updateColumn']);
     Route::delete('/dataSource/delete-column', [App\Http\Controllers\BuilderController::class, 'deleteColumn']);
+    Route::get('/datasource/column/values', [App\Http\Controllers\BuilderController::class, 'uniqueColumnValues']);
     Route::post('/dataset/create', [App\Http\Controllers\BuilderController::class, 'createDataset']);
     Route::post('/dataset/update', [App\Http\Controllers\BuilderController::class, 'updateDataset']);
     Route::delete('/dataset/delete', [App\Http\Controllers\BuilderController::class, 'deleteDataset']);
@@ -104,6 +105,7 @@ Route::middleware(['auth', 'blocked', 'verified'])->group(function () {
         return redirect()->route('projects');
     })->name('my_builder');
     Route::get('/projects', [App\Http\Controllers\ProjectController::class, 'projects'])->name('projects');
+    Route::post('/dashboard/tenant', [App\Http\Controllers\BuilderController::class, 'setTenant']);
     Route::get('/project/{projectId}/dashboards', [App\Http\Controllers\ProjectController::class, 'dashboardsByProject'])->name('dashboards_by_projects');
 });
 

@@ -1,7 +1,8 @@
 #dataSets .msd_options_container {
     position: absolute;
     padding: 7px;
-    background-color: #343a40;
+    /*background-color: #343a40;*/
+    background-color: var(--color-container);
 }
 
 .custom-select {

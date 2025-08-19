@@ -25,6 +25,7 @@ Route::group(['middleware' => ['auth:api']], function () {
     Route::delete('/datasource', [App\Http\Controllers\BuilderController::class, 'clearApiDatasource']);
     Route::get('/dashboard', [App\Http\Controllers\BuilderController::class, 'getApiBuilder']);
     Route::post('/dashboard/element', [App\Http\Controllers\BuilderController::class, 'setApiElement']);
+    Route::post('/dashboard/tenant', [App\Http\Controllers\BuilderController::class, 'setApiTenant']);
 });
 Route::post('/get-token', [App\Http\Controllers\UserController::class, 'getToken']);
 Route::get('/dashboard/tenant', [App\Http\Controllers\BuilderController::class, 'getBuilderByTenant']);

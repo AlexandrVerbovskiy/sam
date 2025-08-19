@@ -178,6 +178,13 @@ $(document).ready(function () {
         state.file = file;
         renderFileList();
         $('#submit').css('display', file ? 'flex' : 'none');
+
+        if (file) {
+            $('#clearDataWrapper').removeClass('d-none');
+        } else {
+            $('#clearDataWrapper').addClass('d-none');
+            $('#clearDataCheckbox').prop('checked', false);
+        }
     }
 
     $("#upload").change(function(e) {
@@ -210,6 +217,9 @@ $(document).ready(function () {
         let formData = new FormData();
         formData.append('file', state.file);
         formData.append('builder_id', builderId);
+        // Checkbox for clear data
+        const clearData = $('#clearDataCheckbox').is(':checked');
+        formData.append('clear_data', clearData ? '1' : '0');
 
         let fileExtension = state.file.name.split('.').pop().toLowerCase();
         let url;
@@ -246,7 +256,6 @@ $(document).ready(function () {
                 }, 2000);
             },
             error: function(xhr) {
-                console.log('Eror-resp', xhr)
                 $('.loader').css('display', 'none')
                 $('#notif').text(xhr.responseJSON.message);
                 $('#notif').addClass('visible-notif-error');

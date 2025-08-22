@@ -1255,6 +1255,9 @@ script1.addEventListener('load', function () {
     public function getXAxis($dataset, $element)
     {
         $datasource = DataSource::where('builder_id', $element->builder_id)->first();
+        if (!$datasource || !$datasource->data) {
+            return null;
+        }
         $query = json_decode($dataset->data, true);
         $data = json_decode(Storage::disk('s3')->get($datasource->data), true);
         $newData = $data;

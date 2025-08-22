@@ -107,9 +107,11 @@ class Dataset extends Model
                 }
                 if ($element->type == "chart") {
                     $xWords = $contr->getXAxis($dataset, $element);
-                    foreach ($xWords as $xWord) {
-                        if (!in_array($xWord, $words)) {
-                            $words[] = $xWord;
+                    if ($xWords) {
+                        foreach ($xWords as $xWord) {
+                            if (!in_array($xWord, $words)) {
+                                $words[] = $xWord;
+                            }
                         }
                     }
                 }
